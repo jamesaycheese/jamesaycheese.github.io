@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Name That LLM | James Kwok</title>
+<meta name="description" content="Fine-tuning ModernBERT to identify which of 18 language models wrote a passage.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">James Kwok</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="../projects.html" aria-current="page">Projects</a>
+      <a href="../about.html">About</a>
+      <a href="../contact.html">Contact</a>
+    </nav>
+  </div>
+</header>
+<main>
+<section class="page-intro">
+  <div class="wrap">
+    <p><a class="back" href="../projects.html">All projects</a></p>
+    <h1 style="margin-top:1rem">Name That LLM</h1>
+    <p class="lede">A Kaggle competition: given a short passage, identify which of 18 frontier language models wrote it. Entries are scored on balanced accuracy, where random guessing gets about 0.056.</p>
+    <div class="actions">
+      <a class="btn btn-solid" href="https://github.com/jamesaycheese/Name_That_LLM">View code on GitHub</a>
+      <a class="btn" href="https://www.kaggle.com/competitions/name-that-llm">Competition page</a>
+    </div>
+  </div>
+</section>
+
+<section class="filters" aria-label="Choose what the charts show">
+  <div class="wrap">
+    <div class="filter-group">
+      <span class="filter-name">Epoch</span>
+      <div class="seg" role="group" aria-label="Epoch">
+        <button type="button" data-epoch="all" aria-pressed="true">All</button>
+        <button type="button" data-epoch="1" aria-pressed="false">Epoch 1</button>
+        <button type="button" data-epoch="2" aria-pressed="false">Epoch 2</button>
+      </div>
+    </div>
+    <div class="filter-group">
+      <span class="filter-name">Runs</span>
+      <div class="chips">
+        <label><input type="checkbox" data-run="fold0" checked>Fold 0</label>
+        <label><input type="checkbox" data-run="fold1" checked>Fold 1</label>
+        <label><input type="checkbox" data-run="fold2" checked>Fold 2</label>
+        <label><input type="checkbox" data-run="fold3" checked>Fold 3</label>
+        <label><input type="checkbox" data-run="fold4" checked>Fold 4</label>
+        <label><input type="checkbox" data-run="full" checked>Full data</label>
+        <button type="button" class="link-btn" id="runs-all">Select all</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-flush">
+  <div class="wrap stack">
+    <div class="section-head"><h2>Validation results</h2><span class="back">Data from Weights &amp; Biases</span></div>
+    <figure class="figure">
+      <h3>Balanced accuracy by fold</h3>
+      <div id="fold-chart"></div>
+      <div class="legend">
+        <span id="legend-ep1"><i class="swatch" style="background:#9db9ff"></i>Epoch 1</span>
+        <span><i class="swatch" style="background:#2b6cff"></i>Validation fold</span>
+        <span id="legend-lb"><i class="swatch" style="background:#1d1d1f"></i>Public leaderboard</span>
+        <span id="legend-mean"><i class="swatch-line" style="border-top-style:solid;border-top-width:1.5px"></i>Mean of selected folds</span>
+        <span><i class="swatch-line"></i>Random guessing, 0.056</span>
+      </div>
+      <figcaption id="val-summary"></figcaption>
+    </figure>
+    <figure class="figure" id="slope-fig">
+      <h3>Change from epoch 1 to epoch 2</h3>
+      <div id="val-chart"></div>
+      <figcaption>One line per selected fold. Every fold improved in the second epoch.</figcaption>
+    </figure>
+    <figure class="figure">
+      <h3>Which models are easiest to identify</h3>
+      <div id="recall-chart"></div>
+      <figcaption>Recall for each of the 18 models at the end of training: the share of that model's passages the classifier labelled correctly. Bars show the mean of the selected folds and the black markers show the lowest and highest fold. Each fold holds about 30 validation passages per model, so single-fold figures are noisy. Across all five folds, qwen3.8-max, gemini-3.1-pro-preview and claude-opus-5 are recognised about three times in four, while glm-5.3 is recognised about one time in six.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap stack">
+    <div class="section-head"><h2>Training runs</h2></div>
+    <figure class="figure">
+      <h3>Training loss</h3>
+      <div id="loss-chart"></div>
+      <div class="legend">
+        <span><i class="swatch" style="background:#2b6cff"></i>Fold runs</span>
+        <span><i class="swatch" style="background:#1d1d1f"></i>Full-data run</span>
+      </div>
+      <figcaption>Cross-entropy loss, logged every 50 steps and smoothed over 5 points. Loss starts at about 2.9, which is what guessing evenly across 18 classes gives, and falls to a little over 1 by the end of the second epoch.</figcaption>
+    </figure>
+    <figure class="figure">
+      <h3>Learning rate schedule</h3>
+      <div id="lr-chart"></div>
+      <figcaption>A short warm-up to the peak rate of 3e-5, then a smooth decay to zero over the two epochs.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap two-col">
+    <div class="prose">
+      <h2>Approach</h2>
+      <p>I fine-tuned ModernBERT-base as an 18-class text classifier, adding 5,000 extra samples to the competition training data.</p>
+      <p>Each configuration was checked with 5-fold cross-validation before a final model was trained on the full data for submission. The fold scores and the leaderboard score agree closely, so the validation setup is a fair guide to how changes will score.</p>
+      <p>Experiments are tracked in Weights &amp; Biases. The competition runs until January 2027, so these numbers are a snapshot.</p>
+    </div>
+    <table class="data-table">
+      <caption class="section-head" style="text-align:left;margin-bottom:0.75rem"><h2 style="font-size:clamp(1.5rem,2.6vw,2rem)">Training setup</h2></caption>
+      <tr><th scope="row">Model</th><td>answerdotai/ModernBERT-base</td></tr>
+      <tr><th scope="row">Classes</th><td>18</td></tr>
+      <tr><th scope="row">Extra samples</th><td>5,000</td></tr>
+      <tr><th scope="row">Learning rate</th><td>3e-5</td></tr>
+      <tr><th scope="row">Max sequence length</th><td>384 tokens</td></tr>
+      <tr><th scope="row">Batch size</th><td>32</td></tr>
+      <tr><th scope="row">Epochs</th><td>2</td></tr>
+      <tr><th scope="row">Validation</th><td>5-fold cross-validation</td></tr>
+      <tr><th scope="row">Fold scores</th><td>0.5113, 0.5278, 0.5481, 0.5074, 0.5167</td></tr>
+      <tr><th scope="row">Public leaderboard</th><td>0.514</td></tr>
+    </table>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>&copy; James Kwok, Chicago</span>
+    <nav aria-label="Elsewhere">
+      <a href="https://github.com/jamesaycheese">GitHub</a>
+      <a href="https://www.kaggle.com/ir8one">Kaggle</a>
+      <a href="mailto:jamesquant001@gmail.com">Email</a>
+    </nav>
+  </div>
+</footer>
+<script src="../js/main.js"></script>
+<script src="../data/name-that-llm.js"></script>
+<script src="../js/chart.js"></script>
+<script src="../js/name-that-llm.js"></script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sudoku solver | James Kwok</title>
+<meta name="description" content="A Sudoku solver using backtracking. Enter a puzzle and solve it in the browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">James Kwok</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="../projects.html" aria-current="page">Projects</a>
+      <a href="../about.html">About</a>
+      <a href="../contact.html">Contact</a>
+    </nav>
+  </div>
+</header>
+<main>
+<section class="page-intro">
+  <div class="wrap">
+    <p><a class="back" href="../projects.html">All projects</a></p>
+    <h1 style="margin-top:1rem">Sudoku solver</h1>
+    <p class="lede">A solver I wrote in Python using backtracking. Type in any puzzle below and it is solved in your browser with the same method.</p>
+    <div class="actions">
+      <a class="btn btn-solid" href="https://github.com/jamesaycheese/MATH-GAME">View code on GitHub</a>
+      <a class="btn" href="#solver">Try the solver</a>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="solver">
+  <div class="wrap sudoku-layout">
+    <div>
+      <div class="sudoku" id="sudoku" role="group" aria-label="Sudoku grid, 9 rows by 9 columns"></div>
+      <p class="sudoku-msg" id="sudoku-msg" role="status" aria-live="polite"></p>
+      <div class="actions">
+        <button type="button" class="btn btn-solid" id="sudoku-solve">Solve</button>
+        <button type="button" class="btn" id="sudoku-watch">Watch it solve</button>
+        <button type="button" class="btn" id="sudoku-undo">Hide answer</button>
+        <button type="button" class="btn" id="sudoku-clear">Clear grid</button>
+        <button type="button" class="btn" id="sudoku-example">Load example</button>
+      </div>
+    </div>
+    <div class="prose">
+      <h2>How it works</h2>
+      <p>The solver looks for the first empty cell, reading left to right and top to bottom, and tries the digits 1 to 9 in order.</p>
+      <p>A digit stays if it does not already appear in the same row, column or 3 by 3 box. The solver then moves to the next empty cell and repeats.</p>
+      <p>When no digit fits, it steps back to the previous cell and tries the next digit there. That stepping back is what gives backtracking its name. Press "Watch it solve" to see digits appear and vanish as the search runs.</p>
+      <p>Your numbers show in black and the solver's in blue. The grid starts with the example board from the Python script.</p>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>&copy; James Kwok, Chicago</span>
+    <nav aria-label="Elsewhere">
+      <a href="https://github.com/jamesaycheese">GitHub</a>
+      <a href="https://www.kaggle.com/ir8one">Kaggle</a>
+      <a href="mailto:jamesquant001@gmail.com">Email</a>
+    </nav>
+  </div>
+</footer>
+<script src="../js/main.js"></script>
+<script src="../js/sudoku.js"></script>
+</body>
+</html>

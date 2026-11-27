@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Financial ML backtesting | James Kwok</title>
+<meta name="description" content="A multi-asset ETF strategy with XGBoost and LSTM risk overlays, backtested over 21 years, with a Monte Carlo simulator built on the same data.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">James Kwok</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="../projects.html" aria-current="page">Projects</a>
+      <a href="../about.html">About</a>
+      <a href="../contact.html">Contact</a>
+    </nav>
+  </div>
+</header>
+<main>
+<section class="page-intro">
+  <div class="wrap">
+    <p><a class="back" href="../projects.html">All projects</a></p>
+    <h1 style="margin-top:1rem">Financial ML backtesting</h1>
+    <p class="lede">The Aurora Multi-Asset Navigator (AMAN) is my term project for MSDS 451: a rules-based strategy across five ETFs, with XGBoost and LSTM models that cut stock exposure when they turn bearish. I backtested it over 21 years as a hypothetical fund, fees included.</p>
+    <div class="actions">
+      <a class="btn btn-solid" href="https://github.com/jamesaycheese/MSDS451_TermProject">View code on GitHub</a>
+      <a class="btn" href="#simulator">Try the simulator</a>
+    </div>
+  </div>
+</section>
+
+<section class="filters" aria-label="Choose what the charts show">
+  <div class="wrap">
+    <div class="filter-group">
+      <span class="filter-name">Period</span>
+      <div class="seg" role="group" aria-label="Period">
+        <button type="button" data-period="full" aria-pressed="true">All</button>
+        <button type="button" data-period="traded" aria-pressed="false">Since first trade</button>
+        <button type="button" data-period="test" aria-pressed="false">Since 2015</button>
+        <button type="button" data-period="gfc" aria-pressed="false">2007 to 2009</button>
+      </div>
+    </div>
+    <div class="filter-group">
+      <span class="filter-name">Fees</span>
+      <div class="seg" role="group" aria-label="Fees">
+        <button type="button" data-fees="net" aria-pressed="true">After fees</button>
+        <button type="button" data-fees="gross" aria-pressed="false">Before fees</button>
+      </div>
+    </div>
+    <div class="filter-group">
+      <span class="filter-name">Portfolios</span>
+      <div class="chips">
+        <label><input type="checkbox" data-series="aman"><i class="swatch" style="background:#2b6cff"></i>AMAN</label>
+        <label><input type="checkbox" data-series="lstm"><i class="swatch" style="background:#0e9f8e"></i>+ LSTM</label>
+        <label><input type="checkbox" data-series="xgb"><i class="swatch" style="background:#e07b00"></i>+ XGBoost</label>
+        <label><input type="checkbox" data-series="ens"><i class="swatch" style="background:#7a4be0"></i>+ Ensemble</label>
+        <label><input type="checkbox" data-series="ew"><i class="swatch" style="background:#1d1d1f"></i>Equal weight</label>
+        <label><input type="checkbox" data-series="s6040"><i class="swatch" style="background:#8a8a94"></i>60/40</label>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-flush">
+  <div class="wrap stack">
+    <div class="section-head"><h2>Backtest results</h2><span class="back">Nov 2004 to Nov 2025</span></div>
+    <p class="sim-note" id="gross-note" hidden>The overlay portfolios were only run after fees, so they are hidden in the before-fees view.</p>
+    <figure class="figure">
+      <h3>Growth of $1</h3>
+      <div id="growth-chart"></div>
+      <figcaption>Each line starts at $1 at the beginning of the selected period. Use the bar above to change the period, switch fees on or off, and pick portfolios.</figcaption>
+    </figure>
+    <figure class="figure">
+      <h3>Performance in the selected period</h3>
+      <div class="table-scroll">
+        <table class="pct-table">
+          <thead><tr><th scope="col">Portfolio</th><th scope="col">Return a year</th><th scope="col">Volatility</th><th scope="col">Sharpe</th><th scope="col">Max drawdown</th><th scope="col">$1 became</th></tr></thead>
+          <tbody id="stats-body"></tbody>
+        </table>
+      </div>
+      <figcaption id="stats-note"></figcaption>
+    </figure>
+    <figure class="figure">
+      <h3>Drawdown</h3>
+      <div id="dd-chart"></div>
+      <figcaption>How far each portfolio sat below its previous high. Select 2007 to 2009 to see the financial crisis: AMAN's worst fall was 17%, against 38% for the equal-weight and 60/40 portfolios.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap two-col">
+    <div class="prose">
+      <h2>How the strategy works</h2>
+      <p>AMAN trades five ETFs: US stocks (SPY), international stocks (EFA), real estate (VNQ), Treasury bonds (IEF) and gold (GLD).</p>
+      <p>About once a month it keeps only the assets whose price rose over the past year, skipping the latest month. It weights them by the inverse of their 60-day volatility, so calmer assets get more, with no asset above 40%.</p>
+      <p>If nothing has risen, it moves to 60% bonds and 40% gold.</p>
+      <p>The backtest charges what a fund would: a 2% management fee, a 20% performance fee above the high-water mark, a $100,000 startup cost on $1 million, and 5 basis points on trades. The two benchmarks pay the same fees.</p>
+    </div>
+    <figure class="figure">
+      <h3>What AMAN held</h3>
+      <div id="weights-chart"></div>
+      <div class="legend" id="weights-legend"></div>
+      <figcaption>Portfolio weights at each rebalance, before any overlay. The strategy needs a year of prices first, so its first trade is in November 2005.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap two-col">
+    <div class="prose">
+      <h2>The machine learning overlays</h2>
+      <p>For each ETF I trained two models on data before 2015 and tested them on 2015 onward. An XGBoost classifier predicts whether tomorrow's return is up or down from recent returns, moving averages, volatility and momentum. An LSTM predicts tomorrow's return from the last 20 days.</p>
+      <p>The stock ETFs' predictions are combined into one signal. When it turns bearish, the overlay halves the stock and real estate weights and moves that money into bonds and gold. The ensemble acts only when both models agree.</p>
+      <p>Across 249 rebalances, the LSTM signal was bearish 57 times, XGBoost 23 times and the ensemble 21 times.</p>
+    </div>
+    <figure class="figure">
+      <h3>XGBoost accuracy on the test period</h3>
+      <div class="table-scroll">
+        <table class="pct-table">
+          <thead><tr><th scope="col">ETF</th><th scope="col">Next-day direction accuracy</th></tr></thead>
+          <tbody id="acc-body"></tbody>
+        </table>
+      </div>
+      <figcaption>Guessing at random scores about 50%. Predicting the next day's direction from past prices is close to a coin flip, which matches what the overlays delivered.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap two-col">
+    <div class="prose"><h2>What I found</h2></div>
+    <div class="prose">
+      <p><strong>The rules controlled risk.</strong> Over the full period AMAN had lower volatility (10.1% against 13.0% for equal weight and 12.0% for 60/40) and a much smaller worst fall (25% against 38% and 37%).</p>
+      <p><strong>It did not beat the benchmarks on return.</strong> After fees AMAN returned 4.4% a year, against 5.8% for equal weight and 4.5% for 60/40. Since 2015 the gap widened: 2.8% against 5.3% and 3.6%.</p>
+      <p><strong>Fees took almost half the return.</strong> Before fees AMAN returned 7.7% a year. A 2 and 20 fee structure cut that to 4.4%.</p>
+      <p><strong>The models added little.</strong> The ensemble overlay trimmed the worst fall from 25% to 22% but gave up 0.2 points of return a year. With next-day accuracy near 50%, there was not much signal to act on.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="simulator">
+  <div class="wrap">
+    <div class="section-head"><h2>Monte Carlo simulator</h2><span class="back">Built on the project's return data</span></div>
+    <div class="sim">
+      <form class="sim-form" id="sim-form" novalidate>
+        <div class="field">
+          <label for="portfolio">Portfolio</label>
+          <select id="portfolio">
+            <option value="aman_net" selected>AMAN strategy, after fund fees</option>
+            <option value="aman_gross">AMAN strategy, before fees</option>
+            <option value="ens_net">AMAN + ensemble overlay, after fees</option>
+            <option value="ew">Equal weight of the five ETFs</option>
+            <option value="s6040">60/40 (stocks and real estate / bonds)</option>
+            <option value="custom">Your own mix of the five ETFs</option>
+          </select>
+          <div class="hint" id="mix-note"></div>
+        </div>
+        <div class="field" id="custom-mix" hidden>
+          <span class="label">Your mix (%) <output id="mix-total"></output></span>
+          <div class="mix-grid">
+            <label for="w-SPY">SPY<input type="number" id="w-SPY" value="40" min="0" max="100" step="5"></label>
+            <label for="w-EFA">EFA<input type="number" id="w-EFA" value="10" min="0" max="100" step="5"></label>
+            <label for="w-IEF">IEF<input type="number" id="w-IEF" value="30" min="0" max="100" step="5"></label>
+            <label for="w-VNQ">VNQ<input type="number" id="w-VNQ" value="10" min="0" max="100" step="5"></label>
+            <label for="w-GLD">GLD<input type="number" id="w-GLD" value="10" min="0" max="100" step="5"></label>
+          </div>
+          <div class="error" id="mix-error" role="alert"></div>
+        </div>
+        <div class="field">
+          <label for="start">Starting balance ($)</label>
+          <input type="number" id="start" value="500000" min="0" step="10000" inputmode="numeric">
+          <div class="error" id="start-error" role="alert"></div>
+        </div>
+        <div class="field">
+          <label for="years">Time horizon <output id="years-out"></output></label>
+          <input type="range" id="years" min="5" max="50" value="30" step="1">
+        </div>
+        <div class="field">
+          <label for="cash-mode">Each year</label>
+          <select id="cash-mode">
+            <option value="take" selected>Withdraw money</option>
+            <option value="add">Add money</option>
+            <option value="none">No money in or out</option>
+          </select>
+        </div>
+        <div class="field" id="cash-field">
+          <label for="cash">Amount per year ($)</label>
+          <input type="number" id="cash" value="20000" min="0" step="1000" inputmode="numeric">
+          <label class="check" style="margin-top:0.6rem"><input type="checkbox" id="infl-adj" checked><span>Raise the amount with inflation each year</span></label>
+        </div>
+        <label class="check"><input type="checkbox" id="real" checked><span>Show balances in today's dollars</span></label>
+        <div class="row-2">
+          <div class="field"><label for="infl">Inflation (%)</label><input type="number" id="infl" value="2.5" step="0.5" min="0"></div>
+          <div class="field">
+            <label for="sims">Simulations</label>
+            <select id="sims">
+              <option value="1000">1,000</option>
+              <option value="5000" selected>5,000</option>
+              <option value="10000">10,000</option>
+            </select>
+          </div>
+        </div>
+        <div class="actions" style="margin-top:0">
+          <button type="button" class="btn btn-solid" id="rerun">Run again</button>
+          <button type="button" class="btn" id="reset-btn">Reset</button>
+        </div>
+      </form>
+
+      <div class="stack" aria-live="polite">
+        <div class="tiles">
+          <div class="tile tile-main"><b id="main-value"></b><span id="main-label"></span></div>
+          <div class="tile"><b id="p50"></b><span>Middle outcome at the end</span></div>
+          <div class="tile"><b id="p10"></b><span>Poor outcome: 1 in 10 end below this</span></div>
+          <div class="tile"><b id="p90"></b><span>Strong outcome: 1 in 10 end above this</span></div>
+        </div>
+        <figure class="figure">
+          <h3>Balance over time</h3>
+          <div id="fan-chart"></div>
+          <div class="legend">
+            <span><i class="swatch" style="background:#2b6cff"></i>Middle outcome</span>
+            <span><i class="swatch" style="background:#2b6cff;opacity:0.4"></i>Middle half of simulations</span>
+            <span><i class="swatch" style="background:#2b6cff;opacity:0.14"></i>Middle 80%</span>
+          </div>
+          <figcaption id="terms"></figcaption>
+        </figure>
+        <figure class="figure">
+          <h3>Ending balances</h3>
+          <div id="hist-chart"></div>
+          <figcaption>How many simulations finished in each range. The right-hand bar collects the top 2.5%.</figcaption>
+        </figure>
+        <figure class="figure">
+          <h3>Balance by year</h3>
+          <div class="table-scroll">
+            <table class="pct-table">
+              <thead><tr><th scope="col">Year</th><th scope="col">Poor (10th)</th><th scope="col">25th</th><th scope="col">Middle</th><th scope="col">75th</th><th scope="col">Strong (90th)</th></tr></thead>
+              <tbody id="pct-body"></tbody>
+            </table>
+          </div>
+        </figure>
+        <p class="sim-note">How it works: each simulated month is drawn at random from the 239 real months in the project's data (December 2005 to October 2025). The five ETFs always come from the same real month, so they move together as they did in history, and ETF mixes are rebalanced monthly. Money moves in or out at the end of each year. The simulator assumes the future resembles those 20 years, which included a long rise in US stocks and gold, and it ignores taxes. AMAN is a course project, not a real fund. This is a teaching tool, not financial advice.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>&copy; James Kwok, Chicago</span>
+    <nav aria-label="Elsewhere">
+      <a href="https://github.com/jamesaycheese">GitHub</a>
+      <a href="https://www.kaggle.com/ir8one">Kaggle</a>
+      <a href="mailto:jamesquant001@gmail.com">Email</a>
+    </nav>
+  </div>
+</footer>
+<script src="../js/main.js"></script>
+<script src="../data/aman.js"></script>
+<script src="../js/chart.js"></script>
+<script src="../js/aman.js"></script>
+<script src="../js/montecarlo.js"></script>
+</body>
+</html>

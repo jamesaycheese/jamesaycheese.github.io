@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Handwritten digit recognition | James Kwok</title>
+<meta name="description" content="Ten neural network experiments on MNIST handwritten digits, with a live demo: upload or draw a digit and the model reads it.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">James Kwok</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="../projects.html" aria-current="page">Projects</a>
+      <a href="../about.html">About</a>
+      <a href="../contact.html">Contact</a>
+    </nav>
+  </div>
+</header>
+<main>
+<section class="page-intro">
+  <div class="wrap">
+    <p><a class="back" href="../projects.html">All projects</a></p>
+    <h1 style="margin-top:1rem">Handwritten digit recognition</h1>
+    <p class="lede">Ten experiments on the MNIST handwritten digits, from a network with a single hidden node to deep networks with batch normalization. The best one reads 98.1% of test digits correctly. Try it below with your own handwriting.</p>
+    <div class="actions">
+      <a class="btn btn-solid" href="https://github.com/jamesaycheese/MSDS458/blob/main/MSDS458_Assignment1.ipynb">View notebook on GitHub</a>
+      <a class="btn" href="#demo">Test the model</a>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="demo">
+  <div class="wrap">
+    <div class="section-head"><h2>Test the model</h2><span class="back">Runs in your browser. Your photo is not uploaded anywhere.</span></div>
+    <div class="digit-demo">
+      <div class="stack">
+        <div>
+          <h3>Upload a photo</h3>
+          <label class="drop" id="drop" for="photo">
+            <input type="file" id="photo" accept="image/*">
+            <span><strong>Choose a photo</strong> or drop one here</span>
+            <span class="hint">One digit, dark pen on plain light paper, filling most of the picture</span>
+          </label>
+          <div class="error" id="upload-error" role="alert"></div>
+          <img id="preview" class="digit-preview" alt="The photo you uploaded" hidden>
+        </div>
+        <div>
+          <h3>Or draw a digit</h3>
+          <canvas id="pad" class="pad" width="280" height="280" role="img" aria-label="Drawing area: draw one digit with your mouse or finger"></canvas>
+          <div class="actions" style="margin-top:0.75rem"><button type="button" class="btn" id="pad-clear">Clear drawing</button></div>
+        </div>
+        <div>
+          <h3>Or pick a sample from the test set</h3>
+          <div class="samples" id="samples"></div>
+        </div>
+      </div>
+      <div class="digit-result" aria-live="polite">
+        <div class="digit-answer">
+          <div>
+            <span class="digit-label">The model reads</span>
+            <b id="answer">?</b>
+          </div>
+          <div>
+            <span class="digit-label">What the model sees</span>
+            <canvas id="seen" class="seen" width="28" height="28" role="img" aria-label="Your digit reduced to 28 by 28 pixels"></canvas>
+          </div>
+        </div>
+        <p class="sim-note" id="answer-note"></p>
+        <div class="bars" id="bars" aria-label="Probability for each digit"></div>
+      </div>
+    </div>
+    <p class="sim-note" style="margin-top:2rem">How it works: your picture is turned to grey, cropped to the digit, shrunk to 28 by 28 pixels and centred, which is how the MNIST digits were prepared. The network then gives a probability for each digit from 0 to 9. It was trained only on MNIST's handwriting, so it can misread printed numbers, digits written with a tail or a crossbar, and photos with shadows or lined paper.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap two-col">
+    <div class="prose">
+      <h2>The experiments</h2>
+      <p>Each experiment trains a fully connected network on 55,000 digits for 30 epochs, checks it on 5,000 validation digits, and scores it on the 10,000 test digits.</p>
+      <p>The first two use one and two hidden nodes, to see how much a tiny network can separate ten classes. The later ones add depth, compare activations, optimizers and regularization, and try shrinking the input with PCA and with a random forest's choice of the 70 most useful pixels.</p>
+      <p>Batch normalization gave the best result. The live demo uses that network: 784 inputs, then 128, 64 and 32 hidden nodes, then 10 outputs.</p>
+      <p>The notebook did not save its trained model, so for this page I retrained the same network with the same recipe. It scored 98.1% on the test set, matching the notebook.</p>
+    </div>
+    <div class="table-scroll">
+      <table class="pct-table">
+        <thead><tr><th scope="col">Experiment</th><th scope="col">Network</th><th scope="col">Test accuracy</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>1 hidden node</td><td>40.2%</td></tr>
+          <tr><td>2</td><td>2 hidden nodes</td><td>72.1%</td></tr>
+          <tr><td>3</td><td>32, 16, 8 nodes, ReLU</td><td>96.3%</td></tr>
+          <tr><td>4</td><td>64, 32, 16 nodes, tanh</td><td>97.2%</td></tr>
+          <tr><td><strong>5</strong></td><td><strong>128, 64, 32 nodes, batch normalization</strong></td><td><strong>98.1%</strong></td></tr>
+          <tr><td>6</td><td>128, 64, 32 nodes, dropout</td><td>97.9%</td></tr>
+          <tr><td>7</td><td>128, 64, 32 nodes, AdamW</td><td>97.7%</td></tr>
+          <tr><td>8</td><td>64, 64, 64 nodes, batch normalization, SGD</td><td>98.0%</td></tr>
+          <tr><td>9</td><td>85 nodes, all 784 pixels</td><td>97.5%</td></tr>
+          <tr><td>9</td><td>85 nodes, 154 PCA components</td><td>97.5%</td></tr>
+          <tr><td>10</td><td>85 nodes, 70 pixels chosen by a random forest</td><td>93.9% (validation)</td></tr>
+        </tbody>
+      </table>
+      <p class="sim-note" style="margin-top:1rem">Accuracies are from the notebook. Experiment 10 reports validation accuracy only. PCA kept 95% of the variance in 154 components and matched the full 784 pixels.</p>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>&copy; James Kwok, Chicago</span>
+    <nav aria-label="Elsewhere">
+      <a href="https://github.com/jamesaycheese">GitHub</a>
+      <a href="https://www.kaggle.com/ir8one">Kaggle</a>
+      <a href="mailto:jamesquant001@gmail.com">Email</a>
+    </nav>
+  </div>
+</footer>
+<script src="../js/main.js"></script>
+<script src="../data/digits-model.js"></script>
+<script src="../js/digits.js"></script>
+</body>
+</html>
