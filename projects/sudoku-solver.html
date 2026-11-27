@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sudoku solver | James Kwok</title>
-<meta name="description" content="A Sudoku solver using backtracking. Enter a puzzle and solve it in the browser.">
+<meta name="description" content="A Sudoku solver using backtracking. Play a random puzzle or enter your own and solve it in the browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/style.css">
 </head>
@@ -24,10 +24,10 @@
   <div class="wrap">
     <p><a class="back" href="../projects.html">All projects</a></p>
     <h1 style="margin-top:1rem">Sudoku solver</h1>
-    <p class="lede">A solver I wrote in Python using backtracking. Type in any puzzle below and it is solved in your browser with the same method.</p>
+    <p class="lede">A solver I wrote in Python using backtracking. Play a random puzzle below, or type in your own and have it solved in your browser with the same method.</p>
     <div class="actions">
       <a class="btn btn-solid" href="https://github.com/jamesaycheese/MATH-GAME">View code on GitHub</a>
-      <a class="btn" href="#solver">Try the solver</a>
+      <a class="btn" href="#solver">Play a puzzle</a>
     </div>
   </div>
 </section>
@@ -37,12 +37,29 @@
     <div>
       <div class="sudoku" id="sudoku" role="group" aria-label="Sudoku grid, 9 rows by 9 columns"></div>
       <p class="sudoku-msg" id="sudoku-msg" role="status" aria-live="polite"></p>
-      <div class="actions">
-        <button type="button" class="btn btn-solid" id="sudoku-solve">Solve</button>
-        <button type="button" class="btn" id="sudoku-watch">Watch it solve</button>
-        <button type="button" class="btn" id="sudoku-undo">Hide answer</button>
-        <button type="button" class="btn" id="sudoku-clear">Clear grid</button>
-        <button type="button" class="btn" id="sudoku-example">Load example</button>
+      <div class="sudoku-controls">
+        <div class="sudoku-row">
+          <span class="filter-name">Play</span>
+          <label class="sr-only" for="sudoku-level">Difficulty</label>
+          <select id="sudoku-level">
+            <option value="easy">Easy</option>
+            <option value="medium" selected>Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+          <button type="button" class="btn btn-solid" id="sudoku-new">New puzzle</button>
+          <button type="button" class="btn" id="sudoku-check">Check my answers</button>
+        </div>
+        <div class="sudoku-row">
+          <span class="filter-name">Solve</span>
+          <button type="button" class="btn" id="sudoku-solve">Solve</button>
+          <button type="button" class="btn" id="sudoku-watch">Watch it solve</button>
+          <button type="button" class="btn" id="sudoku-undo">Hide answer</button>
+        </div>
+        <div class="sudoku-row">
+          <span class="filter-name">Your own</span>
+          <button type="button" class="btn" id="sudoku-clear">Clear grid</button>
+          <button type="button" class="btn" id="sudoku-example">Load example</button>
+        </div>
       </div>
     </div>
     <div class="prose">
@@ -50,7 +67,10 @@
       <p>The solver looks for the first empty cell, reading left to right and top to bottom, and tries the digits 1 to 9 in order.</p>
       <p>A digit stays if it does not already appear in the same row, column or 3 by 3 box. The solver then moves to the next empty cell and repeats.</p>
       <p>When no digit fits, it steps back to the previous cell and tries the next digit there. That stepping back is what gives backtracking its name. Press "Watch it solve" to see digits appear and vanish as the search runs.</p>
-      <p>Your numbers show in black and the solver's in blue. The grid starts with the example board from the Python script.</p>
+      <p>The solver's numbers show in blue. The grid starts with the example board from the Python script.</p>
+      <h2 style="margin-top:2rem">Random puzzles</h2>
+      <p>"New puzzle" builds a complete valid grid by backtracking with the digits in random order. It then removes numbers one at a time, keeping each removal only if the puzzle still has exactly one solution.</p>
+      <p>Easy leaves about 40 starting numbers, Medium 32 and Hard 26. The starting numbers are shaded and locked. "Check my answers" marks any wrong entry in red.</p>
     </div>
   </div>
 </section>

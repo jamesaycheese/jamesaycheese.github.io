@@ -259,3 +259,15 @@ p { margin: 0; max-width: 62ch; }
 @media (prefers-reduced-motion: reduce) { .bar-fill { transition: none; } }
 .digit-demo > *, .digit-demo .stack > * { min-width: 0; }
 .drop input { width: 100%; }
+
+/* Sudoku: play controls and locked starting numbers */
+.sudoku input.is-given { background: #e9e9ee; cursor: default; }
+.sudoku input:not(.is-given):not(.is-solved) { font-weight: 500; }
+.sudoku input.is-given:focus { background: #dcdce4; }
+.sudoku-controls { display: grid; gap: 0.7rem; margin-top: 0.5rem; }
+.sudoku-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.6rem; }
+.sudoku-row .filter-name { min-width: 4.6rem; }
+.sudoku-row select { font: inherit; color: var(--ink); background: var(--white); border: 1px solid var(--ink); border-radius: 999px; padding: 0.6rem 0.9rem; }
+.sudoku-layout button.btn.btn-solid { background: var(--ink); color: var(--paper); }
+.sudoku-layout button.btn.btn-solid:hover { background: var(--blue); color: var(--white); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
