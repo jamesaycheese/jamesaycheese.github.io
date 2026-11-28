@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Credit card fraud detection | James Kwok</title>
+<meta name="description" content="A Kaggle competition entry: predicting fraudulent card transactions with a seven-model gradient-boosting blend, scored on ROC AUC.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">James Kwok</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="../projects.html" aria-current="page">Projects</a>
+      <a href="../about.html">About</a>
+      <a href="../contact.html">Contact</a>
+    </nav>
+  </div>
+</header>
+<main>
+<section class="page-intro">
+  <div class="wrap">
+    <p><a class="back" href="../projects.html">All projects</a></p>
+    <h1 style="margin-top:1rem">Credit card fraud detection</h1>
+    <p class="lede">A Kaggle Playground competition: predict the probability that a card transaction is fraudulent. Only 1.67% of the 699,960 training transactions are fraud, and entries are scored on ROC AUC. My final blend of seven gradient-boosting models scores 0.94908 on the public leaderboard.</p>
+    <div class="actions">
+      <a class="btn btn-solid" href="https://github.com/jamesaycheese/kaggle-credit-card-fraud">View code on GitHub</a>
+      <a class="btn" href="https://www.kaggle.com/competitions/playground-series-s6e11">Competition page</a>
+    </div>
+  </div>
+</section>
+
+<section class="filters" aria-label="Choose what the first chart shows">
+  <div class="wrap">
+    <div class="filter-group">
+      <span class="filter-name">Show</span>
+      <div class="seg" role="group" aria-label="Show">
+        <button type="button" data-show="all" aria-pressed="true">All</button>
+        <button type="button" data-show="models" aria-pressed="false">Single models</button>
+        <button type="button" data-show="blends" aria-pressed="false">Blends</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-flush">
+  <div class="wrap stack">
+    <div class="section-head"><h2>Results</h2><span class="back">ROC AUC, higher is better</span></div>
+    <figure class="figure">
+      <h3>Cross-validated AUC, from single models to the final blend</h3>
+      <div id="models-chart"></div>
+      <div class="legend">
+        <span id="legend-model"><i class="swatch" style="background:#9db9ff;border-radius:50%"></i>Single model</span>
+        <span id="legend-blend"><i class="swatch" style="background:#2b6cff;border-radius:50%"></i>Earlier blend</span>
+        <span id="legend-final"><i class="swatch" style="background:#1d1d1f;border-radius:50%"></i>Final blend</span>
+      </div>
+      <figcaption id="models-note"></figcaption>
+    </figure>
+    <figure class="figure">
+      <h3>Local validation against the public leaderboard</h3>
+      <div id="lb-chart"></div>
+      <div class="legend">
+        <span><i class="swatch" style="background:#2b6cff;border-radius:50%"></i>5-fold cross-validation</span>
+        <span><i class="swatch" style="background:#1d1d1f;transform:rotate(45deg) scale(0.8)"></i>Public leaderboard</span>
+      </div>
+      <figcaption>The four entries I submitted. Each one scored a little higher on the leaderboard than in cross-validation, and they rank in the same order on both, so the local score was a reliable guide to which change to keep.</figcaption>
+    </figure>
+    <figure class="figure">
+      <h3>The gain holds on every fold</h3>
+      <div id="fold-chart"></div>
+      <div class="legend">
+        <span><i class="swatch" style="background:#9db9ff;border-radius:50%"></i>LightGBM, raw features</span>
+        <span><i class="swatch" style="background:#2b6cff;border-radius:50%"></i>Rank blend 2</span>
+        <span><i class="swatch" style="background:#1d1d1f;border-radius:50%"></i>Final blend</span>
+      </div>
+      <figcaption>AUC on each of the five validation folds. Scores vary more between folds (about 0.943 to 0.953) than between models, because each fold holds different fraud cases. Within every fold the order is the same, and the final blend beats the earlier blend by 0.0004 to 0.0006.</figcaption>
+    </figure>
+    <figure class="figure">
+      <img src="../assets/images/credit-card-fraud-roc.png" width="1400" height="1120" loading="lazy" style="width:100%;max-width:760px" alt="ROC curves on out-of-fold predictions for LightGBM (AUC 0.9452), rank blend 2 (AUC 0.9481) and the hill-climb blend (AUC 0.9486). All three rise steeply and nearly overlap.">
+      <figcaption>ROC curves on out-of-fold predictions. At this level the curves nearly overlap: the improvements are in the third decimal of AUC.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap two-col">
+    <div class="prose">
+      <h2>Approach</h2>
+      <p>I started with LightGBM, XGBoost and CatBoost on the 24 raw features. The three models make similar mistakes, so blending them gained little.</p>
+      <p>The larger gains came from features. The competition data was generated from a smaller public dataset, so I looked up each value's fraud rate in that original data. I also added target encoding for single columns and for pairs of the strongest columns. The encoder is fitted inside each training fold only, so validation labels never reach the features.</p>
+      <p>The final version adds ratio and interaction features, a count of red flags per transaction, and value frequencies. It trains each of the three libraries on that feature set with three random seeds. A hill-climbing search then picks the blend weights that maximise out-of-fold AUC.</p>
+      <p>Every decision used the cross-validation score, not the leaderboard. Scores here are from the public leaderboard, which uses part of the test set. The competition closes at the end of November 2026, and the final ranking uses the rest.</p>
+    </div>
+    <table class="data-table">
+      <caption class="section-head" style="text-align:left;margin-bottom:0.75rem"><h2 style="font-size:clamp(1.5rem,2.6vw,2rem)">Setup</h2></caption>
+      <tr><th scope="row">Training rows</th><td>699,960</td></tr>
+      <tr><th scope="row">Test rows</th><td>299,984</td></tr>
+      <tr><th scope="row">Fraud rate</th><td>1.67%</td></tr>
+      <tr><th scope="row">Metric</th><td>ROC AUC</td></tr>
+      <tr><th scope="row">Validation</th><td>5-fold stratified cross-validation, same folds for every model</td></tr>
+      <tr><th scope="row">Models</th><td>LightGBM, XGBoost, CatBoost</td></tr>
+      <tr><th scope="row">Features in final models</th><td>204, of which 90 are target-encoded</td></tr>
+      <tr><th scope="row">Seeds per model</th><td>3</td></tr>
+      <tr><th scope="row">Final blend weights</th><td>LightGBM v3 0.44, XGBoost raw 0.21, XGBoost + target encoding 0.19, CatBoost v3 0.07, XGBoost v3 0.06, CatBoost raw 0.04</td></tr>
+      <tr><th scope="row">Cross-validated AUC</th><td>0.94856</td></tr>
+      <tr><th scope="row">Public leaderboard</th><td>0.94908</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head"><h2>All scores</h2></div>
+    <div class="table-scroll">
+      <table class="pct-table">
+        <thead><tr><th scope="col">Model</th><th scope="col">Features</th><th scope="col">CV AUC</th><th scope="col">Public leaderboard</th></tr></thead>
+        <tbody>
+          <tr><td>LightGBM</td><td>raw</td><td>0.94521</td><td>0.94645</td></tr>
+          <tr><td>CatBoost</td><td>raw</td><td>0.94551</td><td></td></tr>
+          <tr><td>XGBoost</td><td>raw</td><td>0.94654</td><td></td></tr>
+          <tr><td>Rank blend of the 3 raw models</td><td></td><td>0.94677</td><td>0.94710</td></tr>
+          <tr><td>XGBoost</td><td>raw + original-data lookups + target encoding</td><td>0.94740</td><td></td></tr>
+          <tr><td>Rank blend 2 (4 models)</td><td></td><td>0.94806</td><td>0.94843</td></tr>
+          <tr><td>LightGBM, 3 seeds</td><td>v3</td><td>0.94807</td><td></td></tr>
+          <tr><td>CatBoost, 3 seeds</td><td>v3</td><td>0.94682</td><td></td></tr>
+          <tr><td>XGBoost, 3 seeds</td><td>v3</td><td>0.94794</td><td></td></tr>
+          <tr><td><strong>Hill-climb blend (7 models)</strong></td><td></td><td><strong>0.94856</strong></td><td><strong>0.94908</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="sim-note" style="margin-top:1rem">CV scores are recomputed from the saved out-of-fold predictions of one training run. Only four entries were submitted, so the other rows have no leaderboard score.</p>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>&copy; James Kwok, Chicago</span>
+    <nav aria-label="Elsewhere">
+      <a href="https://github.com/jamesaycheese">GitHub</a>
+      <a href="https://www.kaggle.com/ir8one">Kaggle</a>
+      <a href="mailto:jamesquant001@gmail.com">Email</a>
+    </nav>
+  </div>
+</footer>
+<script src="../js/main.js"></script>
+<script src="../data/credit-card-fraud.js"></script>
+<script src="../js/credit-card-fraud.js"></script>
+</body>
+</html>
