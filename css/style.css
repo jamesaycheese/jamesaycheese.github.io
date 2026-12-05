@@ -271,3 +271,82 @@ p { margin: 0; max-width: 62ch; }
 .sudoku-layout button.btn.btn-solid { background: var(--ink); color: var(--paper); }
 .sudoku-layout button.btn.btn-solid:hover { background: var(--blue); color: var(--white); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Book promotion: Kai the AI Boy */
+.book-bar { background: var(--blue); color: var(--white); font-size: 0.95rem; }
+.book-bar .wrap { display: flex; align-items: center; gap: 0.75rem; padding-block: 0.6rem; }
+.book-bar p { max-width: none; flex: 1; line-height: 1.4; }
+.book-bar a { color: var(--white); }
+.book-bar a:hover { color: #ffe27a; }
+.book-bar-cta { font-weight: 600; white-space: nowrap; margin-left: 0.35rem; }
+.book-bar-cta::after { content: " \2192"; }
+.book-bar-dot { width: 9px; height: 9px; border-radius: 50%; background: #ffe27a; flex: none; box-shadow: 0 0 0 0 rgba(255, 226, 122, 0.7); animation: book-pulse 2s infinite; }
+.book-bar-close { font: inherit; font-size: 1.4rem; line-height: 1; background: none; border: 0; color: var(--white); cursor: pointer; padding: 0 0.25rem; opacity: 0.8; }
+.book-bar-close:hover { opacity: 1; }
+@keyframes book-pulse { 70% { box-shadow: 0 0 0 9px rgba(255, 226, 122, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 226, 122, 0); } }
+@media (prefers-reduced-motion: reduce) { .book-bar-dot { animation: none; } }
+
+.kai-card { display: grid; place-items: center; position: relative; background: radial-gradient(120% 90% at 30% 20%, #5b8dff 0%, #2b6cff 55%, #1f56e0 100%); border-radius: 18px; padding: clamp(2rem, 6vw, 3.5rem) clamp(1.5rem, 5vw, 3rem) clamp(3.5rem, 8vw, 4.75rem); text-decoration: none; overflow: hidden; }
+.kai-cover { position: relative; display: block; width: 100%; transform: rotate(-3deg); transition: transform 0.3s ease; box-shadow: 0 30px 50px -18px rgba(10, 20, 60, 0.6), 0 4px 10px rgba(10, 20, 60, 0.25); border-radius: 3px 8px 8px 3px; overflow: hidden; }
+.kai-cover img { width: 100%; }
+.kai-cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,0.22) 0, rgba(255,255,255,0.25) 1.6%, rgba(0,0,0,0.06) 3.2%, transparent 6%); pointer-events: none; }
+a.kai-card:hover .kai-cover { transform: rotate(-1deg) translateY(-4px); }
+.kai-card-badge { position: absolute; bottom: 1.1rem; right: 1.1rem; background: #ffe27a; color: var(--ink); font-weight: 600; font-size: 0.85rem; padding: 0.35rem 0.8rem; border-radius: 999px; }
+@media (prefers-reduced-motion: reduce) { .kai-cover { transition: none; } }
+
+.book-promo { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(1.5rem, 5vw, 4.5rem); align-items: center; }
+.book-promo .kai-card { max-width: 440px; }
+.eyebrow { display: inline-block; font-size: 0.85rem; font-weight: 600; color: var(--blue); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 0.75rem; }
+.book-promo h2 { max-width: 18ch; }
+.book-promo p { margin-top: 1rem; color: var(--muted); }
+.book-meta { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 1.25rem; padding: 0; list-style: none; }
+.book-meta li { border: 1px solid var(--line); background: var(--white); border-radius: 999px; padding: 0.25rem 0.75rem; font-size: 0.9rem; }
+.soon-pill { display: inline-flex; align-items: center; gap: 0.55rem; padding: 0.7rem 1.15rem; border-radius: 999px; background: #ffe27a; color: var(--ink); font-weight: 600; line-height: 1.2; }
+.soon-pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); }
+.btn-amazon { background: #ffc928; border-color: #ffc928; color: var(--ink); font-weight: 600; }
+.btn-amazon:hover { background: var(--ink); border-color: var(--ink); color: #ffe27a; }
+.book-note { font-size: 0.9rem; color: var(--muted); margin-top: 0.9rem; }
+button.btn { font: inherit; font-weight: 500; cursor: pointer; background: transparent; color: var(--ink); }
+
+/* Book page */
+.book-hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: clamp(1.5rem, 5vw, 4.5rem); align-items: center; }
+.book-hero h1 { font-size: clamp(2.6rem, 7vw, 5.4rem); }
+.book-hero .kai-card { max-width: 470px; justify-self: end; width: 100%; }
+.price { font-family: var(--display); font-weight: 600; font-size: 1.6rem; letter-spacing: -0.02em; margin-top: 1.25rem; }
+.price small { font-family: var(--body); font-weight: 400; font-size: 0.95rem; color: var(--muted); margin-left: 0.4rem; letter-spacing: 0; }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1rem, 2.5vw, 2rem); list-style: none; margin: 0; padding: 0; }
+.steps li { background: var(--white); border: 1px solid var(--line); padding: clamp(1rem, 2vw, 1.5rem); }
+.steps img { width: 100%; border: 1px solid var(--line); }
+.steps .step-n { font-family: var(--display); font-weight: 600; color: var(--blue); margin-top: 1rem; display: block; }
+.steps h3 { margin-top: 0.2rem; }
+.steps p { margin-top: 0.4rem; color: var(--muted); font-size: 1rem; }
+.cast { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1rem, 2.5vw, 2rem); }
+.cast h3 { font-size: 1.15rem; }
+.cast p { margin-top: 0.4rem; color: var(--muted); font-size: 1rem; }
+.cast .swatch-dot { width: 44px; height: 44px; border-radius: 50%; margin-bottom: 0.8rem; display: grid; place-items: center; font-family: var(--display); font-weight: 700; }
+.series { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+.series li { padding: 1rem 1rem 1.1rem 0; border-bottom: 1px solid var(--line); }
+.series li:not(:nth-child(3n+1)) { padding-left: 1rem; border-left: 1px solid var(--line); }
+.series .n { font-family: var(--display); font-weight: 600; font-size: 0.95rem; color: var(--muted); }
+.series h3 { font-size: 1.1rem; margin-top: 0.2rem; }
+.series p { font-size: 0.92rem; color: var(--muted); margin-top: 0.2rem; }
+.series .tag { display: inline-block; margin-top: 0.5rem; font-size: 0.8rem; font-weight: 600; padding: 0.15rem 0.6rem; border-radius: 999px; background: var(--line); color: var(--muted); }
+.series li.is-first .n { color: var(--blue); }
+.series li.is-first .tag { background: #ffe27a; color: var(--ink); }
+.support { background: var(--ink); color: var(--paper); border-radius: 18px; padding: clamp(1.5rem, 5vw, 3.5rem); display: grid; grid-template-columns: minmax(0, 1.4fr) auto; gap: 1.5rem 3rem; align-items: center; }
+.support h2 { max-width: 20ch; }
+.support p { margin-top: 0.75rem; color: #c9c9d2; }
+.support .btn { border-color: var(--paper); color: var(--paper); }
+.support .btn:hover { border-color: #ffe27a; color: #ffe27a; }
+.support .btn-amazon { color: var(--ink); border-color: #ffc928; }
+.support .soon-pill::before { background: var(--ink); }
+
+@media (max-width: 860px) {
+  .book-promo, .book-hero, .support { grid-template-columns: 1fr; }
+  .book-hero .kai-card { justify-self: start; max-width: 380px; }
+  .book-promo .kai-card { max-width: 380px; }
+  .steps, .cast { grid-template-columns: 1fr; }
+  .series { grid-template-columns: 1fr; }
+  .series li:not(:nth-child(3n+1)) { padding-left: 0; border-left: 0; }
+  .book-bar .wrap { align-items: flex-start; }
+}
