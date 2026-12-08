@@ -38,7 +38,7 @@ var KAI_BOOK = {
     document.querySelectorAll('[data-share]').forEach(function (b) {
       b.addEventListener('click', function () {
         var url = new URL(bookPage, location.href).href;
-        var data = { title: 'Kai the AI Boy and the House Price Line', text: 'A picture book that shows kids aged 5 to 8 how AI learns.', url: url };
+        var data = { title: 'Kai the AI Boy and the House Price Line', text: 'A book that shows kids aged 5 to 8 how AI learns.', url: url };
         if (navigator.share) { navigator.share(data).catch(function () {}); return; }
         if (navigator.clipboard) {
           navigator.clipboard.writeText(url).then(function () {
