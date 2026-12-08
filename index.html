@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>James Kwok | Machine learning for financial markets</title>
-<meta name="description" content="Machine learning for financial markets: backtests, models and Kaggle projects by James Kwok.">
+<title>James Kwok | Machine learning projects and books for kids</title>
+<meta name="description" content="Machine learning projects you can try, from finance and Kaggle to computer vision, and the Kai the AI Boy books that teach kids how AI learns. By James Kwok.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=4">
+<link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
 <header class="site-header">
@@ -14,7 +14,7 @@
     <a class="brand" href="index.html">James Kwok</a>
     <nav class="site-nav" aria-label="Main">
       <a href="projects.html">Projects</a>
-      <a href="book.html">Book</a>
+      <a href="book.html">Books</a>
       <a href="about.html">About</a>
       <a href="contact.html">Contact</a>
     </nav>
@@ -26,11 +26,11 @@
     <h1>James Kwok</h1>
     <div class="hero-grid">
       <div class="hero-copy">
-        <p>Machine learning for financial markets.</p>
+        <p>Machine learning projects you can try, and books that teach kids how AI learns.</p>
         <p class="role">MS in Data Science, Specialization in Artificial Intelligence, Northwestern University.<br>BS in Actuarial Science, University of Illinois Urbana-Champaign.</p>
         <div class="actions">
-          <a class="btn btn-solid" href="projects.html">See the projects</a>
-          <a class="btn" href="about.html">About me</a>
+          <a class="btn btn-solid" href="#projects">See the projects</a>
+          <a class="btn" href="#books">See the books</a>
         </div>
       </div>
       <video class="media-square" data-loop autoplay muted loop playsinline preload="metadata" poster="assets/images/final-project-v3-poster.jpg" aria-label="Looping video of paintings transforming from one style into another">
@@ -41,9 +41,82 @@
   </div>
 </section>
 
-<section class="section">
+<section class="start" aria-label="What is on this site">
   <div class="wrap">
-    <div class="section-head"><h2>Skills</h2></div>
+    <ol class="start-list">
+      <li><a href="#projects"><span class="start-n">1</span><b>Projects</b><span>Six machine learning projects. Most run right in your browser.</span></a></li>
+      <li><a href="#books"><span class="start-n">2</span><b>Kai the AI Boy books</b><span>A book series that teaches kids aged 5 to 8 how AI learns.</span></a></li>
+      <li><a href="#about"><span class="start-n">3</span><b>About me</b><span>Skills, education and how to reach me.</span></a></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section" id="projects">
+  <div class="wrap">
+    <div class="section-head"><h2>Projects</h2><a href="projects.html">All projects</a></div>
+    <ul class="project-list">
+      <li class="project-row is-featured">
+        <h3><span class="kind">Try it · Computer vision</span><a href="form-check/">AI gym form check</a><span class="badge-new">New</span></h3>
+        <p>Pick one of 38 gym exercises, watch a correct-form demo, then upload a video. Pose estimation in your browser scores every rep and builds a PDF report. English, 中文, 粵語 and ไทย.</p>
+        <div class="result"><a href="form-check/">Check your form</a><small>newly launched</small></div>
+      </li>
+      <li class="project-row">
+        <h3><span class="kind">Finance</span><a href="projects/financial-backtesting.html">Financial ML backtesting</a></h3>
+        <p>A five-ETF strategy with XGBoost and LSTM risk overlays, backtested over 21 years with fund fees. Includes a Monte Carlo simulator built on the same data.</p>
+        <div class="result"><a href="projects/financial-backtesting.html">Explore the results</a></div>
+      </li>
+      <li class="project-row">
+        <h3><span class="kind">Kaggle · Language models</span><a href="projects/name-that-llm.html">Name That LLM</a></h3>
+        <p>Kaggle competition: identify which of 18 language models wrote a short passage. Fine-tuned ModernBERT with 5-fold cross-validation.</p>
+        <div class="result">0.522<small>mean balanced accuracy</small></div>
+      </li>
+      <li class="project-row">
+        <h3><span class="kind">Try it · Neural networks</span><a href="projects/digit-recognition.html">Handwritten digit recognition</a></h3>
+        <p>Ten neural network experiments on MNIST, reaching 98.1% test accuracy. Upload a photo of a digit or draw one, and the model reads it.</p>
+        <div class="result">98.1%<small>test accuracy</small></div>
+      </li>
+      <li class="project-row">
+        <h3><span class="kind">Kaggle · Fraud detection</span><a href="projects/credit-card-fraud.html">Credit card fraud detection</a></h3>
+        <p>Kaggle competition: predict which card transactions are fraudulent, when only 1.67% are. A blend of seven gradient-boosting models with in-fold target encoding.</p>
+        <div class="result">0.949<small>public leaderboard AUC</small></div>
+      </li>
+      <li class="project-row">
+        <h3><span class="kind">Try it · Game</span><a href="projects/sudoku-solver.html">Sudoku solver</a></h3>
+        <p>A backtracking solver written in Python. Play a random puzzle, or enter your own and watch it being solved in the browser.</p>
+        <div class="result"><a href="projects/sudoku-solver.html">Play a puzzle</a></div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="section" id="books">
+  <div class="wrap book-promo">
+    <a class="kai-card" href="book.html">
+      <span class="kai-cover"><img src="assets/images/kai-book-1-cover.jpg" alt="Front cover of Kai the AI Boy and the House Price Line by James C. K." width="1000" height="1000" loading="lazy"></span>
+      <span class="kai-card-badge" data-book-soon>Coming soon on Amazon</span>
+      <span class="kai-card-badge" data-book-live hidden>Out now on Amazon</span>
+    </a>
+    <div>
+      <span class="eyebrow">Kai the AI Boy · Books 1 to 3 out now</span>
+      <h2>I write books that teach kids how AI learns.</h2>
+      <p>Kai, a seven-year-old AI kid genius from Hong Kong, learns one machine learning idea in each book, with pictures and no code. In Book 1 he draws one straight line to guess the price of a home.</p>
+      <ul class="book-meta">
+        <li>Ages 5 to 8</li>
+        <li>24 full-colour pages</li>
+        <li>Book 1 paperback, <span data-book-price>$15.70</span></li>
+      </ul>
+      <div class="actions">
+        <a class="btn btn-amazon" data-book-buy hidden href="#">Buy Book 1 on Amazon</a>
+        <span class="soon-pill" data-book-soon>Coming soon on Amazon</span>
+        <a class="btn" href="book.html">See all the books</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="about">
+  <div class="wrap">
+    <div class="section-head"><h2>About me</h2><a href="about.html">Education and background</a></div>
     <div class="skills">
       <div class="skill">
         <canvas data-scene="code" role="img" aria-label="Animation: a pandas and SQL query being typed while a results table fills in"></canvas>
@@ -59,69 +132,6 @@
         <canvas data-scene="curve" role="img" aria-label="Animation: the shaded area under a normal curve changing as the probability changes"></canvas>
         <h3>Actuarial exams</h3>
         <p>Passed SOA exams P (probability), FM (financial mathematics) and MFE (models for financial economics).</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section">
-  <div class="wrap">
-    <div class="section-head"><h2>Projects</h2><a href="projects.html">All projects</a></div>
-    <ul class="project-list">
-      <li class="project-row is-featured">
-        <h3><a href="form-check/">AI gym form check</a><span class="badge-new">New</span></h3>
-        <p>Pick one of 38 gym exercises, watch a correct-form demo, then upload a video. Pose estimation in your browser scores every rep and builds a PDF report. English, 中文, 粵語 and ไทย.</p>
-        <div class="result"><a href="form-check/">Check your form</a><small>newly launched</small></div>
-      </li>
-      <li class="project-row">
-        <h3><a href="projects/financial-backtesting.html">Financial ML backtesting</a></h3>
-        <p>A five-ETF strategy with XGBoost and LSTM risk overlays, backtested over 21 years with fund fees. Includes a Monte Carlo simulator built on the same data.</p>
-        <div class="result"><a href="projects/financial-backtesting.html">Explore the results</a></div>
-      </li>
-      <li class="project-row">
-        <h3><a href="projects/name-that-llm.html">Name That LLM</a></h3>
-        <p>Kaggle competition: identify which of 18 language models wrote a short passage. Fine-tuned ModernBERT with 5-fold cross-validation.</p>
-        <div class="result">0.522<small>mean balanced accuracy</small></div>
-      </li>
-      <li class="project-row">
-        <h3><a href="projects/digit-recognition.html">Handwritten digit recognition</a></h3>
-        <p>Ten neural network experiments on MNIST, reaching 98.1% test accuracy. Upload a photo of a digit or draw one, and the model reads it.</p>
-        <div class="result">98.1%<small>test accuracy</small></div>
-      </li>
-      <li class="project-row">
-        <h3><a href="projects/credit-card-fraud.html">Credit card fraud detection</a></h3>
-        <p>Kaggle competition: predict which card transactions are fraudulent, when only 1.67% are. A blend of seven gradient-boosting models with in-fold target encoding.</p>
-        <div class="result">0.949<small>public leaderboard AUC</small></div>
-      </li>
-      <li class="project-row">
-        <h3><a href="projects/sudoku-solver.html">Sudoku solver</a></h3>
-        <p>A backtracking solver written in Python. Play a random puzzle, or enter your own and watch it being solved in the browser.</p>
-        <div class="result"><a href="projects/sudoku-solver.html">Play a puzzle</a></div>
-      </li>
-    </ul>
-  </div>
-</section>
-
-<section class="section" id="book">
-  <div class="wrap book-promo">
-    <a class="kai-card" href="book.html">
-      <span class="kai-cover"><img src="assets/images/kai-book-1-cover.jpg" alt="Front cover of Kai the AI Boy and the House Price Line by James C. K." width="1000" height="1000" loading="lazy"></span>
-      <span class="kai-card-badge" data-book-soon>Coming soon on Amazon</span>
-      <span class="kai-card-badge" data-book-live hidden>Out now on Amazon</span>
-    </a>
-    <div>
-      <span class="eyebrow">New: my first book</span>
-      <h2>I wrote a book that teaches kids how AI learns.</h2>
-      <p>Kai, a seven-year-old AI kid genius from Hong Kong, counts rooms and money bags, puts dots on a graph and draws one straight line to guess the price of a home. It is linear regression for ages 5 to 8, with no code.</p>
-      <ul class="book-meta">
-        <li>Ages 5 to 8</li>
-        <li>24 full-colour pages</li>
-        <li>Paperback, <span data-book-price>$15.70</span></li>
-      </ul>
-      <div class="actions">
-        <a class="btn btn-amazon" data-book-buy hidden href="#">Buy on Amazon</a>
-        <span class="soon-pill" data-book-soon>Coming soon on Amazon</span>
-        <a class="btn" href="book.html">See inside the book</a>
       </div>
     </div>
   </div>
