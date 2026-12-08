@@ -611,15 +611,32 @@ $('pdfBtn').addEventListener('click', async () => {
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   navigator.serviceWorker.register('sw.js').catch((e) => console.warn('SW', e));
 }
-let installEvt = null;
-window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; $('installBtn').hidden = false; });
-$('installBtn').addEventListener('click', async () => {
-  if (!installEvt) return;
-  installEvt.prompt(); await installEvt.userChoice; installEvt = null; $('installBtn').hidden = true;
-});
+// The app is not launched yet: the button shows "App coming soon" and cannot be clicked.
+// Set APP_LIVE to true to turn installing on.
+const APP_LIVE = false;
+const installBtn = $('installBtn');
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-$('installHint').hidden = !(isIOS && !standalone);
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  if (!APP_LIVE) return;
+  installEvt = e; installBtn.hidden = false;
+});
+if (APP_LIVE) {
+  installBtn.addEventListener('click', async () => {
+    if (!installEvt) return;
+    installEvt.prompt(); await installEvt.userChoice; installEvt = null; installBtn.hidden = true;
+  });
+  $('installHint').hidden = !(isIOS && !standalone);
+} else {
+  installBtn.hidden = !!standalone;
+  installBtn.disabled = true;
+  installBtn.setAttribute('aria-disabled', 'true');
+  installBtn.dataset.i18n = 'installSoon';
+  installBtn.textContent = t('installSoon');
+  $('installHint').hidden = true;
+}
 
 // ---------------- Start ----------------
 const params = new URLSearchParams(location.search);

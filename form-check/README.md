@@ -43,6 +43,9 @@ python -m http.server 8000
 
 ## Install as an app
 
+Installing is switched off for now: the header button shows "App coming soon". To turn it on, set
+`APP_LIVE = true` near the bottom of `app.js`. Then:
+
 - **iPhone / iPad (Safari):** Share → Add to Home Screen.
 - **Android (Chrome):** the "Install app" button in the header, or menu → Install app.
 - **Desktop Chrome / Edge:** install icon in the address bar.

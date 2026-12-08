@@ -200,3 +200,14 @@ tbody tr:hover { background: var(--accent-soft); }
   .picker { grid-template-columns: 1fr; }
   .ex-grid { grid-template-columns: none; }
 }
+
+/* Install button while the app is not launched yet */
+#installBtn:disabled { background: #e3e3e8; color: #8e8e93; border-color: #e3e3e8; cursor: not-allowed; pointer-events: none; }
+.brand, #installBtn { white-space: nowrap; }
+@media (max-width: 520px) {
+  .top { flex-wrap: wrap; }
+  .top-right { gap: 6px; }
+  #installBtn { padding: 6px 10px; font-size: 12px; }
+  .lang select { padding: 7px 8px; max-width: 132px; }
+  .brand { font-size: 18px; gap: 8px; }
+}

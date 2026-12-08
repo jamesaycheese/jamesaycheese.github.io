@@ -8,6 +8,7 @@ export const LANGS = ['en', 'zh', 'yue', 'th'];
 const IDX = { en: 0, zh: 1, yue: 2, th: 3 };
 
 const en = {
+  installSoon: 'App coming soon',
   errTooBig: 'This video is {mb} MB. The limit is {max} MB. Trim it to one set, or record in 1080p instead of 4K.',
   limitNote: 'Up to {max} MB per video. Only the first {sec} seconds are analysed.',
   rpShotStart: 'Start of hold',
@@ -168,6 +169,7 @@ const en = {
 };
 
 const zh = {
+  installSoon: '应用即将推出',
   errTooBig: '这个视频有 {mb} MB，上限是 {max} MB。请剪到只剩一组，或用 1080p 而不是 4K 拍摄。',
   limitNote: '每个视频最大 {max} MB，只分析前 {sec} 秒。',
   rpShotStart: '保持开始',
@@ -314,6 +316,7 @@ const zh = {
 };
 
 const yue = {
+  installSoon: 'App 即將推出',
   errTooBig: '呢條片有 {mb} MB，上限係 {max} MB。請剪到得返一組，或者用 1080p 唔好用 4K 拍。',
   limitNote: '每條片最大 {max} MB，只會分析頭 {sec} 秒。',
   rpShotStart: '維持開始',
@@ -460,6 +463,7 @@ const yue = {
 };
 
 const th = {
+  installSoon: 'แอปเร็วๆ นี้',
   errTooBig: 'วิดีโอนี้มีขนาด {mb} MB เกินขีดจำกัด {max} MB กรุณาตัดให้เหลือหนึ่งเซ็ต หรือถ่ายที่ 1080p แทน 4K',
   limitNote: 'สูงสุด {max} MB ต่อวิดีโอ วิเคราะห์เฉพาะ {sec} วินาทีแรก',
   rpShotStart: 'ช่วงเริ่มค้างท่า',
