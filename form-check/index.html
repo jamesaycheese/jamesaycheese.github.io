@@ -58,7 +58,15 @@
     <section class="card" id="stepDemo" hidden>
       <h2><span class="num">2</span> <span data-i18n="stepDemo">How it should look</span></h2>
       <div class="demo-wrap">
-        <div class="demo-stage"><canvas id="demoCanvas" width="360" height="360"></canvas></div>
+        <div class="demo-stage">
+          <video id="demoVideo" muted loop playsinline preload="metadata" hidden></video>
+          <canvas id="demoCanvas" width="360" height="360"></canvas>
+          <div class="demo-switch" id="demoSwitch" hidden>
+            <button type="button" class="on" data-mode="video" data-i18n="demoReal">Real video</button>
+            <button type="button" data-mode="guide" data-i18n="demoGuide">Form guide</button>
+          </div>
+          <p class="demo-credit" id="demoCredit" hidden></p>
+        </div>
         <div class="demo-info">
           <p class="ex-title" id="demoTitle"></p>
           <p class="muted" data-i18n="demoCue">Slow, controlled reps. Watch the joints the AI checks.</p>
