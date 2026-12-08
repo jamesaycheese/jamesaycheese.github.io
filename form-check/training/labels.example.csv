@@ -1,0 +1,5 @@
+file,rep,check_id,label
+curl_good_01.json,*,*,good
+curl_swing_01.json,*,torsoStill,bad
+curl_swing_01.json,*,elbowsAtSides,bad
+curl_swing_01.json,3,torsoStill,good

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Form Check · AI gym posture analysis</title>
+  <meta name="description" content="Pick a gym exercise, watch a correct-form demo, upload your video and get an AI form analysis: skeleton overlay, joint angles, rep scores and a PDF report. Runs on your device.">
+  <meta name="theme-color" content="#2b6cff">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Form Check">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Public+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;700&family=Noto+Sans+TC:wght@400;700&family=Noto+Sans+Thai:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="top">
+      <a class="brand" href="./">
+        <img src="icons/icon.svg" alt="" width="32" height="32">
+        <span data-i18n="appName">Form Check</span>
+      </a>
+      <div class="top-right">
+        <button class="btn ghost small" id="installBtn" disabled aria-disabled="true" data-i18n="installSoon">App coming soon</button>
+        <label class="lang">
+          <span class="sr" data-i18n="language">Language</span>
+          <select id="langSelect" aria-label="Language">
+            <option value="en">English</option>
+            <option value="zh">中文（普通话）</option>
+            <option value="yue">粵語（廣東話）</option>
+            <option value="th">ไทย</option>
+          </select>
+        </label>
+      </div>
+    </header>
+
+    <section class="hero">
+      <h1 data-i18n="heroTitle">AI form check for your gym exercises</h1>
+      <p data-i18n="heroSub">Pick an exercise, watch how it should look, then upload your video.</p>
+      <p class="privacy">🔒 <span data-i18n="privacy">Your videos are analysed on your own device and are never uploaded.</span></p>
+    </section>
+
+    <!-- Step 1: exercise -->
+    <section class="card" id="stepExercise">
+      <h2><span class="num">1</span> <span data-i18n="stepExercise">Choose an exercise</span></h2>
+      <div class="picker">
+        <div class="group-tabs" id="groupTabs" role="tablist" aria-orientation="vertical"></div>
+        <div class="ex-grid" id="exGrid"></div>
+      </div>
+    </section>
+
+    <!-- Step 2: demo -->
+    <section class="card" id="stepDemo" hidden>
+      <h2><span class="num">2</span> <span data-i18n="stepDemo">How it should look</span></h2>
+      <div class="demo-wrap">
+        <div class="demo-stage"><canvas id="demoCanvas" width="360" height="360"></canvas></div>
+        <div class="demo-info">
+          <p class="ex-title" id="demoTitle"></p>
+          <p class="muted" data-i18n="demoCue">Slow, controlled reps. Watch the joints the AI checks.</p>
+          <h3 data-i18n="whatWeCheck">What the AI checks</h3>
+          <ul class="checks" id="demoChecks"></ul>
+          <p class="angle" id="demoAngle"></p>
+          <div class="actions">
+            <button class="btn primary" id="toUpload" data-i18n="nextUpload">Got it, upload my video</button>
+            <button class="btn ghost" id="changeEx" data-i18n="changeExercise">Change exercise</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 3: details + video -->
+    <section class="card" id="stepVideos" hidden>
+      <h2><span class="num">3</span> <span data-i18n="stepVideos">Your videos</span></h2>
+      <p class="ex-chip" id="uploadEx"></p>
+      <div class="grid3">
+        <div class="field">
+          <label for="height" data-i18n="height">Height</label>
+          <div class="unit-input">
+            <input id="height" type="number" inputmode="decimal" min="100" max="230" step="0.5" placeholder="175">
+            <input id="heightIn" type="number" inputmode="decimal" min="0" max="11.9" step="0.5" placeholder="in" hidden>
+            <select id="heightUnit" aria-label="Height unit"><option value="cm">cm</option><option value="ft">ft / in</option></select>
+          </div>
+          <small class="conv" id="heightConv"></small>
+        </div>
+        <div class="field">
+          <label for="bodyWeight" data-i18n="bodyWeight">Body weight</label>
+          <div class="unit-input">
+            <input id="bodyWeight" type="number" inputmode="decimal" min="25" max="300" step="0.5" placeholder="70">
+            <select id="bodyUnit" aria-label="Weight unit"><option value="kg">kg</option><option value="lb">lb</option></select>
+          </div>
+          <small class="conv" id="bodyConv"></small>
+        </div>
+        <div class="field">
+          <label for="dbWeight" data-i18n="weightLabel">Weight used (each side)</label>
+          <div class="unit-input">
+            <input id="dbWeight" type="number" inputmode="decimal" min="0" max="400" step="0.5" placeholder="10">
+            <select id="dbUnit" aria-label="Weight unit"><option value="kg">kg</option><option value="lb">lb</option></select>
+          </div>
+          <small class="conv" id="dbConv"></small>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="dbCount" data-i18n="dbCount">Weights</label>
+          <select id="dbCount">
+            <option value="2" data-i18n="dbTwo">Two weights (one per hand)</option>
+            <option value="1" data-i18n="dbOne">One weight / barbell / machine</option>
+          </select>
+          <small class="conv" data-i18n="wOptional">Leave empty for bodyweight moves</small>
+        </div>
+        <div class="field">
+          <label for="lifterName" data-i18n="nameLabel">Name (optional, for the report)</label>
+          <input id="lifterName" type="text" maxlength="40" autocomplete="name">
+        </div>
+      </div>
+      <div class="grid2" id="slots"></div>
+      <p class="muted" id="limitNote"></p>
+      <details class="tips">
+        <summary data-i18n="tipsTitle">How to film for the best result</summary>
+        <ul>
+          <li data-i18n="tip1">Put the phone on a stand at chest height, 3–4 m away.</li>
+          <li data-i18n="tip2">Keep your whole body in frame, head to feet.</li>
+          <li data-i18n="tip3">Side view: film exactly from the side. Front view: face the camera.</li>
+          <li data-i18n="tip4">Good light, plain background, fitted clothes.</li>
+          <li data-i18n="tip5">Record 3–10 reps, under 60 seconds.</li>
+        </ul>
+      </details>
+      <div class="actions">
+        <button class="btn primary" id="analyseBtn" data-i18n="analyse">Analyse my form</button>
+      </div>
+      <div class="progress" id="progress" hidden>
+        <div class="bar"><div id="progressBar"></div></div>
+        <span id="progressText"></span>
+      </div>
+      <p class="error" id="errorBox" hidden></p>
+    </section>
+
+    <!-- Step 3 -->
+    <section class="card results" id="results" hidden>
+      <h2><span class="num">4</span> <span data-i18n="stepResults">Results</span></h2>
+      <div class="view-tabs" id="viewTabs" role="tablist"></div>
+      <div class="scoreline" id="scoreline"></div>
+
+      <div class="player-wrap">
+        <div class="player">
+          <div class="stage" id="stage">
+            <video id="player" playsinline muted></video>
+            <canvas id="overlay"></canvas>
+          </div>
+          <div class="controls">
+            <button class="btn small" id="playBtn" data-i18n="play">Play</button>
+            <button class="btn ghost small" id="prevRep" aria-label="Previous rep">◀</button>
+            <span id="repLabel" class="rep-label"></span>
+            <button class="btn ghost small" id="nextRep" aria-label="Next rep">▶</button>
+            <select id="speedSel" aria-label="Speed">
+              <option value="0.25">0.25×</option><option value="0.5" selected>0.5×</option><option value="1">1×</option>
+            </select>
+            <label class="toggle"><input type="checkbox" id="ghostToggle" checked> <span data-i18n="ghost">Ghost</span></label>
+            <label class="toggle"><input type="checkbox" id="labelToggle" checked> <span data-i18n="labels">Labels</span></label>
+          </div>
+          <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Seek">
+          <div class="legend">
+            <span><i class="dot good"></i><span data-i18n="legGood">Good</span></span>
+            <span><i class="dot warn"></i><span data-i18n="legWarn">Borderline</span></span>
+            <span><i class="dot bad"></i><span data-i18n="legBad">Needs work</span></span>
+            <span><i class="dot ghost"></i><span data-i18n="legGhost">Ghost = your best rep</span></span>
+          </div>
+        </div>
+        <aside class="panel">
+          <div class="mini">
+            <h3 data-i18n="liveTitle">Live measurements</h3>
+            <ul id="liveList" class="checks"></ul>
+          </div>
+          <div class="mini">
+            <h3 id="repCardTitle"></h3>
+            <ul id="repChecks" class="checks"></ul>
+          </div>
+        </aside>
+      </div>
+
+      <div class="charts">
+        <div class="mini"><h3 id="chartMainTitle"></h3><canvas id="chartH" height="160"></canvas></div>
+        <div class="mini"><h3 data-i18n="chartSpeed">Hand speed (m/s)</h3><canvas id="chartV" height="160"></canvas></div>
+      </div>
+
+      <div class="stats" id="stats"></div>
+
+      <h3 data-i18n="repTable">Rep by rep</h3>
+      <div class="table-wrap"><table id="repTable"></table></div>
+
+      <h3 data-i18n="coachTitle">What to work on</h3>
+      <ul id="coachList" class="coach"></ul>
+
+      <div class="actions">
+        <button class="btn primary" id="pdfBtn" data-i18n="pdf">Download PDF report</button>
+        <button class="btn ghost" id="csvBtn" data-i18n="csv">Download data (CSV)</button>
+        <button class="btn ghost" id="againBtn" data-i18n="again">Analyse another video</button>
+      </div>
+    </section>
+
+    <p class="disclaimer" data-i18n="disclaimer">This is an automated estimate from a 2D video. It is not medical advice or professional coaching. Stop if anything hurts and ask a qualified professional.</p>
+    <footer class="foot">
+      <a href="../" data-i18n="backHome">← Back to main site</a>
+      <span id="installHint" class="install-hint" hidden data-i18n="iosInstall">On iPhone: tap Share, then “Add to Home Screen” to install.</span>
+    </footer>
+  </div>
+
+  <!-- Printable report (filled in by report.js) -->
+  <div id="report" class="report" aria-hidden="true"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

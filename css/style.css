@@ -81,6 +81,10 @@ p { margin: 0; max-width: 62ch; }
 .project-row p { color: var(--muted); font-size: 1rem; }
 .project-row .result { font-family: var(--display); font-weight: 600; font-size: 1.05rem; white-space: nowrap; text-align: right; }
 .project-row .result small { display: block; font-family: var(--body); font-weight: 400; font-size: 0.85rem; color: var(--muted); }
+.project-row.is-featured { background: #e8efff; border-top-color: transparent; border-left: 4px solid var(--blue); border-radius: 14px; padding-inline: 1.25rem; margin-bottom: 0.6rem; }
+.project-row.is-featured + .project-row { border-top-color: transparent; }
+.project-row .badge-new { display: inline-block; vertical-align: 0.25em; margin-left: 0.5rem; padding: 0.15rem 0.55rem; border-radius: 99px; background: var(--blue); color: #fff; font-family: var(--body); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+.project-row.is-featured .result small { color: var(--blue); font-weight: 600; }
 
 /* Page intro */
 .page-intro { padding-block: clamp(2.5rem, 6vw, 4.5rem); }
