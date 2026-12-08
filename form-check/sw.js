@@ -1,6 +1,6 @@
 // Offline support: app files are cached on install; the pose model and
 // MediaPipe runtime are cached the first time they are downloaded.
-const VERSION = 'formcheck-v6';
+const VERSION = 'formcheck-v7';
 const APP = ['./', 'index.html', 'styles.css', 'app.js', 'analysis.js', 'overlay.js', 'report.js', 'i18n.js',
   'exercises.js', 'demo.js', 'i18n-ex.js', 'model/thresholds.json', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png'];
 const RUNTIME_HOSTS = ['cdn.jsdelivr.net', 'storage.googleapis.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
@@ -19,6 +19,8 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.protocol === 'blob:' || url.protocol === 'data:') return;
   const sameOrigin = url.origin === self.location.origin;
+  // Demo clips are streamed with range requests; let the browser fetch them directly.
+  if (sameOrigin && /\/demos\/.+\.(mp4|webm|mov|jpg|webp)$/.test(url.pathname)) return;
   if (sameOrigin) {
     // Network first for app files so updates show up; cache when offline.
     e.respondWith(fetch(req).then((res) => {

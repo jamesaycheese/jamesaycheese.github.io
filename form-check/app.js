@@ -45,6 +45,50 @@ async function loadTuning() {
 }
 loadTuning();
 
+// Optional real-person demo clips: demos/clips.json maps an exercise id to a file in demos/.
+// Exercises without a clip keep the animated form guide.
+let CLIPS = {};
+let demoMode = 'video';
+async function loadClips() {
+  try {
+    const r = await fetch('demos/clips.json', { cache: 'no-cache' });
+    if (r.ok) CLIPS = (await r.json()).clips || {};
+  } catch {}
+  if (state.ex) renderDemoMedia();
+}
+function renderDemoMedia() {
+  const ex = state.ex, clip = ex && CLIPS[ex.id];
+  const v = $('demoVideo'), c = $('demoCanvas'), credit = $('demoCredit');
+  const showVideo = !!clip && demoMode === 'video';
+  $('demoSwitch').hidden = !clip;
+  for (const b of $('demoSwitch').querySelectorAll('button')) b.classList.toggle('on', b.dataset.mode === demoMode);
+  v.hidden = !showVideo; c.hidden = showVideo;
+  credit.hidden = true; credit.textContent = '';
+  if (!showVideo) { v.pause(); return; }
+  const src = 'demos/' + clip.src;
+  if (v.dataset.src !== src) {
+    v.dataset.src = src; v.src = src;
+    if (clip.poster) v.poster = 'demos/' + clip.poster; else v.removeAttribute('poster');
+  }
+  v.muted = true;
+  v.play().catch(() => {});
+  if (clip.credit) {
+    credit.hidden = false;
+    const label = t('demoCredit', { who: clip.credit });
+    if (clip.url && /^https:\/\//.test(clip.url)) {
+      const a = document.createElement('a'); a.href = clip.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = label;
+      credit.appendChild(a);
+    } else credit.textContent = label;
+  }
+}
+// A clip that fails to load falls back to the form guide.
+$('demoVideo').addEventListener('error', () => { if (state.ex) { delete CLIPS[state.ex.id]; renderDemoMedia(); } });
+$('demoSwitch').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  demoMode = b.dataset.mode; renderDemoMedia();
+});
+loadClips();
+
 // ---------------- Language ----------------
 const langSel = $('langSelect');
 langSel.value = setLang(initialLang());
@@ -122,8 +166,9 @@ function renderDemoInfo() {
     .map((c) => `<li><i class="dot good"></i><span class="name">${t(`ck_${c.id}`)}</span></li>`).join('');
   $('demoAngle').textContent = '📷 ' + t('bestAngle', { view: ex.views.map((v) => t(`View_${v}`)).join(' / ') });
   $('uploadEx').textContent = t(`ex_${ex.id}`);
+  renderDemoMedia();
 }
-$('changeEx').addEventListener('click', () => { $('stepDemo').hidden = true; $('stepExercise').scrollIntoView({ behavior: 'smooth' }); });
+$('changeEx').addEventListener('click', () => { $('stepDemo').hidden = true; $('demoVideo').pause(); $('stepExercise').scrollIntoView({ behavior: 'smooth' }); });
 $('toUpload').addEventListener('click', () => {
   // Start with empty slots for a new exercise; keep chosen videos when returning to the same one.
   renderSlots(state.slotsFor !== state.ex.id);

@@ -55,3 +55,7 @@ Installing is switched off for now: the header button shows "App coming soon". T
 Add an entry to `EXERCISES` in `exercises.js` (checks, driver measure, demo poses), then add its
 name to `i18n-ex.js` (`ex_<id>`) in all four languages. Run the self-test in the
 `training/README.md` workflow, or simply check that the demo scores 100 when fed to `analyse()`.
+
+## Real-person demo videos
+
+Drop one clip per exercise into `demos/` and run `node form-check/demos/update.mjs`. Names, specs and credits are documented in [demos/README.md](demos/README.md). Exercises without a clip show the animated form guide.
