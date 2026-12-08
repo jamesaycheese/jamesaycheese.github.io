@@ -1,16 +1,21 @@
 /* Kai the AI Boy: book promotion on every page.
-   When Amazon sends the book's link, paste it between the quotes below.
-   That one change switches every "Coming soon" label on the site to a
-   "Buy on Amazon" button and brings the top banner back for visitors
-   who had closed it. */
+   amazonUrl is Book 1, the featured book: it drives the buy buttons and banner.
+   series lists every book that is out. Add the next book's link here and its
+   row on the book page turns into a "Buy on Amazon" link. */
 var KAI_BOOK = {
-  amazonUrl: 'https://www.amazon.com/dp/B0HV61VT3Q',
-  price: '$15.70'
+  amazonUrl: 'https://www.amazon.com/dp/B0HV3SLSZM',
+  price: '$15.70',
+  series: {
+    1: 'https://www.amazon.com/dp/B0HV3SLSZM',
+    2: 'https://www.amazon.com/dp/B0HV5WWCRX',
+    3: 'https://www.amazon.com/dp/B0HV61VT3Q'
+  }
 };
 
 (function () {
   var live = /^https:\/\//.test(KAI_BOOK.amazonUrl);
-  var state = live ? 'live' : 'soon';
+  var outCount = Object.keys(KAI_BOOK.series || {}).length;
+  var state = live ? 'live' + outCount : 'soon';
   var script = document.currentScript;
   var base = script ? script.getAttribute('src').replace(/js\/book\.js.*$/, '') : '';
   var bookPage = base + 'book.html';
@@ -42,6 +47,17 @@ var KAI_BOOK = {
         }
       });
     });
+    document.querySelectorAll('[data-book-n]').forEach(function (li) {
+      var url = (KAI_BOOK.series || {})[li.getAttribute('data-book-n')];
+      if (!url) return;
+      var tag = li.querySelector('.tag');
+      var a = document.createElement('a');
+      a.className = 'tag tag-buy';
+      a.href = url; a.target = '_blank'; a.rel = 'noopener';
+      a.textContent = 'Out now: buy on Amazon';
+      tag.replaceWith(a);
+      li.classList.add('is-out');
+    });
     document.querySelectorAll('[data-book-price]').forEach(function (el) { el.textContent = KAI_BOOK.price; });
 
     if (document.body.getAttribute('data-page') === 'book') return;
@@ -53,7 +69,7 @@ var KAI_BOOK = {
     bar.setAttribute('role', 'region');
     bar.setAttribute('aria-label', 'New book');
     var msg = live
-      ? 'My picture book <a href="' + bookPage + '"><b>Kai the AI Boy</b></a> is out now on Amazon. <a class="book-bar-cta" href="' + KAI_BOOK.amazonUrl + '" target="_blank" rel="noopener">Get a copy</a>'
+      ? (outCount > 1 ? 'My picture books <a href="' + bookPage + '"><b>Kai the AI Boy</b></a>, Books 1 to ' + outCount + ', are out now on Amazon.' : 'My picture book <a href="' + bookPage + '"><b>Kai the AI Boy</b></a> is out now on Amazon.') + ' <a class="book-bar-cta" href="' + KAI_BOOK.amazonUrl + '" target="_blank" rel="noopener">Get a copy</a>'
       : 'New: I wrote a picture book that shows kids how AI learns. <a href="' + bookPage + '"><b>Kai the AI Boy</b></a> is coming soon on Amazon. <a class="book-bar-cta" href="' + bookPage + '">See the book</a>';
     bar.innerHTML = '<div class="wrap"><span class="book-bar-dot" aria-hidden="true"></span><p>' + msg +
       '</p><button type="button" class="book-bar-close" aria-label="Close this banner">&times;</button></div>';
