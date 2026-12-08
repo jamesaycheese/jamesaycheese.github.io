@@ -333,6 +333,9 @@ button.btn { font: inherit; font-weight: 500; cursor: pointer; background: trans
 .series .tag { display: inline-block; margin-top: 0.5rem; font-size: 0.8rem; font-weight: 600; padding: 0.15rem 0.6rem; border-radius: 999px; background: var(--line); color: var(--muted); }
 .series li.is-first .n { color: var(--blue); }
 .series li.is-first .tag { background: #ffe27a; color: var(--ink); }
+.series li.is-out .n { color: var(--blue); }
+.series li .tag.tag-buy { background: #ffc928; color: var(--ink); text-decoration: none; }
+.series li .tag.tag-buy:hover { background: var(--ink); color: #ffe27a; }
 .support { background: var(--ink); color: var(--paper); border-radius: 18px; padding: clamp(1.5rem, 5vw, 3.5rem); display: grid; grid-template-columns: minmax(0, 1.4fr) auto; gap: 1.5rem 3rem; align-items: center; }
 .support h2 { max-width: 20ch; }
 .support p { margin-top: 0.75rem; color: #c9c9d2; }
