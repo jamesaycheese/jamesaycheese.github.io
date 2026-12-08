@@ -70,8 +70,8 @@ var KAI_BOOK = {
     bar.setAttribute('role', 'region');
     bar.setAttribute('aria-label', 'New book');
     var msg = live
-      ? (outCount > 1 ? 'My picture books <a href="' + bookPage + '"><b>Kai the AI Boy</b></a>, Books 1 to ' + outCount + ', are out now on Amazon.' : 'My picture book <a href="' + bookPage + '"><b>Kai the AI Boy</b></a> is out now on Amazon.') + ' <a class="book-bar-cta" href="' + KAI_BOOK.amazonUrl + '" target="_blank" rel="noopener">Get a copy</a>'
-      : 'New: I wrote a picture book that shows kids how AI learns. <a href="' + bookPage + '"><b>Kai the AI Boy</b></a> is coming soon on Amazon. <a class="book-bar-cta" href="' + bookPage + '">See the book</a>';
+      ? (outCount > 1 ? 'My books <a href="' + bookPage + '"><b>Kai the AI Boy</b></a>, Books 1 to ' + outCount + ', are out now on Amazon.' : 'My book <a href="' + bookPage + '"><b>Kai the AI Boy</b></a> is out now on Amazon.') + ' <a class="book-bar-cta" href="' + KAI_BOOK.amazonUrl + '" target="_blank" rel="noopener">Get a copy</a>'
+      : 'New: I wrote a book that shows kids how AI learns. <a href="' + bookPage + '"><b>Kai the AI Boy</b></a> is coming soon on Amazon. <a class="book-bar-cta" href="' + bookPage + '">See the book</a>';
     bar.innerHTML = '<div class="wrap"><span class="book-bar-dot" aria-hidden="true"></span><p>' + msg +
       '</p><button type="button" class="book-bar-close" aria-label="Close this banner">&times;</button></div>';
     bar.querySelector('.book-bar-close').addEventListener('click', function () {
