@@ -357,3 +357,20 @@ button.btn { font: inherit; font-weight: 500; cursor: pointer; background: trans
   .series li:not(:nth-child(3n+1)) { padding-left: 0; border-left: 0; }
   .book-bar .wrap { align-items: flex-start; }
 }
+
+/* Homepage: "start here" guide and project kind labels */
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.section[id] { scroll-margin-top: 1rem; }
+.start { padding-bottom: clamp(2.5rem, 6vw, 4rem); }
+.start-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(0.75rem, 2vw, 1.25rem); }
+.start-list a { display: grid; grid-template-columns: auto 1fr; column-gap: 0.9rem; row-gap: 0.2rem; height: 100%; padding: 1.1rem 1.2rem; background: var(--white); border: 1px solid var(--line); border-radius: 14px; text-decoration: none; }
+.start-list a:hover { border-color: var(--blue); color: inherit; }
+.start-list a:hover b { color: var(--blue); }
+.start-n { grid-row: span 2; display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--blue); color: var(--white); font-family: var(--display); font-weight: 600; }
+.start-list b { font-family: var(--display); font-weight: 600; font-size: 1.2rem; letter-spacing: -0.01em; line-height: 1.2; }
+.start-list a > span:last-child { color: var(--muted); font-size: 0.95rem; line-height: 1.4; }
+.project-row .kind { display: block; margin-bottom: 0.35rem; font-family: var(--body); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--blue); }
+@media (max-width: 860px) {
+  .start-list { grid-template-columns: 1fr; }
+}

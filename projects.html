@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Projects | James Kwok</title>
-<meta name="description" content="Machine learning projects by James Kwok.">
+<meta name="description" content="Machine learning projects by James Kwok, from finance and Kaggle competitions to demos you can try in your browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=4">
+<link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
 <header class="site-header">
@@ -14,7 +14,7 @@
     <a class="brand" href="index.html">James Kwok</a>
     <nav class="site-nav" aria-label="Main">
       <a href="projects.html" aria-current="page">Projects</a>
-      <a href="book.html">Book</a>
+      <a href="book.html">Books</a>
       <a href="about.html">About</a>
       <a href="contact.html">Contact</a>
     </nav>
@@ -25,7 +25,7 @@
   <div class="wrap intro-split">
     <div>
       <h1>Projects</h1>
-      <p class="lede">Financial machine learning work and Kaggle competition entries, with results reported as they were measured.</p>
+      <p class="lede">Machine learning projects, from finance and Kaggle competitions to demos you can try in your browser. Results are reported as they were measured.</p>
     </div>
     <video class="media-square" data-loop autoplay muted loop playsinline preload="metadata" poster="assets/images/painting-transformations-poster.jpg" aria-label="Looping video of a painting transforming">
       <source src="assets/videos/painting-transformations-web.mp4" type="video/mp4">
@@ -36,32 +36,32 @@
   <div class="wrap">
     <ul class="project-list">
       <li class="project-row is-featured">
-        <h3><a href="form-check/">AI gym form check</a><span class="badge-new">New</span></h3>
+        <h3><span class="kind">Try it · Computer vision</span><a href="form-check/">AI gym form check</a><span class="badge-new">New</span></h3>
         <p>Pick one of 38 gym exercises, watch a correct-form demo, then upload a video. Pose estimation in your browser scores every rep and builds a PDF report. English, 中文, 粵語 and ไทย.</p>
         <div class="result"><a href="form-check/">Check your form</a><small>newly launched</small></div>
       </li>
       <li class="project-row">
-        <h3><a href="projects/financial-backtesting.html">Financial ML backtesting</a></h3>
+        <h3><span class="kind">Finance</span><a href="projects/financial-backtesting.html">Financial ML backtesting</a></h3>
         <p>A five-ETF strategy with XGBoost and LSTM risk overlays, backtested over 21 years with fund fees. Includes a Monte Carlo simulator built on the same data.</p>
         <div class="result"><a href="projects/financial-backtesting.html">Explore the results</a></div>
       </li>
       <li class="project-row">
-        <h3><a href="projects/name-that-llm.html">Name That LLM</a></h3>
+        <h3><span class="kind">Kaggle · Language models</span><a href="projects/name-that-llm.html">Name That LLM</a></h3>
         <p>Kaggle competition: identify which of 18 language models wrote a short passage. Fine-tuned ModernBERT with 5-fold cross-validation.</p>
         <div class="result">0.522<small>mean balanced accuracy</small></div>
       </li>
       <li class="project-row">
-        <h3><a href="projects/digit-recognition.html">Handwritten digit recognition</a></h3>
+        <h3><span class="kind">Try it · Neural networks</span><a href="projects/digit-recognition.html">Handwritten digit recognition</a></h3>
         <p>Ten neural network experiments on MNIST, reaching 98.1% test accuracy. Upload a photo of a digit or draw one, and the model reads it.</p>
         <div class="result">98.1%<small>test accuracy</small></div>
       </li>
       <li class="project-row">
-        <h3><a href="projects/credit-card-fraud.html">Credit card fraud detection</a></h3>
+        <h3><span class="kind">Kaggle · Fraud detection</span><a href="projects/credit-card-fraud.html">Credit card fraud detection</a></h3>
         <p>Kaggle competition: predict which card transactions are fraudulent, when only 1.67% are. A blend of seven gradient-boosting models with in-fold target encoding.</p>
         <div class="result">0.949<small>public leaderboard AUC</small></div>
       </li>
       <li class="project-row">
-        <h3><a href="projects/sudoku-solver.html">Sudoku solver</a></h3>
+        <h3><span class="kind">Try it · Game</span><a href="projects/sudoku-solver.html">Sudoku solver</a></h3>
         <p>A backtracking solver written in Python. Play a random puzzle, or enter your own and watch it being solved in the browser.</p>
         <div class="result"><a href="projects/sudoku-solver.html">Play a puzzle</a></div>
       </li>
