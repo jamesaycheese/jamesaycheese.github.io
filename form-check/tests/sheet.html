@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><title>Demo contact sheet</title>
+<style>body{margin:0;font:12px sans-serif;display:grid;grid-template-columns:repeat(4,410px)}.row{height:166px;overflow:hidden}.row b{display:block;padding:2px 4px}canvas{width:132px;height:132px;margin-left:4px}</style>
+<script type="module">
+import { EXERCISES } from '../exercises.js';
+import { drawDemo } from '../demo.js';
+const only = new URLSearchParams(location.search).get('only');
+for (const ex of EXERCISES) {
+  if (only && !only.split(',').includes(ex.id)) continue;
+  const r = document.createElement('div'); r.className = 'row'; r.innerHTML = `<b>${ex.id} (${ex.demo.show || ex.demo.view})</b>`;
+  // times that hit pose A, the midpoint and pose B
+  const fast = ex.ecc === 'toPeak' ? 2.0 : 1.2;
+  const ts = ex.demo.hold ? [0, 1, 2] : ex.demo.twist ? [0.65, 1.3, 1.96] : [0, 0.4 + fast / 2, 0.5 + fast];
+  for (const t of ts) { const c = document.createElement('canvas'); c.width = c.height = 264; drawDemo(c.getContext('2d'), ex, t, 264); r.appendChild(c); }
+  document.body.appendChild(r);
+}
+window.done = true;
+</script>

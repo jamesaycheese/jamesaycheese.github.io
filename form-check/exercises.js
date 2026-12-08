@@ -34,7 +34,7 @@ export const EXERCISES = [
       { id: 'pressDepth' },
       TEMPO,
     ],
-    demo: { view: 'side', root: 'ankle', props: ['dumbbell'], A: { ...STAND, UA: 115, FA: 2 }, B: { ...STAND, UA: 4, FA: 2 } },
+    demo: { view: 'side', root: 'ankle', props: ['dumbbell'], front: { A: { UA: 100, FA: 180 }, B: { UA: 166, FA: 177 } }, A: { ...STAND, UA: 115, FA: 2 }, B: { ...STAND, UA: 4, FA: 2 } },
   },
   {
     id: 'dbPressSeated', group: 'shoulders', views: ['side', 'front'], driver: { m: 'h', sign: 1 }, ecc: 'fromPeak', press: true,
@@ -47,7 +47,7 @@ export const EXERCISES = [
       { id: 'pressDepth' },
       TEMPO,
     ],
-    demo: { view: 'side', root: 'hip', seat: true, props: ['dumbbell', 'bench', 'backrest'], A: { T: 0, UA: 115, FA: 2, TH: 90, SH: 180 }, B: { T: 0, UA: 4, FA: 2, TH: 90, SH: 180 } },
+    demo: { view: 'side', root: 'hip', seat: true, props: ['dumbbell', 'bench', 'backrest'], front: { A: { UA: 100, FA: 180 }, B: { UA: 166, FA: 177 } }, A: { T: 0, UA: 115, FA: 2, TH: 90, SH: 180 }, B: { T: 0, UA: 4, FA: 2, TH: 90, SH: 180 } },
   },
   {
     id: 'machinePress', group: 'shoulders', views: ['side', 'front'], driver: { m: 'h', sign: 1 }, ecc: 'fromPeak',
@@ -58,7 +58,7 @@ export const EXERCISES = [
       { id: 'level', m: 'level', at: 'rep', agg: 'max', lim: [4, 8], unit: 'cm', view: 'front' },
       TEMPO,
     ],
-    demo: { view: 'side', root: 'hip', seat: true, props: ['handles', 'bench', 'backrest'], A: { T: 0, UA: 115, FA: 5, TH: 90, SH: 180 }, B: { T: 0, UA: 8, FA: 5, TH: 90, SH: 180 } },
+    demo: { view: 'side', root: 'hip', seat: true, props: ['handles', 'bench', 'backrest'], front: { A: { UA: 98, FA: 172 }, B: { UA: 160, FA: 172 } }, A: { T: 0, UA: 115, FA: 5, TH: 90, SH: 180 }, B: { T: 0, UA: 8, FA: 5, TH: 90, SH: 180 } },
   },
   {
     id: 'lateralRaise', group: 'shoulders', views: ['front'], driver: { m: 'armRaise', sign: 1 }, ecc: 'fromPeak',
@@ -136,7 +136,7 @@ export const EXERCISES = [
       { id: 'hipsStill', m: 'hip', at: 'rep', agg: 'range', lim: [8, 15], unit: '°' },
       TEMPO,
     ],
-    demo: { view: 'side', root: 'hip', props: ['dumbbell', 'flatBench'], A: { T: -90, UA: 185, FA: 4, TH: 100, SH: 180 }, B: { T: -90, UA: 2, FA: 2, TH: 100, SH: 180 } },
+    demo: { view: 'side', root: 'hip', rootPos: [118, 128], props: ['dumbbell', 'flatBench'], A: { T: -90, UA: 185, FA: 4, TH: 100, SH: 180 }, B: { T: -90, UA: 2, FA: 2, TH: 100, SH: 180 } },
   },
   {
     id: 'machineChestPress', group: 'chest', views: ['side'], driver: { m: 'elbow', sign: 1 }, ecc: 'fromPeak',
@@ -178,7 +178,7 @@ export const EXERCISES = [
       { id: 'hipsStill', m: 'hip', at: 'rep', agg: 'range', lim: [8, 15], unit: '°' },
       TEMPO,
     ],
-    demo: { view: 'side', root: 'hip', props: ['dumbbell', 'flatBench'], A: { T: -90, UA: 262, FA: 268, TH: 100, SH: 180 }, B: { T: -90, UA: 362, FA: 364, TH: 100, SH: 180 } },
+    demo: { view: 'side', root: 'hip', rootPos: [118, 128], props: ['dumbbell', 'flatBench'], A: { T: -90, UA: 262, FA: 268, TH: 100, SH: 180 }, B: { T: -90, UA: 362, FA: 364, TH: 100, SH: 180 } },
   },
 
   // ---------------- Back ----------------
@@ -191,7 +191,7 @@ export const EXERCISES = [
       { id: 'level', m: 'level', at: 'rep', agg: 'max', lim: [5, 9], unit: 'cm', view: 'front' },
       TEMPO,
     ],
-    demo: { view: 'side', root: 'wrist', rootPos: [100, 24], props: ['pullBar'], A: { T: 0, UA: 2, FA: 2, TH: 175, SH: 265 }, B: { T: 8, UA: 160, FA: 12, TH: 170, SH: 260 } },
+    demo: { view: 'side', root: 'wrist', rootPos: [100, 36], shrink: 0.9, props: ['pullBar', 'kneePad'], A: { T: 0, UA: 2, FA: 2, TH: 175, SH: 265 }, B: { T: 8, UA: 160, FA: 12, TH: 170, SH: 260 } },
   },
   {
     id: 'tbarRow', group: 'back', views: ['side'], driver: { m: 'elbow', sign: -1 }, ecc: 'fromPeak',
@@ -223,7 +223,7 @@ export const EXERCISES = [
       { id: 'fullRange', m: 'elbow', at: 'peak', lim: [95, 115], unit: '°' },
       TEMPO_FAST,
     ],
-    demo: { view: 'side', root: 'ankle', props: ['dumbbell', 'lowBench'], A: { T: 78, UA: 180, FA: 180, TH: 165, SH: 190 }, B: { T: 76, UA: 268, FA: 180, TH: 165, SH: 190 } },
+    demo: { view: 'side', root: 'ankle', props: ['dumbbell', 'lowBench'], farArm: { UA: 172, FA: 184 }, A: { T: 78, UA: 180, FA: 180, TH: 165, SH: 190 }, B: { T: 76, UA: 268, FA: 180, TH: 165, SH: 190 } },
   },
   {
     id: 'reverseGripPulldown', group: 'back', views: ['front', 'side'], driver: { m: 'h', sign: -1 }, ecc: 'fromPeak',
@@ -307,7 +307,7 @@ export const EXERCISES = [
       { id: 'hipsStill', m: 'hip', at: 'rep', agg: 'range', lim: [10, 20], unit: '°' },
       TEMPO,
     ],
-    demo: { view: 'side', root: 'hip', rootPos: [100, 128], props: ['flatBench'], A: { T: 270, UA: 180, FA: 270, TH: 92, SH: 92 }, B: { T: 270, UA: 180, FA: 270, TH: 92, SH: -25 } },
+    demo: { view: 'side', root: 'hip', rootPos: [100, 128], face: -1, props: ['flatBench'], A: { T: 270, UA: 180, FA: 270, TH: 92, SH: 92 }, B: { T: 270, UA: 180, FA: 270, TH: 92, SH: -25 } },
   },
 
   // ---------------- Arms ----------------
@@ -351,7 +351,7 @@ export const EXERCISES = [
       { id: 'upperArmStill', m: 'upperArm', at: 'rep', agg: 'range', lim: [12, 22], unit: '°' },
       TEMPO,
     ],
-    demo: { view: 'side', root: 'hip', props: ['dumbbell', 'flatBench'], A: { T: -90, UA: 345, FA: 245, TH: 100, SH: 180 }, B: { T: -90, UA: 345, FA: 348, TH: 100, SH: 180 } },
+    demo: { view: 'side', root: 'hip', rootPos: [118, 128], props: ['dumbbell', 'flatBench'], A: { T: -90, UA: 345, FA: 245, TH: 100, SH: 180 }, B: { T: -90, UA: 345, FA: 348, TH: 100, SH: 180 } },
   },
   {
     id: 'pushdown', group: 'arms', views: ['side'], driver: { m: 'elbow', sign: 1 }, ecc: 'fromPeak',
@@ -382,14 +382,14 @@ export const EXERCISES = [
       { id: 'bodyLine', m: 'bodyLine', at: 'all', lim: [165, 155], unit: '°' },
       { id: 'elbowsUnder', m: 'upperArm', at: 'all', abs: true, lim: [15, 25], unit: '°' },
     ],
-    demo: { view: 'side', root: 'hip', rootPos: [100, 152], hold: true, props: ['floor'], A: { T: 282, UA: 180, FA: 270, TH: 99, SH: 99 }, B: { T: 280, UA: 180, FA: 270, TH: 100, SH: 100 } },
+    demo: { view: 'side', root: 'hip', rootPos: [100, 152], hold: true, face: -1, props: ['floor'], A: { T: 282, UA: 180, FA: 270, TH: 99, SH: 99 }, B: { T: 280, UA: 180, FA: 270, TH: 100, SH: 100 } },
   },
   {
     id: 'sidePlank', group: 'abs', views: ['front'], hold: true,
     checks: [
       { id: 'bodyLine', m: 'bodyLine', at: 'all', lim: [165, 155], unit: '°' },
     ],
-    demo: { view: 'side', root: 'hip', rootPos: [100, 140], hold: true, props: ['floor'], A: { T: 290, UA: 180, FA: 270, TH: 110, SH: 110 }, B: { T: 288, UA: 180, FA: 270, TH: 111, SH: 111 } },
+    demo: { view: 'side', root: 'hip', rootPos: [100, 140], hold: true, face: -1, props: ['floor'], A: { T: 290, UA: 180, FA: 270, TH: 110, SH: 110 }, B: { T: 288, UA: 180, FA: 270, TH: 111, SH: 111 } },
   },
   {
     id: 'crunch', group: 'abs', views: ['side'], driver: { m: 'hip', sign: -1 }, ecc: 'fromPeak', minRange: 12,
@@ -415,7 +415,7 @@ export const EXERCISES = [
       { id: 'hipsStill', m: 'knee', at: 'rep', agg: 'range', lim: [12, 22], unit: '°' },
       TEMPO,
     ],
-    demo: { view: 'side', root: 'hip', rootPos: [95, 120], props: ['cableHigh', 'floor'], A: { T: 15, UA: 20, FA: 170, TH: 180, SH: 270 }, B: { T: 76, UA: 72, FA: 228, TH: 178, SH: 270 } },
+    demo: { view: 'side', root: 'hip', rootPos: [95, 141], props: ['cableHigh', 'floor'], A: { T: 15, UA: 20, FA: 170, TH: 180, SH: 270 }, B: { T: 76, UA: 72, FA: 228, TH: 178, SH: 270 } },
   },
   {
     id: 'hangingLegRaise', group: 'abs', views: ['side'], driver: { m: 'hip', sign: -1 }, ecc: 'fromPeak',
@@ -425,7 +425,7 @@ export const EXERCISES = [
       { id: 'fullStretch', m: 'hip', at: 'start', lim: [155, 140], unit: '°' },
       TEMPO,
     ],
-    demo: { view: 'side', root: 'wrist', rootPos: [90, 24], props: ['pullBar'], A: { T: 0, UA: 2, FA: 2, TH: 178, SH: 180 }, B: { T: -6, UA: 4, FA: 2, TH: 82, SH: 165 } },
+    demo: { view: 'side', root: 'wrist', rootPos: [90, 24], shrink: 0.88, props: ['pullBar'], A: { T: 0, UA: 2, FA: 2, TH: 178, SH: 180 }, B: { T: -6, UA: 4, FA: 2, TH: 82, SH: 165 } },
   },
 ];
 
