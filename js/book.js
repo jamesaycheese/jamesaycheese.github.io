@@ -51,6 +51,7 @@ var KAI_BOOK = {
       var url = (KAI_BOOK.series || {})[li.getAttribute('data-book-n')];
       if (!url) return;
       var tag = li.querySelector('.tag');
+      if (!tag || tag.tagName === 'A') return;
       var a = document.createElement('a');
       a.className = 'tag tag-buy';
       a.href = url; a.target = '_blank'; a.rel = 'noopener';
