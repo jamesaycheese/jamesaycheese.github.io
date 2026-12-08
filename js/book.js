@@ -4,7 +4,7 @@
    "Buy on Amazon" button and brings the top banner back for visitors
    who had closed it. */
 var KAI_BOOK = {
-  amazonUrl: '',   // for example 'https://www.amazon.com/dp/XXXXXXXXXX'
+  amazonUrl: 'https://www.amazon.com/dp/B0HV61VT3Q',
   price: '$15.70'
 };
 
