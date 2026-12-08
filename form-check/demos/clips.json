@@ -1,3 +1,60 @@
 {
-  "clips": {}
+  "clips": {
+    "barbellCurl": {
+      "credit": "tixonov_valentin / Pixabay",
+      "url": "https://pixabay.com/videos/id-66988/",
+      "license": "Pixabay Content License (free for commercial use, no attribution required). Source: https://pixabay.com/videos/id-66988/ by tixonov_valentin. Trimmed, cropped to square, re-encoded.",
+      "src": "barbellCurl.mp4",
+      "poster": "barbellCurl.jpg"
+    },
+    "hangingLegRaise": {
+      "credit": "tixonov_valentin / Pixabay",
+      "url": "https://pixabay.com/videos/id-66990/",
+      "license": "Pixabay Content License (free for commercial use, no attribution required). Source: https://pixabay.com/videos/id-66990/ by tixonov_valentin. Trimmed, cropped to square, re-encoded.",
+      "src": "hangingLegRaise.mp4",
+      "poster": "hangingLegRaise.jpg"
+    },
+    "hipThrust": {
+      "credit": "tixonov_valentin / Pixabay",
+      "url": "https://pixabay.com/videos/id-66367/",
+      "license": "Pixabay Content License (free for commercial use, no attribution required). Source: https://pixabay.com/videos/id-66367/ by tixonov_valentin. Trimmed, cropped to square, re-encoded.",
+      "src": "hipThrust.mp4",
+      "poster": "hipThrust.jpg"
+    },
+    "latPulldown": {
+      "credit": "tixonov_valentin / Pixabay",
+      "url": "https://pixabay.com/videos/id-65675/",
+      "license": "Pixabay Content License (free for commercial use, no attribution required). Source: https://pixabay.com/videos/id-65675/ by tixonov_valentin. Trimmed, cropped to square, re-encoded.",
+      "src": "latPulldown.mp4",
+      "poster": "latPulldown.jpg"
+    },
+    "machinePress": {
+      "credit": "tixonov_valentin / Pixabay",
+      "url": "https://pixabay.com/videos/id-30360/",
+      "license": "Pixabay Content License (free for commercial use, no attribution required). Source: https://pixabay.com/videos/id-30360/ by tixonov_valentin. Trimmed, cropped to square, re-encoded.",
+      "src": "machinePress.mp4",
+      "poster": "machinePress.jpg"
+    },
+    "pecDeck": {
+      "credit": "tixonov_valentin / Pixabay",
+      "url": "https://pixabay.com/videos/id-39378/",
+      "license": "Pixabay Content License (free for commercial use, no attribution required). Source: https://pixabay.com/videos/id-39378/ by tixonov_valentin. Trimmed, cropped to square, re-encoded.",
+      "src": "pecDeck.mp4",
+      "poster": "pecDeck.jpg"
+    },
+    "sidePlank": {
+      "credit": "tixonov_valentin / Pixabay",
+      "url": "https://pixabay.com/videos/id-66374/",
+      "license": "Pixabay Content License (free for commercial use, no attribution required). Source: https://pixabay.com/videos/id-66374/ by tixonov_valentin. Trimmed, cropped to square, re-encoded.",
+      "src": "sidePlank.mp4",
+      "poster": "sidePlank.jpg"
+    },
+    "skullCrusher": {
+      "credit": "tixonov_valentin / Pixabay",
+      "url": "https://pixabay.com/videos/id-66998/",
+      "license": "Pixabay Content License (free for commercial use, no attribution required). Source: https://pixabay.com/videos/id-66998/ by tixonov_valentin. Trimmed, cropped to square, re-encoded.",
+      "src": "skullCrusher.mp4",
+      "poster": "skullCrusher.jpg"
+    }
+  }
 }
