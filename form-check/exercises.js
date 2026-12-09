@@ -429,4 +429,11 @@ export const EXERCISES = [
   },
 ];
 
+// Exercises that show the optional Height field (James's list). Only these can show
+// distance, speed and power; the rest are scored on angles alone.
+const USES_HEIGHT = new Set(['dbPressStanding', 'lateralRaise', 'frontRaise', 'uprightRow', 'assistedPullup', 'smithSquat',
+  'rdl', 'hipAbduction', 'hipThrust', 'legPress', 'legCurl', 'barbellCurl', 'pushdown', 'plank', 'sidePlank', 'crunch',
+  'cableCrunch', 'hangingLegRaise']);
+for (const e of EXERCISES) e.usesHeight = USES_HEIGHT.has(e.id);
+
 export const byId = Object.fromEntries(EXERCISES.map((e) => [e.id, e]));

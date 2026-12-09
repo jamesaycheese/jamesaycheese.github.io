@@ -72,7 +72,7 @@ export function buildReport(results, ex, d, { checkName, checkValue, coachItems,
       <tbody>${reps.map((r) => `<tr>${res.hold ? '' : `<td>${r.n}</td>`}<td><span class="pill ${statusOfScore(r.score)}">${r.score}</span></td>
         ${r.checks.map((c) => `<td style="white-space:normal"><i class="dot ${c.status}"></i>${esc(checkValue(c))}</td>`).join('')}</tr>`).join('')}</tbody></table>
       <p class="small">${t('rpLegend')}${res.variants.length ? ' ' + t('bothValid') : ''}</p>
-      ${res.hold || !res.metrics ? (res.hold ? '' : `<p class="small">${t('metricsHidden')}</p>`) : `<h2>${t('repTable')}</h2>
+      ${res.hold || !res.metrics ? (res.hold || !ex.usesHeight ? '' : `<p class="small">${t('metricsHidden')}</p>`) : `<h2>${t('repTable')}</h2>
       <table><thead><tr>${['thRep', 'thRom', 'thUp', 'thDown', 'thMeanV', 'thPeakV'].map((h) => `<th>${t(h)}</th>`).join('')}${d.dumbbellKg > 0 ? `<th>${t('thPower')}</th>` : ''}</tr></thead>
       <tbody>${reps.map((r) => `<tr><td>${r.n}</td><td>${fmt(r.romCm)} cm</td><td>${fmt(r.upS, 1)} s</td><td>${fmt(r.downS, 1)} s</td>
         <td>${fmt(r.meanV, 2)} m/s</td><td>${fmt(r.peakV, 2)} m/s</td>${d.dumbbellKg > 0 ? `<td>${fmt(r.meanW)} W</td>` : ''}</tr>`).join('')}</tbody></table>`}
