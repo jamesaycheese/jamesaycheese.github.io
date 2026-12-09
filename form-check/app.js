@@ -153,7 +153,6 @@ function selectExercise(ex) {
   try { localStorage.setItem('formcheck.ex', ex.id); } catch {}
   renderPicker();
   renderDemoInfo();
-  $('heightField').hidden = !ex.usesHeight;
   $('stepDemo').hidden = false;
   $('stepVideos').hidden = true;
   demoStart = performance.now();
@@ -188,7 +187,7 @@ function heightCm() {
 const kgOf = (input, unit) => { const v = parseFloat($(input).value); return $(unit).value === 'lb' ? v * LB : v; };
 function details() {
   return {
-    heightCm: state.ex && !state.ex.usesHeight ? NaN : heightCm(),
+    heightCm: heightCm(),
     dumbbellKg: kgOf('dbWeight', 'dbUnit') || 0,
     count: parseInt($('dbCount').value, 10),
     name: $('lifterName').value.trim(),
@@ -461,7 +460,7 @@ function renderResults() {
     <span class="big">${res.reps.length ? res.score : '–'}</span><span>/ 100 ${t('score')}</span>
     <span class="chip">${t(`ex_${ex.id}`)}</span>${holdTxt}
     <span class="chip">${t('detected', { view: t(`view_${res.view}`) })}</span>
-    ${res.hold || res.metrics || !ex.usesHeight ? '' : `<span>${t('metricsHidden')}</span>`}`;
+    ${res.hold || res.metrics ? '' : `<span>${t('metricsHidden')}</span>`}`;
   if (player.dataset.view !== state.active || player.dataset.url !== res.url) {
     player.src = res.url; player.dataset.view = state.active; player.dataset.url = res.url;
     player.playbackRate = parseFloat($('speedSel').value);
