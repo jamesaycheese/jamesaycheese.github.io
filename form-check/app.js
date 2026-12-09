@@ -188,18 +188,17 @@ const kgOf = (input, unit) => { const v = parseFloat($(input).value); return $(u
 function details() {
   return {
     heightCm: heightCm(),
-    bodyKg: kgOf('bodyWeight', 'bodyUnit'),
     dumbbellKg: kgOf('dbWeight', 'dbUnit') || 0,
     count: parseInt($('dbCount').value, 10),
     name: $('lifterName').value.trim(),
   };
 }
-const DETAIL_IDS = ['height', 'heightIn', 'heightUnit', 'bodyWeight', 'bodyUnit', 'dbWeight', 'dbUnit', 'dbCount', 'lifterName'];
+const DETAIL_IDS = ['height', 'heightIn', 'heightUnit', 'dbWeight', 'dbUnit', 'dbCount', 'lifterName'];
 function updateConversions() {
   const h = heightCm();
   $('heightConv').textContent = Number.isFinite(h)
     ? ($('heightUnit').value === 'ft' ? `= ${h.toFixed(1)} cm` : `= ${Math.floor(h / 30.48)} ft ${((h / 2.54) % 12).toFixed(1)} in`) : '';
-  for (const [inp, unit, out] of [['bodyWeight', 'bodyUnit', 'bodyConv'], ['dbWeight', 'dbUnit', 'dbConv']]) {
+  for (const [inp, unit, out] of [['dbWeight', 'dbUnit', 'dbConv']]) {
     const v = parseFloat($(inp).value);
     $(out).textContent = Number.isFinite(v) ? ($(unit).value === 'lb' ? `= ${(v * LB).toFixed(1)} kg` : `= ${(v / LB).toFixed(1)} lb`) : '';
   }
