@@ -34,6 +34,11 @@ for (const ex of EXERCISES) {
   if (!ex.hold && !ex.demo.twist) ok(r.reps.length === expectedReps(ex), `${ex.id}: ${r.reps.length} reps, expected ${expectedReps(ex)}`);
   ok(r.reps.every((x) => x.checks.every((c) => Number.isFinite(c.value) || c.variant)), `${ex.id}: non-finite check value`);
 
+  // 1b. Height left blank: form score and reps still work; distance/speed/power are hidden.
+  const nh = analyse(clip(ex), ex, { ...OPTS, heightCm: NaN, view: ex.demo.view });
+  ok(!nh.error && nh.score >= 95 && nh.reps.length === r.reps.length, `${ex.id}: no height ${nh.score}/${nh.reps?.length} vs ${r.score}/${r.reps.length} (${nh.error || ''})`);
+  ok(nh.metrics === false, `${ex.id}: metrics should be hidden without height`);
+
   // 2. Lifter facing the other way gives the same result.
   if (ex.demo.view === 'side') {
     const m = run(ex, { mirror: true });

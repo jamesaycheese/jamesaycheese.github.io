@@ -304,7 +304,8 @@ function liveStatus(ex, ctx, F, i, rep, sig, peakT) {
 
 /**
  * Analyse one video for one exercise.
- * opts: { heightCm, dumbbellKg, count, view: 'auto'|'front'|'side' }
+ * opts: { heightCm (optional), dumbbellKg, count, view: 'auto'|'front'|'side' }
+ * result.metrics: true when distance, speed and power are trustworthy (height given, full body visible).
  */
 export function analyse(rawFrames, ex, opts) {
   const detected = rawFrames.filter((f) => f.lm).length;
@@ -320,7 +321,10 @@ export function analyse(rawFrames, ex, opts) {
   const noseDir = median(F.map((f) => f.lm[P.NOSE][0] - mid(f.lm[P.LSH], f.lm[P.RSH])[0]));
   const toeDir = median(F.map((f) => (f.lm[P.LFI][0] + f.lm[P.RFI][0]) / 2 - (f.lm[P.LHE][0] + f.lm[P.RHE][0]) / 2));
   const dir = Math.sign(Math.abs(toeDir) > 5 ? toeDir : noseDir) || 1;
-  const { cmPerPx, approx } = bodyScale(F, opts.heightCm);
+  // Height is optional. Without it, a typical height sets the scale so the cm-based
+  // form checks still work, but distance, speed and power are not shown.
+  const heightGiven = opts.heightCm > 100 && opts.heightCm < 240;
+  const { cmPerPx, approx } = bodyScale(F, heightGiven ? opts.heightCm : 170);
   const torsoPx = median(F.map((f) => dist(mid(f.lm[P.LSH], f.lm[P.RSH]), mid(f.lm[P.LHIP], f.lm[P.RHIP]))));
   const shW = Math.max(1, quantile(F.map((f) => dist(f.lm[P.LSH], f.lm[P.RSH])), 0.8));
   const hipW = Math.max(1, quantile(F.map((f) => dist(f.lm[P.LHIP], f.lm[P.RHIP])), 0.8));
@@ -395,7 +399,7 @@ export function analyse(rawFrames, ex, opts) {
   const variants = [...new Set(reps.map((r) => r.checks.find((c) => c.id === 'pressDepth')?.variant).filter(Boolean))];
 
   return {
-    exercise: ex.id, view, side, dir, cmPerPx, scaleApprox: approx, frames: F, reps, hold: !!ex.hold,
+    exercise: ex.id, view, side, dir, cmPerPx, scaleApprox: approx, metrics: heightGiven && !approx, frames: F, reps, hold: !!ex.hold,
     best: best?.n, worst: worst?.n, score, summary, variants,
     velocityLossPct: !ex.hold && vBest > 0 && reps.length > 2 ? Math.max(0, Math.round((1 - vLast / vBest) * 100)) : 0,
     duration: F[F.length - 1].t,

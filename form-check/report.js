@@ -38,7 +38,7 @@ export function buildReport(results, ex, d, { checkName, checkValue, coachItems,
       <div class="r-box"><b>${overall}/100</b>${t('rpOverall')}</div>
       ${views.map((v) => `<div class="r-box"><b>${results[v].score}/100</b>${t(`View_${v}`)} · ${results[v].hold ? `${fmt(results[v].reps[0].holdS, 1)} s` : t('repsFound', { n: results[v].reps.length })}</div>`).join('')}
       <div class="r-box"><b>${load}</b>${t('rpLoad')}</div>
-      <div class="r-box"><b>${fmt(d.heightCm, 1)} cm</b>${t('rpHeight')}</div>
+      ${d.heightCm > 100 && d.heightCm < 240 ? `<div class="r-box"><b>${fmt(d.heightCm, 1)} cm</b>${t('rpHeight')}</div>` : ''}
     </div>
     <h2>${t('coachTitle')}</h2>
     <ul class="coach">${views.flatMap((v) => coachItems(results[v]).map((c) =>
@@ -63,8 +63,8 @@ export function buildReport(results, ex, d, { checkName, checkValue, coachItems,
       <div class="r-grid">
         <div class="r-box"><b>${res.score}/100</b>${t('score')}</div>
         ${res.hold ? `<div class="r-box"><b>${fmt(reps[0].holdS, 1)} s</b>${t('holdTime')}</div>` : `
-        <div class="r-box"><b>${fmt(avg('meanV'), 2)} m/s</b>${t('stAvgV')}</div>
-        <div class="r-box"><b>${fmt(avg('romCm'))} cm</b>${t('stRom')}</div>
+        ${res.metrics ? `<div class="r-box"><b>${fmt(avg('meanV'), 2)} m/s</b>${t('stAvgV')}</div>
+        <div class="r-box"><b>${fmt(avg('romCm'))} cm</b>${t('stRom')}</div>` : ''}
         <div class="r-box"><b>${res.velocityLossPct}%</b>${t('stLoss')}</div>`}
       </div>
       <h2>${t('rpChecks')}</h2>
@@ -72,12 +72,12 @@ export function buildReport(results, ex, d, { checkName, checkValue, coachItems,
       <tbody>${reps.map((r) => `<tr>${res.hold ? '' : `<td>${r.n}</td>`}<td><span class="pill ${statusOfScore(r.score)}">${r.score}</span></td>
         ${r.checks.map((c) => `<td style="white-space:normal"><i class="dot ${c.status}"></i>${esc(checkValue(c))}</td>`).join('')}</tr>`).join('')}</tbody></table>
       <p class="small">${t('rpLegend')}${res.variants.length ? ' ' + t('bothValid') : ''}</p>
-      ${res.hold ? '' : `<h2>${t('repTable')}</h2>
+      ${res.hold || !res.metrics ? (res.hold ? '' : `<p class="small">${t('metricsHidden')}</p>`) : `<h2>${t('repTable')}</h2>
       <table><thead><tr>${['thRep', 'thRom', 'thUp', 'thDown', 'thMeanV', 'thPeakV'].map((h) => `<th>${t(h)}</th>`).join('')}${d.dumbbellKg > 0 ? `<th>${t('thPower')}</th>` : ''}</tr></thead>
       <tbody>${reps.map((r) => `<tr><td>${r.n}</td><td>${fmt(r.romCm)} cm</td><td>${fmt(r.upS, 1)} s</td><td>${fmt(r.downS, 1)} s</td>
         <td>${fmt(r.meanV, 2)} m/s</td><td>${fmt(r.peakV, 2)} m/s</td>${d.dumbbellKg > 0 ? `<td>${fmt(r.meanW)} W</td>` : ''}</tr>`).join('')}</tbody></table>`}
       <h2>${esc(mainChartTitle(res, ex))}</h2><img class="chart" src="${chartImg(res, ex, 'main')}" alt="">
-      ${res.hold ? '' : `<h2>${t('chartSpeed')}</h2><img class="chart" src="${chartImg(res, ex, 'v')}" alt="">`}
+      ${res.hold || !res.metrics ? '' : `<h2>${t('chartSpeed')}</h2><img class="chart" src="${chartImg(res, ex, 'v')}" alt="">`}
     </section>`;
     if (res.shots?.length) {
       html += `<section>${head(t(`View_${v}`))}
