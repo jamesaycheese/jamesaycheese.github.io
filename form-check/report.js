@@ -39,7 +39,6 @@ export function buildReport(results, ex, d, { checkName, checkValue, coachItems,
       ${views.map((v) => `<div class="r-box"><b>${results[v].score}/100</b>${t(`View_${v}`)} · ${results[v].hold ? `${fmt(results[v].reps[0].holdS, 1)} s` : t('repsFound', { n: results[v].reps.length })}</div>`).join('')}
       <div class="r-box"><b>${load}</b>${t('rpLoad')}</div>
       <div class="r-box"><b>${fmt(d.heightCm, 1)} cm</b>${t('rpHeight')}</div>
-      ${Number.isFinite(d.bodyKg) ? `<div class="r-box"><b>${fmt(d.bodyKg, 1)} kg</b>${t('rpBody')}</div>` : ''}
     </div>
     <h2>${t('coachTitle')}</h2>
     <ul class="coach">${views.flatMap((v) => coachItems(results[v]).map((c) =>
