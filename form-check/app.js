@@ -208,9 +208,9 @@ function updateConversions() {
 }
 try {
   const d = JSON.parse(localStorage.getItem('formcheck.details') || '{}');
-  for (const k of DETAIL_IDS) if (d[k] != null) $(k).value = d[k];
+  for (const k of DETAIL_IDS) if (d[k] != null && $(k)) $(k).value = d[k];
 } catch {}
-DETAIL_IDS.forEach((k) => { $(k).addEventListener('input', updateConversions); $(k).addEventListener('change', updateConversions); });
+DETAIL_IDS.forEach((k) => { if (!$(k)) return; $(k).addEventListener('input', updateConversions); $(k).addEventListener('change', updateConversions); });
 updateConversions();
 
 // ---------------- Video slots (one per supported camera angle) ----------------
