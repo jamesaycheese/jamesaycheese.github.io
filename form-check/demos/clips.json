@@ -7,6 +7,13 @@
       "src": "barbellCurl.mp4",
       "poster": "barbellCurl.jpg"
     },
+    "dbPressSeated": {
+      "credit": "James",
+      "url": "https://mlwithjames.com",
+      "license": "Own footage: James's own recording (seated-dumbbell-shoulder-press-james.MOV), 2 of 9 reps, cropped to square.",
+      "src": "dbPressSeated.mp4",
+      "poster": "dbPressSeated.jpg"
+    },
     "hangingLegRaise": {
       "credit": "tixonov_valentin / Pixabay",
       "url": "https://pixabay.com/videos/id-66990/",
