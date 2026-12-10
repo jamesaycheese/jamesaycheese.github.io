@@ -2,7 +2,7 @@
 // Cantonese (Traditional, Hong Kong style) and Thai.
 // Placeholders look like {name}.
 
-import { EX_TEXT } from './i18n-ex.js';
+import { EX_TEXT, MUSCLE_WORDS, EX_MUSCLES } from './i18n-ex.js';
 
 export const LANGS = ['en', 'zh', 'yue', 'th'];
 const IDX = { en: 0, zh: 1, yue: 2, th: 3 };
@@ -16,6 +16,8 @@ const en = {
   heroTitle: 'AI form check for your gym exercises',
   heroSub: 'Pick an exercise, watch how it should look, then upload your video. You get a skeleton overlay, joint angles, a score for every rep and a PDF report.',
   stepExercise: 'Choose an exercise',
+  searchEx: 'Search exercises',
+  searchNone: 'No exercise matches “{q}”.',
   exCount: '{n} exercises',
   stepDemo: 'How it should look',
   whatWeCheck: 'What the AI checks',
@@ -177,6 +179,8 @@ const zh = {
   heroTitle: 'AI 健身动作分析',
   heroSub: '选择动作，先看标准示范，再上传你的视频。你会得到骨架叠加、关节角度、每一次的评分和 PDF 报告。',
   stepExercise: '选择动作',
+  searchEx: '搜索动作',
+  searchNone: '没有找到“{q}”相关的动作。',
   exCount: '{n} 个动作',
   stepDemo: '标准动作示范',
   whatWeCheck: 'AI 检查的项目',
@@ -324,6 +328,8 @@ const yue = {
   heroTitle: 'AI 健身動作分析',
   heroSub: '揀動作，先睇標準示範，再上載你條片。會有骨架疊圖、關節角度、每一下嘅評分同 PDF 報告。',
   stepExercise: '揀動作',
+  searchEx: '搜尋動作',
+  searchNone: '搵唔到「{q}」相關嘅動作。',
   exCount: '{n} 個動作',
   stepDemo: '標準動作示範',
   whatWeCheck: 'AI 會檢查',
@@ -471,6 +477,8 @@ const th = {
   heroTitle: 'AI ตรวจท่าออกกำลังกาย',
   heroSub: 'เลือกท่า ดูท่าที่ถูกต้อง แล้วอัปโหลดวิดีโอของคุณ คุณจะได้โครงกระดูกซ้อนภาพ มุมข้อต่อ คะแนนทุกครั้ง และรายงาน PDF',
   stepExercise: 'เลือกท่าออกกำลังกาย',
+  searchEx: 'ค้นหาท่า',
+  searchNone: 'ไม่พบท่าที่ตรงกับ “{q}”',
   exCount: '{n} ท่า',
   stepDemo: 'ท่าที่ถูกต้อง',
   whatWeCheck: 'สิ่งที่ AI ตรวจ',
@@ -642,6 +650,49 @@ export function initialLang() {
 export function t(key, vars = {}) {
   const s = DICTS[current][key] ?? EX_TEXT[key]?.[IDX[current]] ?? en[key] ?? EX_TEXT[key]?.[0] ?? key;
   return s.replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? `{${k}}`));
+}
+
+// Exercise search: matches the name in every language (and the body part), so a
+// visitor can type English while the page is in Thai, or 哑铃 while it is in English.
+const normSearch = (s) => String(s).toLowerCase().normalize('NFKD')
+  .replace(/[\u0300-\u036f]/g, '')            // Latin accents only; Thai marks are kept
+  .replace(/[\s\-\u2013\u2014_.,()'\u2019&·/]+/g, '');
+const hayCache = {};
+function hay(ex) {
+  if (!hayCache[ex.id]) {
+    const names = [...(EX_TEXT[`ex_${ex.id}`] || [ex.id]), ...(EX_TEXT[`grp_${ex.group}`] || [])];
+    const muscles = (EX_MUSCLES[ex.id] || []).flatMap((m) => MUSCLE_WORDS[m] || []);
+    hayCache[ex.id] = {
+      names: normSearch(names.join('|')),
+      group: normSearch((EX_TEXT[`grp_${ex.group}`] || []).join('|')),
+      muscles: muscles.flatMap((w) => w.split(/\s+/)).map(normSearch),
+      primary: (MUSCLE_WORDS[(EX_MUSCLES[ex.id] || [])[0]] || []).flatMap((w) => w.split(/\s+/)).map(normSearch),
+    };
+  }
+  return hayCache[ex.id];
+}
+// 0 = no match, 1 = some word only matched a secondary muscle, 1.5 = the main muscle, 2 = every word is in the name or body part,
+// 3 = every word is in the body part ("arm" lists the Arms section first).
+// Muscle words match by prefix ("bi" → biceps) so short words don't hit inside other words.
+export function searchRank(ex, query) {
+  const tokens = String(query).trim().split(/\s+/).map(normSearch).filter(Boolean);
+  if (!tokens.length) return 3;
+  const h = hay(ex);
+  if (tokens.every((tk) => h.group.includes(tk))) return 3;
+  let rank = 2;
+  for (const tk of tokens) {
+    if (h.names.includes(tk)) continue;
+    if (h.primary.some((w) => w.startsWith(tk))) { rank = Math.min(rank, 1.5); continue; }
+    if (h.muscles.some((w) => w.startsWith(tk))) { rank = 1; continue; }
+    return 0;
+  }
+  return rank;
+}
+export const matchesSearch = (ex, query) => searchRank(ex, query) > 0;
+// Matches in display order: name/body-part hits first, then muscle hits.
+export function searchExercises(list, query) {
+  return list.map((ex) => [ex, searchRank(ex, query)]).filter(([, r]) => r > 0)
+    .sort((a, b) => b[1] - a[1]).map(([ex]) => ex);
 }
 
 // Exposed for the tests: every language must have every key.

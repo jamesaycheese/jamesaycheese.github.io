@@ -104,5 +104,18 @@ ok(analyse(Array.from({ length: 60 }, (_, i) => ({ t: i / 15, lm: null })), ex0,
 const still = Array.from({ length: 90 }, (_, i) => ({ t: i / 15, lm: demoLandmarks(ex0, 0) }));
 ok(analyse(still, ex0, { ...OPTS, view: 'side' }).error === 'noReps', 'standing still should be noReps');
 
+// Exercise search box: names in all 4 languages, body parts and muscles.
+const { searchExercises, missingKeys } = await import('../i18n.js');
+const ids = (q) => searchExercises(EXERCISES, q).map((e) => e.id);
+const armIds = EXERCISES.filter((e) => e.group === 'arms').map((e) => e.id);
+for (const q of ['arm', '手臂', 'แขน']) ok(armIds.every((id, i) => ids(q)[i] === id), `search "${q}" should list the Arms section first: ${ids(q)}`);
+ok(ids('biceps')[0] === 'barbellCurl', `search "biceps": ${ids('biceps')}`);
+ok(ids('pull up').includes('assistedPullup') && ids('pullup').includes('assistedPullup'), 'search "pull up"');
+ok(ids('哑铃侧平举')[0] === 'lateralRaise' && ids('啞鈴側平舉')[0] === 'lateralRaise', 'search Chinese name');
+ok(ids('ก้น').includes('hipThrust'), 'search Thai glutes');
+ok(ids('zzzz').length === 0 && ids('').length === EXERCISES.length, 'search empty / no match');
+for (const ex of EXERCISES) ok(ids(EX_TEXT[`ex_${ex.id}`][0]).includes(ex.id), `search finds ${ex.id} by its own name`);
+for (const [l, miss] of Object.entries(missingKeys())) ok(!miss.length, `${l} missing UI text: ${miss}`);
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
