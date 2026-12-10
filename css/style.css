@@ -290,6 +290,18 @@ p { margin: 0; max-width: 62ch; }
 @keyframes book-pulse { 70% { box-shadow: 0 0 0 9px rgba(255, 226, 122, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 226, 122, 0); } }
 @media (prefers-reduced-motion: reduce) { .book-bar-dot { animation: none; } }
 
+.fc-bar { background: #ffe27a; color: var(--ink); font-size: 0.95rem; border-bottom: 1px solid #f0c93c; }
+.fc-bar .wrap { display: flex; align-items: center; gap: 0.75rem; padding-block: 0.6rem; }
+.fc-bar p { max-width: none; flex: 1; line-height: 1.4; }
+.fc-bar a { color: var(--ink); }
+.fc-bar a:hover { color: var(--blue); }
+.fc-bar-tag { flex: none; background: var(--ink); color: #ffe27a; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.2rem 0.55rem; border-radius: 999px; }
+.fc-bar-cta { display: inline-block; font-weight: 600; white-space: nowrap; margin-left: 0.35rem; background: var(--ink); color: #ffe27a !important; text-decoration: none; padding: 0.15rem 0.7rem; border-radius: 999px; }
+.fc-bar-cta::after { content: " \2192"; }
+.fc-bar-cta:hover { background: var(--blue); color: var(--white) !important; }
+.fc-bar-close { font: inherit; font-size: 1.4rem; line-height: 1; background: none; border: 0; color: var(--ink); cursor: pointer; padding: 0 0.25rem; opacity: 0.7; }
+.fc-bar-close:hover { opacity: 1; }
+
 .kai-card { display: grid; place-items: center; position: relative; background: radial-gradient(120% 90% at 30% 20%, #5b8dff 0%, #2b6cff 55%, #1f56e0 100%); border-radius: 18px; padding: clamp(2rem, 6vw, 3.5rem) clamp(1.5rem, 5vw, 3rem) clamp(3.5rem, 8vw, 4.75rem); text-decoration: none; overflow: hidden; }
 .kai-cover { position: relative; display: block; width: 100%; transform: rotate(-3deg); transition: transform 0.3s ease; box-shadow: 0 30px 50px -18px rgba(10, 20, 60, 0.6), 0 4px 10px rgba(10, 20, 60, 0.25); border-radius: 3px 8px 8px 3px; overflow: hidden; }
 .kai-cover img { width: 100%; }
@@ -355,7 +367,12 @@ button.btn { font: inherit; font-weight: 500; cursor: pointer; background: trans
   .steps, .cast { grid-template-columns: 1fr; }
   .series { grid-template-columns: 1fr; }
   .series li:not(:nth-child(3n+1)) { padding-left: 0; border-left: 0; }
-  .book-bar .wrap { align-items: flex-start; }
+  .book-bar .wrap, .fc-bar .wrap { align-items: flex-start; }
+  .fc-bar-tag { margin-top: 0.1rem; }
+}
+@media (max-width: 600px) {
+  .fc-bar-more { display: none; }
+  .fc-bar-cta { margin-left: 0; }
 }
 
 /* Homepage: "start here" guide and project kind labels */
