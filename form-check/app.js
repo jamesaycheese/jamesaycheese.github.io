@@ -2,7 +2,7 @@ import { analyse, applicableChecks } from './analysis.js';
 import { EXERCISES, GROUPS, byId } from './exercises.js';
 import { drawOverlay, drawChart, mainChartTitle, fmtMeasure } from './overlay.js';
 import { drawDemo } from './demo.js';
-import { t, setLang, initialLang, getLang } from './i18n.js';
+import { t, setLang, initialLang, getLang, searchExercises } from './i18n.js';
 import { buildReport } from './report.js';
 
 // MediaPipe Tasks Vision, loaded from a CDN on first use and cached by the service worker.
@@ -102,22 +102,28 @@ langSel.addEventListener('change', () => {
 
 // ---------------- Step 1: exercise picker ----------------
 const thumbs = [];
+const search = $('exSearch');
 function renderPicker() {
+  const q = search ? search.value.trim() : '';
+  if (search) { search.placeholder = t('searchEx'); search.setAttribute('aria-label', t('searchEx')); }
+  $('stepExercise').classList.toggle('searching', !!q);
   const tabs = $('groupTabs');
   tabs.innerHTML = '';
   for (const g of GROUPS) {
     const n = EXERCISES.filter((e) => e.group === g).length;
     const b = document.createElement('button');
     b.setAttribute('role', 'tab');
-    b.setAttribute('aria-selected', String(g === state.group));
+    b.setAttribute('aria-selected', String(!q && g === state.group));
     b.innerHTML = `${t(`grp_${g}`)}<small>${n}</small>`;
-    b.onclick = () => { state.group = g; renderPicker(); };
+    b.onclick = () => { state.group = g; if (search) search.value = ''; renderPicker(); };
     tabs.appendChild(b);
   }
   const grid = $('exGrid');
   grid.innerHTML = '';
   thumbs.length = 0;
-  for (const ex of EXERCISES.filter((e) => e.group === state.group)) {
+  // While searching, show matches from every body part.
+  const list = q ? searchExercises(EXERCISES, q) : EXERCISES.filter((e) => e.group === state.group);
+  for (const ex of list) {
     const b = document.createElement('button');
     b.className = 'ex-card';
     b.setAttribute('aria-pressed', String(state.ex?.id === ex.id));
@@ -125,11 +131,33 @@ function renderPicker() {
     c.width = c.height = 240;
     const span = document.createElement('span');
     span.textContent = t(`ex_${ex.id}`);
+    if (q) {
+      const grp = document.createElement('small');
+      grp.textContent = t(`grp_${ex.group}`);
+      span.append(grp);
+    }
     b.append(c, span);
     b.onclick = () => selectExercise(ex);
     grid.appendChild(b);
     thumbs.push({ c, ex });
   }
+  if (q && !list.length) {
+    const p = document.createElement('p');
+    p.className = 'muted ex-none';
+    p.textContent = t('searchNone', { q });
+    grid.appendChild(p);
+  }
+}
+if (search) {
+  search.addEventListener('input', renderPicker);
+  search.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { search.value = ''; renderPicker(); }
+    // Enter picks the only (or first) match.
+    if (e.key === 'Enter' && search.value.trim()) {
+      const first = searchExercises(EXERCISES, search.value)[0];
+      if (first) { search.blur(); selectExercise(first); }
+    }
+  });
 }
 // Thumbnails animate gently; the big demo animates at full speed.
 let demoStart = performance.now();

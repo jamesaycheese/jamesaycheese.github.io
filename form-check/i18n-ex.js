@@ -172,3 +172,40 @@ export const EX_TEXT = {
   ms_symRaise: ['Left/right gap', '左右差', '左右差', 'ความต่างซ้าย/ขวา'],
   ms_h: ['Hands above shoulders', '手高于肩', '手高過膊頭', 'มือสูงกว่าไหล่'],
 };
+
+// Search keywords: muscles each exercise trains, in [English, Mandarin, Cantonese, Thai].
+// Used only by the exercise search box, so "biceps" or "glutes" finds the right moves.
+export const MUSCLE_WORDS = {
+  delts: ['shoulders delts deltoids', '肩膀 三角肌', '膊頭 肩膊 三角肌', 'ไหล่ เดลท์'],
+  sideDelts: ['side delts lateral deltoid', '中束 三角肌中束', '中束 三角肌中束', 'ไหล่ข้าง'],
+  rearDelts: ['rear delts posterior deltoid', '后束 三角肌后束', '後束 三角肌後束', 'ไหล่หลัง'],
+  chest: ['chest pecs pectorals', '胸 胸肌 胸大肌', '心口 胸肌 胸大肌', 'อก กล้ามอก'],
+  upperChest: ['upper chest', '上胸', '上胸', 'อกบน'],
+  lats: ['lats latissimus back wings', '背阔肌 背', '背闊肌 背脊', 'ปีก หลัง'],
+  upperBack: ['upper back traps rhomboids', '斜方肌 菱形肌 上背', '斜方肌 菱形肌 上背', 'หลังส่วนบน ทราปีเซียส'],
+  lowerBack: ['lower back erectors', '下背 竖脊肌', '下背 豎脊肌', 'หลังล่าง'],
+  biceps: ['biceps bicep', '二头肌', '二頭肌 老鼠仔', 'ไบเซ็ป'],
+  triceps: ['triceps tricep', '三头肌', '三頭肌 拜拜肉', 'ไตรเซ็ป'],
+  forearms: ['forearms grip', '前臂 握力', '前臂 手瓜 握力', 'แขนท่อนล่าง'],
+  quads: ['quads quadriceps thighs legs', '股四头肌 大腿 腿', '股四頭肌 大髀 腳', 'ต้นขาหน้า ขา'],
+  hamstrings: ['hamstrings hams legs', '腘绳肌 大腿后侧 腿', '膕繩肌 大髀後面 腳', 'ต้นขาหลัง ขา'],
+  glutes: ['glutes butt booty hips', '臀 臀肌 屁股', '屁股 臀肌', 'ก้น สะโพก'],
+  abductors: ['abductors outer thigh hip', '臀中肌 外展肌', '臀中肌 外展肌', 'สะโพกด้านนอก'],
+  abs: ['abs abdominals six pack core stomach', '腹肌 核心 腹部', '腹肌 核心 肚腩', 'หน้าท้อง แกนกลาง ซิกแพ็ค'],
+  obliques: ['obliques waist side abs core', '腹斜肌 侧腹 腰', '腹斜肌 側腹 腰', 'กล้ามท้องด้านข้าง เอว'],
+};
+export const EX_MUSCLES = {
+  dbPressStanding: ['delts', 'triceps'], dbPressSeated: ['delts', 'triceps'], machinePress: ['delts', 'triceps'],
+  lateralRaise: ['delts', 'sideDelts'], machineLateralRaise: ['delts', 'sideDelts'], frontRaise: ['delts'],
+  reversePecDeck: ['delts', 'rearDelts', 'upperBack'], uprightRow: ['delts', 'sideDelts', 'upperBack'],
+  inclineBench: ['chest', 'upperChest', 'triceps'], dbBench: ['chest', 'triceps'], machineChestPress: ['chest', 'triceps'],
+  inclineFly: ['chest', 'upperChest'], pecDeck: ['chest'], pullover: ['chest', 'lats'],
+  assistedPullup: ['lats', 'biceps'], tbarRow: ['upperBack', 'lats'], latPulldown: ['lats', 'biceps'],
+  dbRow: ['lats', 'upperBack'], reverseGripPulldown: ['lats', 'biceps'], seatedRow: ['upperBack', 'lats'],
+  smithSquat: ['quads', 'glutes'], rdl: ['hamstrings', 'glutes', 'lowerBack'], hipThrust: ['glutes', 'hamstrings'],
+  legPress: ['quads', 'glutes'], hipAbduction: ['glutes', 'abductors'], legCurl: ['hamstrings'],
+  barbellCurl: ['biceps'], preacherCurl: ['biceps'], hammerCurl: ['biceps', 'forearms'],
+  skullCrusher: ['triceps'], pushdown: ['triceps'], benchDip: ['triceps', 'chest'],
+  plank: ['abs'], sidePlank: ['obliques', 'abs'], crunch: ['abs'], russianTwist: ['obliques', 'abs'],
+  cableCrunch: ['abs'], hangingLegRaise: ['abs'],
+};

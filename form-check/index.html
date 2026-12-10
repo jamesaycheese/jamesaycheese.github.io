@@ -66,7 +66,13 @@
 
     <!-- Step 1: exercise -->
     <section class="card" id="stepExercise">
-      <h2><span class="num">1</span> <span data-i18n="stepExercise">Choose an exercise</span></h2>
+      <div class="card-head">
+        <h2><span class="num">1</span> <span data-i18n="stepExercise">Choose an exercise</span></h2>
+        <label class="ex-search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="exSearch" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Search exercises" aria-label="Search exercises">
+        </label>
+      </div>
       <div class="picker">
         <div class="group-tabs" id="groupTabs" role="tablist" aria-orientation="vertical"></div>
         <div class="ex-grid" id="exGrid"></div>
