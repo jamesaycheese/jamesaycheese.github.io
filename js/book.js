@@ -61,6 +61,8 @@ var KAI_BOOK = {
     });
     document.querySelectorAll('[data-book-price]').forEach(function (el) { el.textContent = KAI_BOOK.price; });
 
+    addFormCheckBar();
+
     if (document.body.getAttribute('data-page') === 'book') return;
     var key = 'kaiBannerClosed';
     try { if (localStorage.getItem(key) === state) return; } catch (e) {}
@@ -79,6 +81,27 @@ var KAI_BOOK = {
       try { localStorage.setItem(key, state); } catch (e) {}
     });
     document.body.insertBefore(bar, document.body.firstChild);
+  }
+
+  /* Yellow Form Check bar. It goes in first, so the book bar (added after it,
+     at the very top) sits above it. Closing it is remembered on its own. */
+  function addFormCheckBar() {
+    var fcKey = 'formCheckBarClosed';
+    try { if (localStorage.getItem(fcKey) === '1') return; } catch (e) {}
+    var fcUrl = base + 'form-check/';
+    var fc = document.createElement('div');
+    fc.className = 'fc-bar';
+    fc.setAttribute('role', 'region');
+    fc.setAttribute('aria-label', 'New project');
+    fc.innerHTML = '<div class="wrap"><span class="fc-bar-tag">New</span><p>' +
+      'Check your gym form with AI.<span class="fc-bar-more"> Upload a lift video and <a href="' + fcUrl + '"><b>Form Check</b></a> scores every rep, free in your browser.</span>' +
+      ' <a class="fc-bar-cta" href="' + fcUrl + '">Try it</a></p>' +
+      '<button type="button" class="fc-bar-close" aria-label="Close this banner">&times;</button></div>';
+    fc.querySelector('.fc-bar-close').addEventListener('click', function () {
+      fc.remove();
+      try { localStorage.setItem(fcKey, '1'); } catch (e) {}
+    });
+    document.body.insertBefore(fc, document.body.firstChild);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setUp);
