@@ -393,7 +393,6 @@ $('analyseBtn').addEventListener('click', async () => {
   const views = state.ex.views.filter((v) => state.files[v]);
   if (!views.length) return showError(t('errNoVideo'));
   const d = details();
-  if (!(d.heightCm > 100 && d.heightCm < 240)) return showError(t('errDetails'));
   $('analyseBtn').disabled = true;
   const errors = [];
   state.results = {};
@@ -461,13 +460,14 @@ function renderResults() {
     <span class="big">${res.reps.length ? res.score : '–'}</span><span>/ 100 ${t('score')}</span>
     <span class="chip">${t(`ex_${ex.id}`)}</span>${holdTxt}
     <span class="chip">${t('detected', { view: t(`view_${res.view}`) })}</span>
-    ${res.scaleApprox ? `<span>${t('scaleApprox')}</span>` : ''}`;
+    ${res.hold || res.metrics ? '' : `<span>${t('metricsHidden')}</span>`}`;
   if (player.dataset.view !== state.active || player.dataset.url !== res.url) {
     player.src = res.url; player.dataset.view = state.active; player.dataset.url = res.url;
     player.playbackRate = parseFloat($('speedSel').value);
   }
   overlay.width = res.W; overlay.height = res.H;
   $('chartMainTitle').textContent = mainChartTitle(res, ex);
+  $('chartV').parentElement.hidden = res.hold || !res.metrics;
   renderStats(res); renderTable(res); renderCoach(res);
   redraw();
 }
@@ -490,7 +490,7 @@ function redraw() {
   renderLive(res, f);
   renderRepCard(res, res.reps[(f.rep || res.best || 1) - 1]);
   drawChart($('chartH'), res, state.ex, 'main', player.currentTime);
-  drawChart($('chartV'), res, state.ex, 'v', player.currentTime);
+  if (res.metrics) drawChart($('chartV'), res, state.ex, 'v', player.currentTime);
 }
 
 function li(status, name, val) {
@@ -506,7 +506,7 @@ function renderLive(res, f) {
     const v = m === 'hipDrop' ? Math.max(0, f.m.hipY - res.frames[repStart].m.hipY) : f.m[m];
     rows.push(li(st, t(`ck_${id}`), fmtMeasure(m, v)));
   }
-  rows.push(li('none', t('lvSpeed'), `${fmt(f.v, 2)} m/s`));
+  if (res.metrics) rows.push(li('none', t('lvSpeed'), `${fmt(f.v, 2)} m/s`));
   $('liveList').innerHTML = rows.join('');
 }
 function renderRepCard(res, rep) {
@@ -522,14 +522,14 @@ function renderStats(res) {
   const tiles = res.hold
     ? [[`${fmt(reps[0].holdS, 1)} s`, t('holdTime')], [`${fmt(res.duration, 1)} s`, t('thHold')]]
     : [
-      [`${fmt(avg('meanV'), 2)} m/s`, t('stAvgV')],
-      [`${fmt(avg('romCm'))} cm`, t('stRom')],
+      ...(res.metrics ? [[`${fmt(avg('meanV'), 2)} m/s`, t('stAvgV')], [`${fmt(avg('romCm'))} cm`, t('stRom')]] : []),
       [`#${res.best ?? '–'} · ${reps[res.best - 1]?.score ?? '–'}`, t('stBest')],
       [`#${res.worst ?? '–'} · ${reps[res.worst - 1]?.score ?? '–'}`, t('stWorst')],
       [`${res.velocityLossPct}%`, t('stLoss')],
     ];
   if (!res.hold && d.dumbbellKg > 0) {
-    tiles.push([`${fmt(avg('meanW'))} W`, t('stPower')], [`${d.count} × ${fmt(d.dumbbellKg, 1)} kg`, t('stLoad')]);
+    if (res.metrics) tiles.push([`${fmt(avg('meanW'))} W`, t('stPower')]);
+    tiles.push([`${d.count} × ${fmt(d.dumbbellKg, 1)} kg`, t('stLoad')]);
   }
   if (res.variants.length) tiles.push([res.variants.map((v) => (v === 'A' || v === 'B' ? v : '!')).join(' / '), t('stVariant')]);
   $('stats').innerHTML = tiles.map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
@@ -541,13 +541,14 @@ function renderTable(res) {
       <tbody><tr><td><span class="pill ${statusOfScore(res.score)}">${res.score}</span></td>${res.reps[0].checks.map((c) => `<td style="white-space:normal"><i class="dot ${c.status}"></i>${checkValue(c)}</td>`).join('')}</tr></tbody>`;
     return;
   }
-  const head = ['thRep', 'thScore', 'thRom', 'thUp', 'thDown', 'thMeanV', 'thPeakV', 'thIssues'];
+  const M = res.metrics;
+  const head = M ? ['thRep', 'thScore', 'thRom', 'thUp', 'thDown', 'thMeanV', 'thPeakV', 'thIssues'] : ['thRep', 'thScore', 'thUp', 'thDown', 'thIssues'];
   const rows = res.reps.map((r) => {
     const flags = r.checks.filter((c) => c.status === 'bad' || c.status === 'warn')
       .map((c) => `<i class="dot ${c.status}"></i>${checkName(c)}`).join('<br>');
     return `<tr data-t="${r.tStart}"><td>${r.n}</td><td><span class="pill ${statusOfScore(r.score)}">${r.score}</span></td>
-      <td>${fmt(r.romCm)} cm</td><td>${fmt(r.upS, 1)} s</td><td>${fmt(r.downS, 1)} s</td>
-      <td>${fmt(r.meanV, 2)} m/s</td><td>${fmt(r.peakV, 2)} m/s</td><td style="white-space:normal">${flags || '✓'}</td></tr>`;
+      ${M ? `<td>${fmt(r.romCm)} cm</td>` : ''}<td>${fmt(r.upS, 1)} s</td><td>${fmt(r.downS, 1)} s</td>
+      ${M ? `<td>${fmt(r.meanV, 2)} m/s</td><td>${fmt(r.peakV, 2)} m/s</td>` : ''}<td style="white-space:normal">${flags || '✓'}</td></tr>`;
   }).join('');
   $('repTable').innerHTML = `<thead><tr>${head.map((h) => `<th>${t(h)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody>`;
   $('repTable').querySelectorAll('tbody tr').forEach((tr) => tr.addEventListener('click', () => {
@@ -623,13 +624,14 @@ $('csvBtn').addEventListener('click', () => {
     lines.push(`# ${state.ex.id} - ${view} view - reps`);
     lines.push(['rep', 'score', 'rom_cm', 'up_s', 'down_s', 'mean_v_ms', 'peak_v_ms', 'mean_power_w', ...ids].join(','));
     for (const r of res.reps) {
-      lines.push([r.n, r.score, fmt(r.romCm, 1), fmt(r.upS, 2), fmt(r.downS, 2), fmt(r.meanV, 3), fmt(r.peakV, 3), fmt(r.meanW, 1),
+      const fm = (v, n) => (res.metrics ? fmt(v, n) : '');
+      lines.push([r.n, r.score, fm(r.romCm, 1), fmt(r.upS, 2), fmt(r.downS, 2), fm(r.meanV, 3), fm(r.peakV, 3), fm(r.meanW, 1),
         ...r.checks.map((c) => (c.variant ? c.variant : `${fmt(c.value, 2)}:${c.status}`))].join(','));
     }
     const keys = [...new Set(state.ex.checks.map((c) => c.m).filter((m) => m && res.frames[0].m[m] !== undefined))];
     lines.push(`# ${view} view - frames`);
     lines.push(['t_s', 'rep', ...keys, 'speed_ms'].join(','));
-    for (const f of res.frames) lines.push([fmt(f.t, 3), f.rep, ...keys.map((k) => fmt(f.m[k], 2)), fmt(f.v, 3)].join(','));
+    for (const f of res.frames) lines.push([fmt(f.t, 3), f.rep, ...keys.map((k) => fmt(f.m[k], 2)), res.metrics ? fmt(f.v, 3) : ''].join(','));
     lines.push('');
   }
   download(`form-check-${state.ex.id}-${new Date().toISOString().slice(0, 10)}.csv`, lines.join('\n'), 'text/csv');

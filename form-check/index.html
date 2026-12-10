@@ -17,6 +17,25 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Public+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;700&family=Noto+Sans+TC:wght@400;700&family=Noto+Sans+Thai:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <script>
+    // Self-heal: if the app fails to start (e.g. the browser mixed a cached old file
+    // with a new one right after an update), re-download the app files once and reload.
+    (function () {
+      var KEY = 'formcheck.healed', done = false;
+      function heal() {
+        if (done || window.__formcheck) return; done = true;
+        try { if (sessionStorage.getItem(KEY)) return; sessionStorage.setItem(KEY, '1'); } catch (e) { return; }
+        var files = ['index.html', 'app.js', 'analysis.js', 'overlay.js', 'report.js', 'i18n.js', 'exercises.js', 'demo.js', 'i18n-ex.js', 'styles.css', 'sw.js'];
+        var reg = navigator.serviceWorker && navigator.serviceWorker.getRegistration ? navigator.serviceWorker.getRegistration().then(function (r) { return r && r.update(); }).catch(function () {}) : Promise.resolve();
+        Promise.all(files.map(function (f) { return fetch(f, { cache: 'reload' }).catch(function () {}); }).concat([reg]))
+          .then(function () { location.reload(); });
+      }
+      window.addEventListener('error', function () { setTimeout(heal, 0); });
+      window.addEventListener('load', function () { setTimeout(function () {
+        if (window.__formcheck) { try { sessionStorage.removeItem(KEY); } catch (e) {} } else heal();
+      }, 3000); });
+    })();
+  </script>
 </head>
 <body>
   <div class="app" id="app">
@@ -87,7 +106,7 @@
       <p class="ex-chip" id="uploadEx"></p>
       <div class="grid2">
         <div class="field">
-          <label for="height" data-i18n="height">Height</label>
+          <label for="height" data-i18n="height">Height (optional)</label>
           <div class="unit-input">
             <input id="height" type="number" inputmode="decimal" min="100" max="230" step="0.5" placeholder="175">
             <input id="heightIn" type="number" inputmode="decimal" min="0" max="11.9" step="0.5" placeholder="in" hidden>
