@@ -416,8 +416,20 @@ function progress(text, pct) {
   $('progressText').textContent = text || '';
   $('progressBar').style.width = `${pct || 0}%`;
 }
+// Safety notice: the visitor ticks it once; it is remembered on this device.
+const AGREE_KEY = 'formcheck.safetyAgreed';
+try { $('agreeChk').checked = localStorage.getItem(AGREE_KEY) === '1'; } catch {}
+$('agreeChk').addEventListener('change', () => {
+  $('agreeChk').closest('.agree').classList.remove('need');
+  try { localStorage.setItem(AGREE_KEY, $('agreeChk').checked ? '1' : '0'); } catch {}
+});
+$('legalLink').addEventListener('click', () => { $('legal').open = true; });
 $('analyseBtn').addEventListener('click', async () => {
   showError('');
+  if (!$('agreeChk').checked) {
+    $('agreeChk').closest('.agree').classList.add('need');
+    return showError(t('safetyNeedAgree'));
+  }
   const views = state.ex.views.filter((v) => state.files[v]);
   if (!views.length) return showError(t('errNoVideo'));
   const d = details();

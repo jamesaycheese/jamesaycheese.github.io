@@ -51,7 +51,8 @@ export function buildReport(results, ex, d, { checkName, checkValue, coachItems,
     </div>
     <h2>${t('rpHow')}</h2>
     <p>${t('rpHowText')}</p>
-    <p class="small">${t('disclaimer')}</p>
+    <h2>${t('legalTitle')}</h2>
+    <ol class="small">${[1, 2, 3, 4, 5, 6].map((i) => `<li>${t(`legal${i}`)}</li>`).join('')}</ol>
   </section>`;
 
   for (const v of views) {
