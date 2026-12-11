@@ -49,6 +49,13 @@ def reindex() -> dict:
         if not docs:
             return {"status": "no content found", "site": settings.site_url}
 
+        # One extra "site overview" chunk listing every page with its short
+        # description. Questions like "What projects has James built?" need a
+        # list across many pages, which no single page chunk contains.
+        ids.append("site-overview")
+        docs.append(site_overview(pages))
+        metas.append({"url": settings.site_url, "title": "Site overview"})
+
         vectors = ollama.embed_documents(docs)
 
         _drop(BUILDING)
@@ -70,6 +77,14 @@ def reindex() -> dict:
         return dict(last_index)
     finally:
         _lock.release()
+
+
+def site_overview(pages) -> str:
+    lines = [f"Site overview: every page on {settings.site_owner}'s website, with what it is about."]
+    for p in pages:
+        about = p.description or p.text.split("\n")[0][:200]
+        lines.append(f"- {p.title}: {about} ({p.url})")
+    return "\n".join(lines)
 
 
 def search(question_vector: list[float], top_k: int) -> list[dict]:

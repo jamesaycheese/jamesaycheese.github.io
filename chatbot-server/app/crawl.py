@@ -20,6 +20,7 @@ class Page:
     url: str
     title: str
     text: str
+    description: str = ""
 
 
 def crawl(site_url: str, max_pages: int = 60, client: httpx.Client | None = None) -> list[Page]:
@@ -60,6 +61,8 @@ def extract_page(html: str, url: str) -> tuple[Page, list[str]]:
 
     title = (soup.title.get_text(" ", strip=True) if soup.title else "") or url
     title = title.split("|")[0].strip()  # "About | James Kwok" -> "About"
+    meta = soup.find("meta", attrs={"name": "description"})
+    description = meta.get("content", "").strip() if meta else ""
 
     links = []
     for a in soup.find_all("a", href=True):
@@ -81,7 +84,7 @@ def extract_page(html: str, url: str) -> tuple[Page, list[str]]:
     # Tidy: one space between words, no empty lines.
     lines = (re.sub(r"\s+", " ", line).strip() for line in text.split("\n"))
     text = "\n".join(line for line in lines if line)
-    return Page(url=url, title=title, text=text), links
+    return Page(url=url, title=title, text=text, description=description), links
 
 
 def _normalise(href: str, base: str) -> str | None:

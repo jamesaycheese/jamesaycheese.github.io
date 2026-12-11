@@ -46,7 +46,16 @@ def lines(res):
 
 
 def test_health_shows_index(client):
-    assert client.get("/health").json()["chunks"] >= 2
+    assert client.get("/health").json()["chunks"] >= 3  # 2 pages + site overview
+
+
+def test_site_overview_lists_every_page():
+    from app import store
+    from app.crawl import Page
+
+    text = store.site_overview([Page("https://a.test/", "Home", "Hi", "Projects and books"), Page("https://a.test/b.html", "Books", "x")])
+    assert "- Home: Projects and books (https://a.test/)" in text
+    assert "- Books: x (https://a.test/b.html)" in text
 
 
 def test_on_topic_question_streams_answer_with_sources(client):

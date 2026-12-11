@@ -34,8 +34,10 @@ source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
 sed -i '' "s/change-me/$(openssl rand -hex 24)/" .env    # 自動整一個亂碼 ADMIN_TOKEN
-uvicorn app.main:app --port 8000
+uvicorn app.main:app --port 8001
 ```
+
+（用 8001 係因為 8000 好多時俾其他程式佔咗。）
 
 第一次起動會自動讀晒你網站、建立知識庫，大約 1 至 2 分鐘。見到 `re-index: {'status': 'ok', ...}` 就得。
 
@@ -44,18 +46,29 @@ uvicorn app.main:app --port 8000
 開另一個終端機視窗：
 
 ```bash
-curl -N -X POST http://localhost:8000/chat \
+curl -N -X POST http://localhost:8001/chat \
   -H "Content-Type: application/json" -H "Origin: http://localhost:8080" \
   -d '{"message": "What projects has James built?"}'
 ```
 
 見到答案逐行出就成功。
 
+### 3b. 喺網站入面試聊天框
+
+伺服器保持開住，再開多個終端機視窗：
+
+```bash
+cd ~/Documents/site-chatbot
+python3 -m http.server 8080
+```
+
+然後用瀏覽器開 `http://localhost:8080/?chatbot=http://localhost:8001`（數字要同伺服器嘅 port 一樣）。右下角會見到「Ask」掣。
+
 ### 4. （可選）臨時俾外面嘅人用
 
 ```bash
 brew install cloudflared
-cloudflared tunnel --url http://localhost:8000
+cloudflared tunnel --url http://localhost:8001
 ```
 
 佢會俾你一條 `https://xxxx.trycloudflare.com` 網址，唔使註冊。注意：每次重開網址都會變，而且你部 Mac 要開住。所以呢個方法只適合 demo。

@@ -57,7 +57,7 @@ class Settings:
 
     # --- Retrieval -----------------------------------------------------------
     data_dir: str = os.environ.get("DATA_DIR", str(Path(__file__).resolve().parent.parent / "data"))
-    top_k: int = _int("TOP_K", 5)
+    top_k: int = _int("TOP_K", 6)
     # Cosine similarity (0 = unrelated, 1 = same meaning). Chunks below this
     # are ignored; if none are left the question is treated as off-topic.
     min_score: float = _float("MIN_SCORE", 0.5)

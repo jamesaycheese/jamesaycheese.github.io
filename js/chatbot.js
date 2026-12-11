@@ -29,6 +29,10 @@
     maxChars: 300,     // must match MAX_QUESTION_CHARS in the Worker
     maxHistory: 4      // only the last few messages are sent back
   };
+  // For testing on your own computer: open the site at
+  // http://localhost:8080/?chatbot=http://localhost:8001 to use a local server.
+  var testEndpoint = new URLSearchParams(location.search).get('chatbot');
+  if (testEndpoint && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) cfg.endpoint = testEndpoint;
   if (!cfg.endpoint) return;
 
   var history = [];   // [{ role: 'user' | 'assistant', content }]
