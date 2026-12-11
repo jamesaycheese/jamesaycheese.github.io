@@ -1,0 +1,4 @@
+# GitHub Pages (Jekyll) settings.
+# The chatbot backend is deployed to Cloudflare, not served as part of the site.
+exclude:
+  - chatbot-worker

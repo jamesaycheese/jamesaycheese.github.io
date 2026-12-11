@@ -1,0 +1,18 @@
+{
+  "name": "site-chatbot-worker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "RAG chatbot backend: answers questions using only one website's content. Cloudflare Worker + Workers AI embeddings + Vectorize + Claude Haiku.",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.173.1"
+  }
+}
