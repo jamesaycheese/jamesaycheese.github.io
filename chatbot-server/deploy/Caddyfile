@@ -1,0 +1,7 @@
+# Caddy: gives the server a real HTTPS address with a free, auto-renewed
+# certificate, and passes requests to the chatbot on port 8000.
+# Needs a DNS "A" record: chat.jamesquantai.com -> the server's public IP.
+# Set CLIENT_IP_HEADER=X-Forwarded-For in .env when using this.
+chat.jamesquantai.com {
+	reverse_proxy 127.0.0.1:8000
+}

@@ -1,0 +1,18 @@
+# systemd service: keeps the chatbot server running on a Linux server
+# (e.g. the Oracle free VM) and restarts it after a crash or reboot.
+# Install:  sudo cp deploy/chatbot.service /etc/systemd/system/
+#           sudo systemctl enable --now chatbot
+[Unit]
+Description=Site chatbot (FastAPI + Ollama + Chroma)
+After=network-online.target ollama.service
+Wants=ollama.service
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/site-chatbot/chatbot-server
+ExecStart=/home/ubuntu/site-chatbot/chatbot-server/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
