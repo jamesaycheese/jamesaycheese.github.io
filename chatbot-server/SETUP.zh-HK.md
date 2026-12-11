@@ -93,20 +93,22 @@ cloudflared tunnel --url http://localhost:8001
 
 之後你個聊天伺服器就係 `https://chat.jamesquantai.com`。
 
-### 7. 伺服器上面安裝
+### 7. 伺服器上面安裝（一個 script 搞掂）
 
-呢步我可以幫你一齊做。大致係：
+喺 Oracle 個 VM 頁面撳「Connect」或者用 `ssh ubuntu@<Public IP>` 登入，然後貼：
 
-1. 裝 Ollama。因為伺服器得 2 核 CPU，改用細啲嘅模型 `llama3.2:1b`。
-2. 複製呢個 folder 上去，然後用 `deploy/chatbot.service` 令佢自動開機。
-3. 用 `deploy/Caddyfile` 裝 Caddy，自動整好 HTTPS。
-
-`.env` 要改呢幾樣：
+```bash
+curl -fsSL https://raw.githubusercontent.com/jamesaycheese/jamesaycheese.github.io/offline-rag-chatbot/chatbot-server/deploy/setup-server.sh -o setup.sh
+bash setup.sh chat.jamesquantai.com
 ```
-CHAT_MODEL=llama3.2:1b
-TOP_K=3
-CLIENT_IP_HEADER=X-Forwarded-For
-```
+
+佢會自動做晒以下嘢，大約 10 至 15 分鐘：
+- 裝 Ollama 同模型（`llama3.2:1b`，因為伺服器得 2 核 CPU）
+- 裝聊天伺服器，設定好開機自動行
+- 用 Caddy 整 HTTPS
+- 打開伺服器防火牆嘅 80 同 443 port
+
+最後佢會印出你嘅 `ADMIN_TOKEN`，抄低佢，第 8 步要用。
 
 ### 8. 連接網站同自動更新
 
