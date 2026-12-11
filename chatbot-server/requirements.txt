@@ -1,0 +1,9 @@
+# Web server
+fastapi==0.167.0
+uvicorn[standard]==0.56.0
+# Talks to Ollama and fetches site pages
+httpx==0.29.0
+# Reads HTML
+beautifulsoup4==4.15.0
+# Vector database (stored on disk, no separate server needed)
+chromadb==1.5.9

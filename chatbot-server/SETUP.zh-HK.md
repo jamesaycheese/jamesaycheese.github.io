@@ -1,0 +1,111 @@
+# 安裝步驟（廣東話）
+
+分兩個階段：
+
+- **第一階段：喺你部 Mac 行。** 用嚟學、測試同埋喺公司 demo，全部免費。
+- **第二階段：搬去 Oracle 免費雲伺服器。** 24 小時開住，網站訪客隨時用得。
+
+---
+
+## 第一階段：喺 Mac 行
+
+### 1. 安裝 Ollama 同模型
+
+1. 去 ollama.com 下載 Ollama，安裝後打開一次。
+2. 打開「終端機」(Terminal)，逐行輸入：
+   ```bash
+   ollama pull llama3.2:3b
+   ollama pull nomic-embed-text
+   ```
+   第一個係答問題嘅 AI（約 2 GB），第二個係將文字轉做向量嘅模型（約 270 MB）。
+
+### 2. 起動聊天伺服器
+
+```bash
+cd "/Users/jck/Documents/MLE website/chatbot-server"
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+```
+
+用文字編輯器打開 `.env`，將 `ADMIN_TOKEN=change-me` 改做一串長嘅亂碼密碼。然後：
+
+```bash
+uvicorn app.main:app --port 8000
+```
+
+第一次起動會自動讀晒你網站、建立知識庫，大約 1 至 2 分鐘。
+
+### 3. 試吓
+
+開另一個終端機視窗：
+
+```bash
+curl -N -X POST http://localhost:8000/chat \
+  -H "Content-Type: application/json" -H "Origin: http://localhost:8080" \
+  -d '{"message": "What projects has James built?"}'
+```
+
+見到答案逐行出就成功。
+
+### 4. （可選）臨時俾外面嘅人用
+
+```bash
+brew install cloudflared
+cloudflared tunnel --url http://localhost:8000
+```
+
+佢會俾你一條 `https://xxxx.trycloudflare.com` 網址，唔使註冊。注意：每次重開網址都會變，而且你部 Mac 要開住。所以呢個方法只適合 demo。
+
+---
+
+## 第二階段：Oracle 免費雲伺服器（24 小時）
+
+### 5. 開 Oracle 帳戶同伺服器
+
+1. 去 oracle.com/cloud/free 註冊。佢會要信用卡做身份驗證，但 Always Free 資源唔會收錢。
+2. 開一部 VM：Image 揀 **Ubuntu**，Shape 揀 **Ampere A1**，設定 **2 OCPU、12 GB RAM**（免費上限）。
+3. 喺 Networking 開放 port **80** 同 **443**。
+
+### 6. 設定網址
+
+喺 Spaceship 嘅 DNS 加一條紀錄：
+
+- 類型 `A`
+- 名稱 `chat`
+- 數值：Oracle 伺服器嘅 Public IP
+
+之後你個聊天伺服器就係 `https://chat.jamesquantai.com`。
+
+### 7. 伺服器上面安裝
+
+呢步我可以幫你一齊做。大致係：
+
+1. 裝 Ollama。因為伺服器得 2 核 CPU，改用細啲嘅模型 `llama3.2:1b`。
+2. 複製呢個 folder 上去，然後用 `deploy/chatbot.service` 令佢自動開機。
+3. 用 `deploy/Caddyfile` 裝 Caddy，自動整好 HTTPS。
+
+`.env` 要改呢幾樣：
+```
+CHAT_MODEL=llama3.2:1b
+TOP_K=3
+CLIENT_IP_HEADER=X-Forwarded-For
+```
+
+### 8. 連接網站同自動更新
+
+1. 喺 `js/chatbot.js` 將 `DEFAULT_ENDPOINT` 改做 `https://chat.jamesquantai.com`。
+2. 去 GitHub repo，揀 Settings → Secrets and variables → Actions，加兩個 secret：
+   - `CHATBOT_URL` = `https://chat.jamesquantai.com`
+   - `CHATBOT_ADMIN_TOKEN` = 你 `.env` 入面嘅 `ADMIN_TOKEN`
+
+之後你每次更新網站，聊天機械人都會喺幾分鐘內學識新內容。
+
+---
+
+## 要老實知道嘅嘢
+
+- **速度：** Mac 每個答案大約幾秒；Oracle 免費機（2 核 CPU）大約要 15 至 30 秒先答完。
+- **Oracle 收機：** 如果部機連續 7 日好閒（CPU、網絡、記憶體都低過 20%），Oracle 有權收返。要留意佢嘅電郵通知。
+- **答錯：** 細模型有時會答得唔準確，所以聊天框下面已經寫咗「may be imperfect」。

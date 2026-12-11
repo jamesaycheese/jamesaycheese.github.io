@@ -1,0 +1,4 @@
+# GitHub Pages (Jekyll) settings.
+# The chatbot server runs on its own machine, so it is not published as part of the site.
+exclude:
+  - chatbot-server

@@ -1,0 +1,36 @@
+# Keeps the chatbot's knowledge base in step with the website.
+#
+# On every push to main, this waits for GitHub Pages to publish the change,
+# then tells the chatbot server to re-read the live site.
+# (The server also re-indexes itself once a day as a backup.)
+#
+# Needs two repository secrets (Settings > Secrets and variables > Actions):
+#   CHATBOT_URL          the server's public URL, e.g. https://chat.jamesquantai.com
+#   CHATBOT_ADMIN_TOKEN  the same value as ADMIN_TOKEN in the server's .env
+# Until they are set, the workflow just skips.
+name: Update chatbot knowledge base
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["chatbot-server/**"]   # server code changes don't change site content
+  workflow_dispatch:   # also lets you run it by hand from the Actions tab
+
+jobs:
+  reindex:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask the chatbot server to re-index the site
+        env:
+          CHATBOT_URL: ${{ secrets.CHATBOT_URL }}
+          CHATBOT_ADMIN_TOKEN: ${{ secrets.CHATBOT_ADMIN_TOKEN }}
+        run: |
+          if [ -z "$CHATBOT_URL" ] || [ -z "$CHATBOT_ADMIN_TOKEN" ]; then
+            echo "Chatbot secrets not set yet; skipping."
+            exit 0
+          fi
+          # Give GitHub Pages time to publish the new pages.
+          sleep 120
+          curl --fail --silent --show-error --max-time 30 -X POST \
+            -H "Authorization: Bearer $CHATBOT_ADMIN_TOKEN" \
+            "$CHATBOT_URL/admin/reindex"
