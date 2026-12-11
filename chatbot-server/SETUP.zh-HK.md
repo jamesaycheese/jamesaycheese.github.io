@@ -19,23 +19,25 @@
    ```
    第一個係答問題嘅 AI（約 2 GB），第二個係將文字轉做向量嘅模型（約 270 MB）。
 
-### 2. 起動聊天伺服器
+### 2. 攞代碼，起動聊天伺服器
+
+逐行貼入終端機：
 
 ```bash
-cd "/Users/jck/Documents/MLE website/chatbot-server"
+cd ~/Documents
+git clone https://github.com/jamesaycheese/jamesaycheese.github.io.git site-chatbot
+cd site-chatbot
+git checkout offline-rag-chatbot     # PR merge 咗之後就唔使呢行
+cd chatbot-server
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
-```
-
-用文字編輯器打開 `.env`，將 `ADMIN_TOKEN=change-me` 改做一串長嘅亂碼密碼。然後：
-
-```bash
+sed -i '' "s/change-me/$(openssl rand -hex 24)/" .env    # 自動整一個亂碼 ADMIN_TOKEN
 uvicorn app.main:app --port 8000
 ```
 
-第一次起動會自動讀晒你網站、建立知識庫，大約 1 至 2 分鐘。
+第一次起動會自動讀晒你網站、建立知識庫，大約 1 至 2 分鐘。見到 `re-index: {'status': 'ok', ...}` 就得。
 
 ### 3. 試吓
 
