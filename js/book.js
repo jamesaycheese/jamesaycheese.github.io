@@ -8,7 +8,9 @@ var KAI_BOOK = {
   series: {
     1: 'https://www.amazon.com/dp/B0HV3SLSZM',
     2: 'https://www.amazon.com/dp/B0HV5WWCRX',
-    3: 'https://www.amazon.com/dp/B0HV61VT3Q'
+    3: 'https://www.amazon.com/dp/B0HV61VT3Q',
+    4: 'https://www.amazon.com/dp/B0HW1JRZKL',
+    5: 'https://www.amazon.com/dp/B0HW2XXT16'
   }
 };
 
