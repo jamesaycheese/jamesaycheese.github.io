@@ -1,0 +1,512 @@
+(function () {
+  "use strict";
+
+  const T = window.TRIP;
+  const S = window.Split;
+  const $ = (id) => document.getElementById(id);
+  const people = T.people.slice();
+  const allIds = people.map((p) => p.id);
+  const ids = people.filter((p) => !p.guest).map((p) => p.id); // the people on the whole trip
+  const isGuest = (id) => !ids.includes(id);
+  const nameOf = (id) => (people.find((p) => p.id === id) || { name: id }).name;
+  const money = new Intl.NumberFormat("en-US", { style: "currency", currency: T.currency || "USD" });
+  const fmt = (cents) => money.format((cents || 0) / 100);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const av = (id, cls) => '<img class="avatar' + (cls ? " " + cls : "") + '" src="avatars/' + encodeURIComponent(id) + '.jpg" alt="" loading="lazy" onerror="this.remove()">';
+  const who = (id) => av(id) + "<b>" + esc(nameOf(id)) + "</b>";
+  const CAR_CATEGORIES = ["Car rental", "Gas", "Parking"];
+  const DEMO = !T.apiBase;
+  const KEY = "trip." + (T.slug || "default");
+
+  let entries = [];
+  let me = localStorage.getItem(KEY + ".me") || "";
+  let code = localStorage.getItem(KEY + ".code") || "";
+  let pendingImage = null; // { data, mediaType, url } for the bill being confirmed
+
+  // ---------- Data layer ----------
+  const Store = DEMO ? demoStore() : apiStore();
+
+  function apiStore() {
+    const base = T.apiBase.replace(/\/$/, "") + "/api/trips/" + encodeURIComponent(T.slug);
+    async function call(path, opts) {
+      opts = opts || {};
+      const res = await fetch(base + path, {
+        method: opts.method || "GET",
+        headers: Object.assign({ "X-Trip-Code": code }, opts.body ? { "Content-Type": "application/json" } : {}),
+        body: opts.body ? JSON.stringify(opts.body) : undefined
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const err = new Error(data.error || "Request failed (" + res.status + ")");
+        err.status = res.status;
+        throw err;
+      }
+      return data;
+    }
+    return {
+      canReadReceipts: true,
+      list: () => call("/entries").then((d) => d.entries),
+      add: (entry, image) => call("/entries", { method: "POST", body: { entry, image } }).then((d) => d.entry),
+      remove: (id) => call("/entries/" + encodeURIComponent(id), { method: "DELETE" }),
+      readReceipt: (image) => call("/read-receipt", { method: "POST", body: image }),
+      receiptUrl: (id) => base + "/receipts/" + encodeURIComponent(id) + "?code=" + encodeURIComponent(code)
+    };
+  }
+
+  function demoStore() {
+    const DKEY = KEY + ".demo.entries";
+    const load = () => JSON.parse(localStorage.getItem(DKEY) || "[]");
+    const save = (list) => localStorage.setItem(DKEY, JSON.stringify(list));
+    return {
+      canReadReceipts: false,
+      list: async () => load(),
+      add: async (entry) => {
+        const list = load();
+        entry.id = "e" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        entry.createdAt = new Date().toISOString();
+        list.push(entry);
+        save(list);
+        return entry;
+      },
+      remove: async (id) => save(load().filter((e) => e.id !== id)),
+      readReceipt: async () => { throw new Error("The AI receipt reader is off in demo mode."); },
+      receiptUrl: () => ""
+    };
+  }
+
+  // ---------- Startup ----------
+  function init() {
+    $("trip-name").textContent = T.name;
+    $("trip-dates").textContent = T.dates || "";
+    $("currency").textContent = T.currency || "USD";
+    const meSel = $("me");
+    for (const p of people) meSel.add(new Option(p.name, p.id));
+    meSel.value = allIds.includes(me) ? me : "";
+    const setMe = (id) => {
+      me = id;
+      meSel.value = id;
+      localStorage.setItem(KEY + ".me", me);
+      renderFaces();
+      if (!$("content").hidden) renderAll();
+    };
+    meSel.addEventListener("change", () => setMe(meSel.value));
+    $("faces").addEventListener("click", (ev) => {
+      const btn = ev.target.closest("[data-me]");
+      if (btn) setMe(btn.getAttribute("data-me"));
+    });
+    renderFaces();
+
+    if (DEMO) {
+      const note = $("mode-note");
+      note.hidden = false;
+      note.textContent = "Demo mode: bills are saved only in this browser, and receipt reading is off until the backend is connected.";
+    }
+
+    wireDialogs();
+    $("gate-form").addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      code = $("gate-code").value.trim();
+      localStorage.setItem(KEY + ".code", code);
+      load();
+    });
+
+    if (!DEMO && !code) showGate();
+    else load();
+  }
+
+  function renderFaces() {
+    $("faces").innerHTML = people.map((p) =>
+      '<button type="button" class="face' + (p.id === me ? " is-me" : "") + '" data-me="' + esc(p.id) + '" aria-pressed="' + (p.id === me) + '">' +
+      av(p.id) + "<span>" + esc(p.name) + "</span>" + (p.guest ? '<small>dinner only</small>' : "") + "</button>").join("");
+  }
+
+  function showGate(message) {
+    $("gate").hidden = false;
+    $("content").hidden = true;
+    const err = $("gate-error");
+    err.hidden = !message;
+    err.textContent = message || "";
+  }
+
+  async function load() {
+    try {
+      entries = await Store.list();
+      $("gate").hidden = true;
+      $("content").hidden = false;
+      renderAll();
+    } catch (e) {
+      if (e.status === 401) {
+        localStorage.removeItem(KEY + ".code");
+        showGate("That code didn't work. Check the group chat and try again.");
+      } else {
+        showGate("Couldn't load the trip: " + e.message);
+      }
+    }
+  }
+
+  // ---------- Rendering ----------
+  function renderAll() {
+    const bal = S.balances(allIds, entries);
+    const transfers = S.settle(bal);
+    renderMeCard(bal, transfers);
+    renderStats(bal);
+    renderBills();
+    renderTransfers(transfers);
+    renderBalances(bal);
+    renderFlights();
+    renderRooms();
+    renderCars();
+  }
+
+  function chips(list) {
+    if (!list || !list.length) return '<span class="chip chip-empty">To be decided</span>';
+    return list.map((id) => '<span class="chip' + (id === me ? " chip-me" : "") + '">' + av(id) + esc(nameOf(id)) + "</span>").join("");
+  }
+
+  function renderMeCard(bal, transfers) {
+    const sec = $("me-card-section");
+    if (!me) { sec.hidden = true; return; }
+    sec.hidden = false;
+    const room = T.airbnb.rooms.find((r) => r.people.includes(me));
+    const car = T.cars.find((c) => c.people.includes(me));
+    const flight = (T.flights || []).find((f) => f.people.includes(me));
+    const b = bal[me] || { share: 0, net: 0, paid: 0 };
+    const owe = transfers.filter((t) => t.from === me);
+    const owed = transfers.filter((t) => t.to === me);
+    let money = "";
+    if (owe.length) money = owe.map((t) => "Pay <b>" + esc(nameOf(t.to)) + "</b> " + fmt(t.amountCents)).join("<br>");
+    else if (owed.length) money = owed.map((t) => "<b>" + esc(nameOf(t.from)) + "</b> pays you " + fmt(t.amountCents)).join("<br>");
+    else money = "You're all square.";
+
+    $("me-card").innerHTML =
+      "<h2>" + av(me, "avatar-lg") + "Hi " + esc(nameOf(me)) + "</h2>" +
+      '<div class="me-grid">' +
+      '<div><span class="label">Your bed</span><b>' + (room ? esc(room.name) + " · " + esc(room.beds) : isGuest(me) ? "Not staying at the Airbnb" : "To be decided") + "</b></div>" +
+      '<div><span class="label">Your flight</span><b>' + (flight ? "#" + esc(flight.out.flight) + " · " + esc(flight.out.date) + " " + esc(flight.out.depart) : isGuest(me) ? "—" : "Not sent yet") + "</b></div>" +
+      '<div><span class="label">Your car</span><b>' + (car ? esc(car.name) : isGuest(me) ? "Not in our cars" : "To be decided") + "</b></div>" +
+      '<div><span class="label">Your share so far</span><b>' + fmt(b.share) + "</b></div>" +
+      '<div><span class="label">You paid</span><b>' + fmt(b.paid) + "</b></div>" +
+      "</div>" +
+      '<p class="me-money">' + money + "</p>";
+  }
+
+  function renderStats(bal) {
+    const bills = entries.filter((e) => e.type !== "payment");
+    const total = bills.reduce((s, e) => s + e.amountCents, 0);
+    // Average of what each person on the whole trip owes for their share (dinner guests left out).
+    const avg = ids.length ? Math.round(ids.reduce((s, id) => s + bal[id].share, 0) / ids.length) : 0;
+    $("stats").innerHTML =
+      stat("Trip total", fmt(total)) +
+      stat("Average per person", fmt(avg)) +
+      stat("Bills", String(bills.length));
+  }
+  const stat = (label, value) => '<div class="stat"><span class="label">' + esc(label) + "</span><b>" + esc(value) + "</b></div>";
+
+  function renderBills() {
+    const list = entries.slice().sort((a, b) => (b.date || b.createdAt || "").localeCompare(a.date || a.createdAt || ""));
+    if (!list.length) {
+      $("bill-list").innerHTML = '<p class="empty">No bills yet. Upload a receipt photo to add the first one.</p>';
+      return;
+    }
+    $("bill-list").innerHTML = list.map((e) => {
+      const del = '<button class="link-btn" data-del="' + esc(e.id) + '" type="button">Delete</button>';
+      if (e.type === "payment") {
+        return '<article class="bill bill-payment"><div class="bill-main"><h3>' + esc(nameOf(e.from)) + " paid " + esc(nameOf(e.to)) + "</h3>" +
+          '<p class="meta">Payment' + (e.date ? " · " + esc(e.date) : "") + "</p></div>" +
+          '<div class="bill-amt">' + fmt(e.amountCents) + del + "</div></article>";
+      }
+      const n = (e.participants || []).length;
+      const each = n ? fmt(Math.round(e.amountCents / n)) : "";
+      const everyone = n === ids.length && e.participants.every((id) => ids.includes(id));
+      const receipt = e.hasReceipt && Store.receiptUrl(e.id) ? ' · <a href="' + esc(Store.receiptUrl(e.id)) + '" target="_blank" rel="noopener">Receipt</a>' : "";
+      return '<article class="bill"><div class="bill-main"><h3>' + esc(e.title) + "</h3>" +
+        '<p class="meta">' + esc(e.category || "Other") + (e.date ? " · " + esc(e.date) : "") + " · paid by <b>" + esc(nameOf(e.paidBy)) + "</b>" + receipt + "</p>" +
+        '<p class="meta">Split ' + (everyone ? "between everyone" : "between " + e.participants.map(nameOf).map(esc).join(", ")) + " · " + each + " each</p></div>" +
+        '<div class="bill-amt">' + fmt(e.amountCents) + del + "</div></article>";
+    }).join("");
+  }
+
+  function renderTransfers(transfers) {
+    if (!transfers.length) {
+      $("transfers").innerHTML = '<li class="empty">Nobody owes anything right now.</li>';
+      return;
+    }
+    $("transfers").innerHTML = transfers.map((t) =>
+      '<li class="' + (t.from === me || t.to === me ? "is-me" : "") + '"><span>' + who(t.from) + " pays " + who(t.to) + "</span>" +
+      '<span class="amt">' + fmt(t.amountCents) + "</span>" +
+      '<button class="btn btn-small" type="button" data-paid="' + esc(t.from) + "|" + esc(t.to) + "|" + t.amountCents + '">Mark paid</button></li>'
+    ).join("");
+  }
+
+  function renderBalances(bal) {
+    let html = "<thead><tr><th>Person</th><th>Paid</th><th>Share of bills</th><th>Paid back / got back</th><th>Balance</th></tr></thead><tbody>";
+    for (const p of people) {
+      const b = bal[p.id];
+      if (p.guest && !b.paid && !b.share && !b.sent && !b.received) continue;
+      const net = b.net;
+      const label = net > 0 ? "gets back " + fmt(net) : net < 0 ? "owes " + fmt(-net) : "even";
+      html += '<tr class="' + (p.id === me ? "is-me" : "") + '"><th scope="row">' + av(p.id) + esc(p.name) + "</th><td>" + fmt(b.paid) + "</td><td>" + fmt(b.share) + "</td><td>" +
+        fmt(b.sent) + " / " + fmt(b.received) + '</td><td class="' + (net < 0 ? "neg" : net > 0 ? "pos" : "") + '">' + label + "</td></tr>";
+    }
+    $("balances").innerHTML = html + "</tbody>";
+  }
+
+  function renderFlights() {
+    const list = T.flights || [];
+    const leg = (label, l) => {
+      if (!l) return "";
+      const from = [l.depart, l.from].filter(Boolean).join(" ");
+      const to = [l.arrive, l.to].filter(Boolean).join(" ");
+      return '<p class="leg"><span class="label">' + label + "</span><b>" + esc(l.date) + (l.flight && l.flight !== "TBD" ? " · Flight " + esc(l.flight) : "") + "</b><br>" +
+        (from ? esc(from) + " → " : "To ") + esc(to) + "</p>";
+    };
+    const known = new Set(list.flatMap((f) => f.people));
+    const missing = ids.filter((id) => !known.has(id));
+    $("flight-cards").innerHTML = list.map((f) =>
+      '<article class="card' + (f.people.includes(me) ? " card-me" : "") + '"><h3>' + esc(f.name) + "</h3>" +
+      '<div class="chips">' + chips(f.people) + "</div>" + leg("Going", f.out) + leg("Coming home", f.back) + (f.note ? '<p class="meta">' + esc(f.note) + "</p>" : "") + "</article>"
+    ).join("") + (missing.length ? '<article class="card"><h3>Flights not sent yet</h3><div class="chips">' + chips(missing) + "</div></article>" : "");
+  }
+
+  function renderRooms() {
+    const a = T.airbnb;
+    $("airbnb-title").textContent = (a.name || "Airbnb") + " rooms";
+    const meta = [];
+    if (a.address) meta.push(esc(a.address));
+    if (a.checkIn) meta.push("Check in " + esc(a.checkIn));
+    if (a.checkOut) meta.push("Check out " + esc(a.checkOut));
+    if (a.link) meta.push('<a href="' + esc(a.link) + '" target="_blank" rel="noopener">Listing</a>');
+    const each = a.total ? " (" + fmt(Math.round(a.total * 100)) + " total, about " + fmt(Math.round(a.total * 100 / ids.length)) + " each)" : "";
+    meta.push("The Airbnb cost is split evenly between all " + ids.length + " of us" + each + ".");
+    $("airbnb-meta").innerHTML = meta.join(" · ");
+    $("room-cards").innerHTML = a.rooms.map((r) =>
+      '<article class="card' + (r.people.includes(me) ? " card-me" : "") + '"><h3>' + esc(r.name) + '</h3><p class="meta">' + esc(r.beds) + (r.plan ? " · " + esc(r.plan) : "") + "</p>" +
+      '<div class="chips">' + chips(r.people) + "</div></article>"
+    ).join("");
+  }
+
+  function renderCars() {
+    $("car-cards").innerHTML = T.cars.map((c) => {
+      const lines = [];
+      if (c.driver) lines.push("Driver: " + esc(nameOf(c.driver)));
+      if (c.pickup) lines.push("Pick up: " + esc(c.pickup));
+      if (c.dropoff) lines.push("Drop off: " + esc(c.dropoff));
+      if (c.note) lines.push(esc(c.note));
+      return '<article class="card' + (c.people.includes(me) ? " card-me" : "") + '"><h3>' + esc(c.name) + '</h3><p class="meta">' + esc(c.plan) + "</p>" +
+        '<div class="chips">' + chips(c.people) + "</div>" + (lines.length ? '<p class="meta">' + lines.join("<br>") + "</p>" : "") + "</article>";
+    }).join("");
+  }
+
+  // ---------- Bill dialog ----------
+  function quickGroups() {
+    const g = [{ label: "Everyone", ids: ids.slice() }, { label: "Everyone + dinner guests", ids: allIds.slice() }];
+    for (const c of T.cars) if (c.people.length) g.push({ label: c.name, ids: c.people.slice() });
+    for (const r of T.airbnb.rooms) if (r.people.length) g.push({ label: r.name, ids: r.people.slice() });
+    g.push({ label: "Clear", ids: [] });
+    return g;
+  }
+
+  function defaultParticipants(category, paidBy) {
+    if (CAR_CATEGORIES.includes(category)) {
+      const car = T.cars.find((c) => c.people.includes(paidBy));
+      if (car) return car.people.slice();
+    }
+    return ids.slice();
+  }
+
+  function setPicked(list) {
+    for (const box of $("f-people").querySelectorAll("input")) box.checked = list.includes(box.value);
+    updateSplitHint();
+  }
+  function picked() {
+    return Array.from($("f-people").querySelectorAll("input:checked")).map((b) => b.value);
+  }
+  function updateSplitHint() {
+    const n = picked().length;
+    const cents = S.toCents($("f-amount").value);
+    $("f-split-hint").textContent = n && cents > 0 ? n + " people · " + fmt(Math.round(cents / n)) + " each" : n ? n + " people" : "Pick at least one person.";
+  }
+
+  function openBill(prefill, hint) {
+    prefill = prefill || {};
+    $("bill-dialog-title").textContent = prefill.fromReceipt ? "Is this right?" : "Add a bill";
+    $("bill-dialog-hint").textContent = hint || "";
+    $("bill-dialog-hint").hidden = !hint;
+    $("f-title").value = prefill.title || "";
+    $("f-amount").value = prefill.amount != null ? prefill.amount : "";
+    $("f-date").value = prefill.date || new Date().toISOString().slice(0, 10);
+    const cat = T.categories.includes(prefill.category) ? prefill.category : "Other";
+    $("f-category").value = cat;
+    const payer = prefill.paidBy || me || ids[0];
+    $("f-paidby").value = payer;
+    setPicked(defaultParticipants(cat, payer));
+    const img = $("bill-preview");
+    if (pendingImage) { img.src = pendingImage.url; img.hidden = false; } else { img.hidden = true; img.removeAttribute("src"); }
+    $("bill-error").hidden = true;
+    $("bill-dialog").showModal();
+  }
+
+  function wireDialogs() {
+    for (const c of T.categories) $("f-category").add(new Option(c, c));
+    for (const p of people) {
+      $("f-paidby").add(new Option(p.name, p.id));
+      $("p-from").add(new Option(p.name, p.id));
+      $("p-to").add(new Option(p.name, p.id));
+    }
+    $("f-people").innerHTML = people.map((p) =>
+      '<label class="pick"><input type="checkbox" value="' + esc(p.id) + '">' + av(p.id) + "<span>" + esc(p.name) + (p.guest ? ' <small>(dinner)</small>' : "") + "</span></label>").join("");
+    $("f-quick").innerHTML = quickGroups().map((g, i) => '<button type="button" class="btn btn-small" data-q="' + i + '">' + esc(g.label) + "</button>").join("");
+    $("f-quick").addEventListener("click", (ev) => {
+      const i = ev.target.getAttribute("data-q");
+      if (i != null) setPicked(quickGroups()[Number(i)].ids);
+    });
+    $("f-people").addEventListener("change", updateSplitHint);
+    $("f-amount").addEventListener("input", updateSplitHint);
+    $("f-category").addEventListener("change", () => setPicked(defaultParticipants($("f-category").value, $("f-paidby").value)));
+
+    $("manual-btn").addEventListener("click", () => { pendingImage = null; openBill({}); });
+    $("bill-cancel").addEventListener("click", () => { pendingImage = null; $("bill-dialog").close(); });
+
+    $("bill-form").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const amountCents = S.toCents($("f-amount").value);
+      const participants = picked();
+      const err = $("bill-error");
+      if (!(amountCents > 0)) { err.textContent = "Enter the total amount."; err.hidden = false; return; }
+      if (!participants.length) { err.textContent = "Pick at least one person to split with."; err.hidden = false; return; }
+      const entry = {
+        type: "bill",
+        title: $("f-title").value.trim(),
+        amountCents,
+        date: $("f-date").value,
+        category: $("f-category").value,
+        paidBy: $("f-paidby").value,
+        participants,
+        createdBy: me || null
+      };
+      $("bill-save").disabled = true;
+      try {
+        const image = pendingImage ? { data: pendingImage.data, mediaType: pendingImage.mediaType } : null;
+        entries.push(await Store.add(entry, image));
+        pendingImage = null;
+        $("bill-dialog").close();
+        renderAll();
+      } catch (e) {
+        err.textContent = "Couldn't save: " + e.message;
+        err.hidden = false;
+      } finally {
+        $("bill-save").disabled = false;
+      }
+    });
+
+    $("receipt-input").addEventListener("change", async (ev) => {
+      const file = ev.target.files && ev.target.files[0];
+      ev.target.value = "";
+      if (!file) return;
+      const status = $("ai-status");
+      status.hidden = false;
+      status.className = "ai-status";
+      status.textContent = "Reading your receipt…";
+      try {
+        pendingImage = await shrinkImage(file);
+        let prefill = { fromReceipt: true };
+        let hint = "";
+        if (Store.canReadReceipts) {
+          const r = await Store.readReceipt({ data: pendingImage.data, mediaType: pendingImage.mediaType });
+          prefill = {
+            fromReceipt: true,
+            title: r.merchant || "",
+            amount: r.total != null ? Number(r.total).toFixed(2) : "",
+            date: r.date || "",
+            category: r.category || "Other"
+          };
+          hint = r.readable === false
+            ? "The AI couldn't read this receipt clearly. Please type the amount."
+            : "The AI read this from your photo. Check the total and who shares it, then tap Add.";
+          if (r.currency && r.currency !== (T.currency || "USD")) hint += " Note: the receipt looks like it's in " + r.currency + ".";
+        } else {
+          hint = "Receipt reading is off in demo mode. Type the total from the photo.";
+        }
+        status.hidden = true;
+        openBill(prefill, hint);
+      } catch (e) {
+        status.className = "ai-status error";
+        status.textContent = "Couldn't read that receipt: " + e.message + " You can still add it by hand.";
+        if (pendingImage) openBill({ fromReceipt: true }, "Type the total from the photo.");
+      }
+    });
+
+    // Payments
+    $("payment-btn").addEventListener("click", () => openPayment(me || ids[0], "", ""));
+    $("pay-cancel").addEventListener("click", () => $("pay-dialog").close());
+    $("pay-form").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const from = $("p-from").value, to = $("p-to").value;
+      const amountCents = S.toCents($("p-amount").value);
+      const err = $("pay-error");
+      if (from === to) { err.textContent = "Pick two different people."; err.hidden = false; return; }
+      if (!(amountCents > 0)) { err.textContent = "Enter the amount."; err.hidden = false; return; }
+      try {
+        entries.push(await Store.add({ type: "payment", from, to, amountCents, date: new Date().toISOString().slice(0, 10), createdBy: me || null }));
+        $("pay-dialog").close();
+        renderAll();
+      } catch (e) {
+        err.textContent = "Couldn't save: " + e.message;
+        err.hidden = false;
+      }
+    });
+
+    document.addEventListener("click", async (ev) => {
+      const paid = ev.target.getAttribute && ev.target.getAttribute("data-paid");
+      if (paid) {
+        const [from, to, cents] = paid.split("|");
+        openPayment(from, to, (Number(cents) / 100).toFixed(2));
+        return;
+      }
+      const del = ev.target.getAttribute && ev.target.getAttribute("data-del");
+      if (del) {
+        const e = entries.find((x) => x.id === del);
+        const what = e && e.type === "payment" ? "this payment" : "“" + (e ? e.title : "this bill") + "”";
+        if (!window.confirm("Delete " + what + "? Everyone's balances will update.")) return;
+        try {
+          await Store.remove(del);
+          entries = entries.filter((x) => x.id !== del);
+          renderAll();
+        } catch (err) {
+          window.alert("Couldn't delete: " + err.message);
+        }
+      }
+    });
+  }
+
+  function openPayment(from, to, amount) {
+    $("p-from").value = from;
+    $("p-to").value = to || allIds.find((id) => id !== from);
+    $("p-amount").value = amount;
+    $("pay-error").hidden = true;
+    $("pay-dialog").showModal();
+  }
+
+  // Resize to at most 1600px and re-encode as JPEG so uploads stay small (phone photos are huge).
+  function shrinkImage(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const max = 1600;
+        const scale = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.naturalWidth * scale);
+        canvas.height = Math.round(img.naturalHeight * scale);
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+        resolve({ data: dataUrl.split(",")[1], mediaType: "image/jpeg", url: dataUrl });
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("That file isn't a photo this browser can open (try a JPG or PNG screenshot).")); };
+      img.src = url;
+    });
+  }
+
+  init();
+})();
