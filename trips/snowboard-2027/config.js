@@ -10,7 +10,7 @@ window.TRIP = {
   // Backend address (the Cloudflare Worker in /_trips-api), shared by all trips.
   // Leave empty to run the page in demo mode: bills are saved only in this browser
   // and the AI receipt reader is off.
-  apiBase: "",
+  apiBase: "https://snowboard-trip-api.jameskwok2025.workers.dev",
 
   // Alphabetical. `id` must never change once bills exist; `name` can.
   // guest: true = not staying at the Airbnb or in the cars, but can be added to a bill (e.g. a dinner).
