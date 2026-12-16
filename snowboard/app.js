@@ -152,6 +152,7 @@
     renderBills();
     renderTransfers(transfers);
     renderBalances(bal);
+    renderFlights();
     renderRooms();
     renderCars();
   }
@@ -167,6 +168,7 @@
     sec.hidden = false;
     const room = T.airbnb.rooms.find((r) => r.people.includes(me));
     const car = T.cars.find((c) => c.people.includes(me));
+    const flight = (T.flights || []).find((f) => f.people.includes(me));
     const b = bal[me] || { share: 0, net: 0, paid: 0 };
     const owe = transfers.filter((t) => t.from === me);
     const owed = transfers.filter((t) => t.to === me);
@@ -179,6 +181,7 @@
       "<h2>" + av(me, "avatar-lg") + "Hi " + esc(nameOf(me)) + "</h2>" +
       '<div class="me-grid">' +
       '<div><span class="label">Your bed</span><b>' + (room ? esc(room.name) + " · " + esc(room.beds) : isGuest(me) ? "Not staying at the Airbnb" : "To be decided") + "</b></div>" +
+      '<div><span class="label">Your flight</span><b>' + (flight ? "#" + esc(flight.out.flight) + " · " + esc(flight.out.date) + " " + esc(flight.out.depart) : isGuest(me) ? "—" : "Not sent yet") + "</b></div>" +
       '<div><span class="label">Your car</span><b>' + (car ? esc(car.name) : isGuest(me) ? "Not in our cars" : "To be decided") + "</b></div>" +
       '<div><span class="label">Your share so far</span><b>' + fmt(b.share) + "</b></div>" +
       '<div><span class="label">You paid</span><b>' + fmt(b.paid) + "</b></div>" +
@@ -245,6 +248,18 @@
         fmt(b.sent) + " / " + fmt(b.received) + '</td><td class="' + (net < 0 ? "neg" : net > 0 ? "pos" : "") + '">' + label + "</td></tr>";
     }
     $("balances").innerHTML = html + "</tbody>";
+  }
+
+  function renderFlights() {
+    const list = T.flights || [];
+    const leg = (label, l) => l ? '<p class="leg"><span class="label">' + label + "</span><b>" + esc(l.date) + " · Flight " + esc(l.flight) + "</b><br>" +
+      esc(l.depart) + " " + esc(l.from) + " → " + esc(l.arrive) + " " + esc(l.to) + "</p>" : "";
+    const known = new Set(list.flatMap((f) => f.people));
+    const missing = ids.filter((id) => !known.has(id));
+    $("flight-cards").innerHTML = list.map((f) =>
+      '<article class="card' + (f.people.includes(me) ? " card-me" : "") + '"><h3>' + esc(f.name) + "</h3>" +
+      '<div class="chips">' + chips(f.people) + "</div>" + leg("Going", f.out) + leg("Coming home", f.back) + "</article>"
+    ).join("") + (missing.length ? '<article class="card"><h3>Flights not sent yet</h3><div class="chips">' + chips(missing) + "</div></article>" : "");
   }
 
   function renderRooms() {

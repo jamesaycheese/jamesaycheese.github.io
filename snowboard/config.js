@@ -50,6 +50,16 @@ window.TRIP = {
     ]
   },
 
+  // Flights: who flies together. Add one entry per group as flights come in.
+  flights: [
+    {
+      name: "Flight group A",
+      people: ["allan", "derek", "james", "vicky", "wency"],
+      out:  { flight: "3970", from: "Chicago Midway (MDW)", to: "Salt Lake City (SLC)", date: "Thu Jan 21", depart: "10:05 AM", arrive: "12:40 PM" },
+      back: { flight: "641",  from: "Salt Lake City (SLC)", to: "Chicago Midway (MDW)", date: "Mon Jan 25", depart: "12:30 PM", arrive: "4:35 PM" }
+    }
+  ],
+
   // Cars: fill `people` (and driver) once flights are in.
   cars: [
     { name: "Car 1", plan: "1 couple, 1 girl, 1 guy", seats: 5, driver: "", people: ["allan", "wency", "vicky"],

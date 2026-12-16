@@ -118,3 +118,9 @@ dialog legend { font-weight: 600; padding-inline: 0.3rem; }
 .face small { font-size: 0.68rem; color: var(--muted); margin-top: -0.2rem; }
 .pick small { color: var(--muted); }
 .trip-dates { margin-top: 0.8rem; font-size: 1.15rem; color: var(--muted); }
+.leg { margin-top: 0.8rem; font-size: 0.95rem; }
+.leg .label { display: block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.me-grid { grid-template-columns: repeat(5, 1fr); }
+@media (max-width: 900px) { .me-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 560px) { .me-grid { grid-template-columns: 1fr 1fr; } }
+#flight-cards { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
