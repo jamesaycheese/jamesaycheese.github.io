@@ -90,5 +90,5 @@ window.TRIP = {
       note: "James lands at 12:40 PM and picks up Happy and Linda at 2:50 PM" }
   ],
 
-  categories: ["Airbnb", "Car rental", "Gas", "Lift tickets", "Gear rental", "Groceries", "Food", "Parking", "Other"]
+  categories: ["Airbnb", "Car rental", "Gas", "Lift tickets", "Gear rental", "Groceries", "Dinner & food", "Parking", "Other"]
 };
