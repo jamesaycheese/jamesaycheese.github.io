@@ -252,8 +252,13 @@
 
   function renderFlights() {
     const list = T.flights || [];
-    const leg = (label, l) => l ? '<p class="leg"><span class="label">' + label + "</span><b>" + esc(l.date) + " · Flight " + esc(l.flight) + "</b><br>" +
-      esc(l.depart) + " " + esc(l.from) + " → " + esc(l.arrive) + " " + esc(l.to) + "</p>" : "";
+    const leg = (label, l) => {
+      if (!l) return "";
+      const from = [l.depart, l.from].filter(Boolean).join(" ");
+      const to = [l.arrive, l.to].filter(Boolean).join(" ");
+      return '<p class="leg"><span class="label">' + label + "</span><b>" + esc(l.date) + (l.flight && l.flight !== "TBD" ? " · Flight " + esc(l.flight) : "") + "</b><br>" +
+        (from ? esc(from) + " → " : "To ") + esc(to) + "</p>";
+    };
     const known = new Set(list.flatMap((f) => f.people));
     const missing = ids.filter((id) => !known.has(id));
     $("flight-cards").innerHTML = list.map((f) =>

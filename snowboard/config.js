@@ -64,20 +64,30 @@ window.TRIP = {
       out:  { flight: "2657 + 1585", from: "Chicago Midway (MDW), change in Denver", to: "Salt Lake City (SLC)", date: "Thu Jan 21", depart: "10:00 AM", arrive: "2:50 PM" },
       back: { flight: "641",  from: "Salt Lake City (SLC)", to: "Chicago Midway (MDW)", date: "Mon Jan 25", depart: "12:30 PM", arrive: "4:35 PM" },
       note: "Same flight home as group A"
+    },
+    {
+      name: "Flight group C",
+      people: ["mx", "zen"],
+      out:  { flight: "TBD", from: "", to: "Salt Lake City (SLC)", date: "Fri Jan 22", depart: "", arrive: "" },
+      back: null,
+      note: "Flight details to come"
     }
   ],
 
   // Cars: fill `people` (and driver) once flights are in.
   cars: [
-    { name: "Car 1", plan: "1 couple, 1 girl, 1 guy", seats: 5, driver: "", people: ["allan", "wency", "vicky"],
+    { name: "Car 1", plan: "1 couple, 1 girl, 1 guy", seats: 5, driver: "", people: ["allan", "derek", "vicky", "wency"],
       pickup: "SLC airport, Thu Jan 21, after flight 3970 from Midway lands at 12:40 PM",
       dropoff: "SLC airport, Mon Jan 25, for flight 641 to Midway at 12:30 PM",
-      note: "Same flights as James and Derek" },
-    { name: "Car 2", plan: "1 guy, 1 girl",           seats: 5, driver: "", people: [], pickup: "", dropoff: "", note: "" },
-    { name: "Car 3", plan: "1 guy, 1 couple",         seats: 5, driver: "", people: ["happy", "linda"],
-      pickup: "SLC airport, Thu Jan 21, after the Denver connection lands at 2:50 PM",
+      note: "All on flight group A, there and back" },
+    { name: "Car 2", plan: "1 guy, 1 girl",           seats: 5, driver: "", people: ["mx", "zen"],
+      pickup: "SLC airport, Fri Jan 22 (flight time to come)",
+      dropoff: "",
+      note: "Arrives a day later, so this rental is shorter" },
+    { name: "Car 3", plan: "1 guy, 1 couple",         seats: 5, driver: "", people: ["happy", "james", "linda"],
+      pickup: "SLC airport, Thu Jan 21, after Happy and Linda land at 2:50 PM",
       dropoff: "SLC airport, Mon Jan 25, for flight 641 to Midway at 12:30 PM",
-      note: "" }
+      note: "James lands at 12:40 PM and picks up Happy and Linda at 2:50 PM" }
   ],
 
   categories: ["Airbnb", "Car rental", "Gas", "Lift tickets", "Gear rental", "Groceries", "Food", "Parking", "Other"]
