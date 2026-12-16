@@ -1,5 +1,6 @@
 // Backend for the trip pages under /trips/: shared bills + AI receipt reading.
-// Routes: /api/trips/<slug>/entries, /entries/<id>, /receipts/<id>, /read-receipt
+// Routes: /api/trips/<slug>/entries, /entries/<id>, /receipts/<id>, /read-receipt,
+//         /flights, /flights/<id>, /read-flight
 // Cloudflare Worker + one Durable Object (strongly consistent storage, free plan OK).
 import { DurableObject } from "cloudflare:workers";
 import Anthropic from "@anthropic-ai/sdk";
@@ -27,6 +28,10 @@ export default {
       if (rest === "/read-receipt" && request.method === "POST") {
         const body = await request.json();
         return json(await readReceipt(env, body), 200, cors);
+      }
+      if (rest === "/read-flight" && request.method === "POST") {
+        const body = await request.json();
+        return json(await readFlight(env, body), 200, cors);
       }
       // Everything else is storage: each trip has its own Trip object.
       const stub = env.TRIP.get(env.TRIP.idFromName("trip:" + slug));
@@ -69,6 +74,25 @@ export class Trip extends DurableObject {
 
     if (parts[1] === "entries" && request.method === "DELETE" && parts.length === 3) {
       await store.delete(["entry:" + parts[2], "receipt:" + parts[2]]);
+      return json({ ok: true });
+    }
+
+    // Flights: one record per upload. The screenshot itself is never stored (it has legal names).
+    if (parts[1] === "flights" && request.method === "GET" && parts.length === 2) {
+      const map = await store.list({ prefix: "flight:" });
+      return json({ flights: Array.from(map.values()) });
+    }
+
+    if (parts[1] === "flights" && request.method === "POST" && parts.length === 2) {
+      const f = validateFlight(await request.json());
+      f.id = crypto.randomUUID();
+      f.createdAt = new Date().toISOString();
+      await store.put("flight:" + f.id, f);
+      return json({ flight: f });
+    }
+
+    if (parts[1] === "flights" && request.method === "DELETE" && parts.length === 3) {
+      await store.delete("flight:" + parts[2]);
       return json({ ok: true });
     }
 
@@ -168,6 +192,90 @@ function tripCode(env, slug) {
     if (typeof map[slug] === "string" && map[slug]) return map[slug];
   } catch (e) { /* bad JSON: fall back */ }
   return env.TRIP_CODE || "";
+}
+
+function validateLeg(l) {
+  if (!l || typeof l !== "object" || l.present === false) return null;
+  const leg = {
+    flight: str(l.flight, 40),
+    from: str(l.from, 60),
+    to: str(l.to, 60),
+    date: /^\d{4}-\d{2}-\d{2}$/.test(l.date) ? l.date : "",
+    depart: str(l.depart, 12),
+    arrive: str(l.arrive, 12),
+    via: str(l.via, 40)
+  };
+  return leg.flight || leg.date ? leg : null;
+}
+
+function validateFlight(f) {
+  const id = (s) => typeof s === "string" && /^[a-z0-9_-]{1,32}$/i.test(s);
+  if (!f || !Array.isArray(f.people) || !f.people.length || !f.people.every(id)) throw httpError(400, "Pick who is on this flight");
+  const out = validateLeg(f.out), back = validateLeg(f.back);
+  if (!out && !back) throw httpError(400, "Missing flight details");
+  return { people: Array.from(new Set(f.people)), out, back, createdBy: id(f.createdBy) ? f.createdBy : null };
+}
+
+const LEG_SCHEMA = {
+  type: "object",
+  properties: {
+    present: { type: "boolean", description: "false if this trip isn't shown; then leave the other fields empty" },
+    flight: { type: "string", description: "Flight number(s) only, e.g. '3970' or '2657 + 1585' for connections. No airline name." },
+    from: { type: "string", description: "Departure city and airport code, e.g. 'Chicago Midway (MDW)'" },
+    to: { type: "string", description: "Final arrival city and airport code, e.g. 'Salt Lake City (SLC)'" },
+    date: { type: "string", description: "Departure date as YYYY-MM-DD" },
+    depart: { type: "string", description: "Local departure time, e.g. '10:05 AM'" },
+    arrive: { type: "string", description: "Local arrival time at the final airport, e.g. '12:40 PM'" },
+    via: { type: "string", description: "Connection airport codes, e.g. 'DEN', or empty if nonstop" }
+  },
+  required: ["present", "flight", "from", "to", "date", "depart", "arrive", "via"],
+  additionalProperties: false
+};
+
+async function readFlight(env, body) {
+  if (!body || typeof body.data !== "string" || !body.data) throw httpError(400, "Missing photo");
+  if (body.data.length > MAX_IMAGE_B64) throw httpError(413, "Photo is too large");
+  const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
+  const response = await client.beta.messages.create({
+    model: "claude-opus-5-5",
+    max_tokens: 4000,
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default",
+    output_config: {
+      effort: "low",
+      format: {
+        type: "json_schema",
+        schema: {
+          type: "object",
+          properties: {
+            readable: { type: "boolean", description: "false if this is not a flight itinerary or boarding pass" },
+            out: { ...LEG_SCHEMA, description: "The first (outbound) trip" },
+            back: { ...LEG_SCHEMA, description: "The return trip" },
+            passengerCount: { type: "integer", description: "How many passengers are listed" }
+          },
+          required: ["readable", "out", "back", "passengerCount"],
+          additionalProperties: false
+        }
+      }
+    },
+    system: "You read flight itinerary screenshots for friends planning a trip. Extract only flight numbers, airports, dates and local times. Never output passenger names, confirmation codes or seat numbers. If the year isn't shown, assume the next upcoming occurrence of that date.",
+    messages: [{
+      role: "user",
+      content: [
+        { type: "image", source: { type: "base64", media_type: safeMediaType(body.mediaType), data: body.data } },
+        { type: "text", text: "Read this flight itinerary." }
+      ]
+    }]
+  });
+  if (response.stop_reason === "refusal") return { readable: false, out: null, back: null, passengerCount: 0 };
+  const text = response.content.filter((b) => b.type === "text").map((b) => b.text).join("");
+  const r = JSON.parse(text);
+  return {
+    readable: !!r.readable,
+    out: validateLeg(r.out),
+    back: validateLeg(r.back),
+    passengerCount: Number.isInteger(r.passengerCount) ? r.passengerCount : 0
+  };
 }
 
 function corsHeaders(request, env) {

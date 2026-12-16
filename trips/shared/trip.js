@@ -19,6 +19,7 @@
   const KEY = "trip." + (T.slug || "default");
 
   let entries = [];
+  let uploadedFlights = [];
   let me = localStorage.getItem(KEY + ".me") || "";
   let code = localStorage.getItem(KEY + ".code") || "";
   let pendingImage = null; // { data, mediaType, url } for the bill being confirmed
@@ -49,6 +50,11 @@
       add: (entry, image) => call("/entries", { method: "POST", body: { entry, image } }).then((d) => d.entry),
       remove: (id) => call("/entries/" + encodeURIComponent(id), { method: "DELETE" }),
       readReceipt: (image) => call("/read-receipt", { method: "POST", body: image }),
+      canReadFlights: true,
+      listFlights: () => call("/flights").then((d) => d.flights),
+      addFlight: (f) => call("/flights", { method: "POST", body: f }).then((d) => d.flight),
+      removeFlight: (id) => call("/flights/" + encodeURIComponent(id), { method: "DELETE" }),
+      readFlight: (image) => call("/read-flight", { method: "POST", body: image }),
       receiptUrl: (id) => base + "/receipts/" + encodeURIComponent(id) + "?code=" + encodeURIComponent(code)
     };
   }
@@ -70,6 +76,18 @@
       },
       remove: async (id) => save(load().filter((e) => e.id !== id)),
       readReceipt: async () => { throw new Error("The AI receipt reader is off in demo mode."); },
+      canReadFlights: false,
+      listFlights: async () => JSON.parse(localStorage.getItem(DKEY + ".flights") || "[]"),
+      addFlight: async (f) => {
+        const list = JSON.parse(localStorage.getItem(DKEY + ".flights") || "[]");
+        f.id = "f" + Date.now().toString(36);
+        f.createdAt = new Date().toISOString();
+        list.push(f);
+        localStorage.setItem(DKEY + ".flights", JSON.stringify(list));
+        return f;
+      },
+      removeFlight: async (id) => localStorage.setItem(DKEY + ".flights", JSON.stringify(JSON.parse(localStorage.getItem(DKEY + ".flights") || "[]").filter((f) => f.id !== id))),
+      readFlight: async () => { throw new Error("Reading flight screenshots is off in demo mode."); },
       receiptUrl: () => ""
     };
   }
@@ -103,6 +121,7 @@
     }
 
     wireDialogs();
+    wireFlights();
     $("gate-form").addEventListener("submit", (ev) => {
       ev.preventDefault();
       code = $("gate-code").value.trim();
@@ -130,7 +149,7 @@
 
   async function load() {
     try {
-      entries = await Store.list();
+      [entries, uploadedFlights] = await Promise.all([Store.list(), Store.listFlights().catch(() => [])]);
       $("gate").hidden = true;
       $("content").hidden = false;
       renderAll();
@@ -169,7 +188,7 @@
     sec.hidden = false;
     const room = T.airbnb.rooms.find((r) => r.people.includes(me));
     const car = T.cars.find((c) => c.people.includes(me));
-    const flight = (T.flights || []).find((f) => f.people.includes(me));
+    const flight = flightGroups().groups.find((g) => g.people.includes(me));
     const b = bal[me] || { share: 0, net: 0, paid: 0 };
     const owe = transfers.filter((t) => t.from === me);
     const owed = transfers.filter((t) => t.to === me);
@@ -182,7 +201,7 @@
       "<h2>" + av(me, "avatar-lg") + "Hi " + esc(nameOf(me)) + "</h2>" +
       '<div class="me-grid">' +
       '<div><span class="label">Your bed</span><b>' + (room ? esc(room.name) + " · " + esc(room.beds) : isGuest(me) ? "Not staying at the Airbnb" : "To be decided") + "</b></div>" +
-      '<div><span class="label">Your flight</span><b>' + (flight ? "#" + esc(flight.out.flight) + " · " + esc(flight.out.date) + " " + esc(flight.out.depart) : isGuest(me) ? "—" : "Not sent yet") + "</b></div>" +
+      '<div><span class="label">Your flight</span><b>' + (flight && flight.out ? "Flight " + esc(flight.out.flight) + " · " + esc(fmtDate(flight.out.date)) + (flight.out.depart ? " " + esc(flight.out.depart) : "") : isGuest(me) ? "—" : "Not sent yet") + "</b></div>" +
       '<div><span class="label">Your car</span><b>' + (car ? esc(car.name) : isGuest(me) ? "Not in our cars" : "To be decided") + "</b></div>" +
       '<div><span class="label">Your share so far</span><b>' + fmt(b.share) + "</b></div>" +
       '<div><span class="label">You paid</span><b>' + fmt(b.paid) + "</b></div>" +
@@ -251,21 +270,137 @@
     $("balances").innerHTML = html + "</tbody>";
   }
 
+  // ---------- Flights ----------
+  const fmtDate = (iso) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || "")) return iso || "";
+    const d = new Date(iso + "T12:00:00");
+    return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+  };
+  const legKey = (l) => l ? (l.flight || "").replace(/\s+/g, "").toLowerCase() + "@" + (l.date || "") : "-";
+
+  // Each person's flight: from config first, then the newest upload for them wins.
+  // People with the same outbound and return flights are grouped together.
+  function flightGroups() {
+    const byPerson = {};
+    const sources = (T.flights || []).map((f) => Object.assign({ source: "config" }, f))
+      .concat(uploadedFlights.slice().sort((a, b) => (a.createdAt || "").localeCompare(b.createdAt || "")));
+    for (const f of sources) for (const id of f.people) byPerson[id] = f;
+    const groups = {};
+    for (const id of allIds) {
+      const f = byPerson[id];
+      if (!f) continue;
+      const key = legKey(f.out) + "|" + legKey(f.back);
+      if (!groups[key]) groups[key] = { out: f.out, back: f.back, people: [], uploads: [] };
+      groups[key].people.push(id);
+      if (f.id && !groups[key].uploads.includes(f)) groups[key].uploads.push(f);
+    }
+    const list = Object.values(groups).sort((a, b) =>
+      ((a.out && a.out.date || "9") + (a.out && a.out.depart || "")).localeCompare((b.out && b.out.date || "9") + (b.out && b.out.depart || "")));
+    const missing = ids.filter((id) => !byPerson[id]);
+    return { groups: list, missing };
+  }
+
   function renderFlights() {
-    const list = T.flights || [];
+    const { groups, missing } = flightGroups();
     const leg = (label, l) => {
       if (!l) return "";
       const from = [l.depart, l.from].filter(Boolean).join(" ");
       const to = [l.arrive, l.to].filter(Boolean).join(" ");
-      return '<p class="leg"><span class="label">' + label + "</span><b>" + esc(l.date) + (l.flight && l.flight !== "TBD" ? " · Flight " + esc(l.flight) : "") + "</b><br>" +
-        (from ? esc(from) + " → " : "To ") + esc(to) + "</p>";
+      return '<p class="leg"><span class="label">' + label + "</span><b>" + esc(fmtDate(l.date)) + (l.flight ? " · Flight " + esc(l.flight) : "") + "</b><br>" +
+        (from ? esc(from) + " → " : "To ") + esc(to) + (l.via ? " (change in " + esc(l.via) + ")" : "") + "</p>";
     };
-    const known = new Set(list.flatMap((f) => f.people));
-    const missing = ids.filter((id) => !known.has(id));
-    $("flight-cards").innerHTML = list.map((f) =>
-      '<article class="card' + (f.people.includes(me) ? " card-me" : "") + '"><h3>' + esc(f.name) + "</h3>" +
-      '<div class="chips">' + chips(f.people) + "</div>" + leg("Going", f.out) + leg("Coming home", f.back) + (f.note ? '<p class="meta">' + esc(f.note) + "</p>" : "") + "</article>"
-    ).join("") + (missing.length ? '<article class="card"><h3>Flights not sent yet</h3><div class="chips">' + chips(missing) + "</div></article>" : "");
+    // Same flight home as another group?
+    const backKeys = {};
+    groups.forEach((g, i) => { const k = legKey(g.back); if (g.back) (backKeys[k] = backKeys[k] || []).push(i); });
+    $("flight-cards").innerHTML = groups.map((g, i) => {
+      const sameBack = g.back && backKeys[legKey(g.back)].length > 1
+        ? '<p class="meta">Same flight home as ' + backKeys[legKey(g.back)].filter((j) => j !== i).map((j) => groups[j].people.map(nameOf).map(esc).join(", ")).join("; ") + "</p>" : "";
+      const del = g.uploads.map((u) => '<button class="link-btn" type="button" data-delflight="' + esc(u.id) + '">Remove uploaded flight (' + u.people.map(nameOf).map(esc).join(", ") + ")</button>").join("<br>");
+      return '<article class="card' + (g.people.includes(me) ? " card-me" : "") + '"><h3>' + (g.out ? "Flight " + esc(g.out.flight) : "Return flight") + "</h3>" +
+        '<div class="chips">' + chips(g.people) + "</div>" + leg("Going", g.out) + leg("Coming home", g.back) + sameBack +
+        (del ? '<p class="meta">' + del + "</p>" : "") + "</article>";
+    }).join("") + (missing.length ? '<article class="card"><h3>Flights not sent yet</h3><div class="chips">' + chips(missing) + "</div>" +
+      '<p class="meta">Upload a screenshot of your flight with the button above.</p></article>' : "");
+  }
+
+  // ---------- Flight upload ----------
+  const LEG_FIELDS = ["flight", "date", "depart", "from", "arrive", "to", "via"];
+  function fillLeg(prefix, l) {
+    for (const k of LEG_FIELDS) $(prefix + k).value = (l && l[k]) || "";
+  }
+  function readLeg(prefix) {
+    const l = {};
+    for (const k of LEG_FIELDS) l[k] = $(prefix + k).value.trim();
+    return l.flight || l.date ? l : null;
+  }
+  function openFlight(prefill, hint) {
+    $("fl-hint").textContent = hint || "";
+    $("fl-hint").hidden = !hint;
+    fillLeg("fo-", prefill.out);
+    fillLeg("fb-", prefill.back);
+    for (const box of $("fl-people").querySelectorAll("input")) box.checked = box.value === me;
+    $("fl-error").hidden = true;
+    $("flight-dialog").showModal();
+  }
+
+  function wireFlights() {
+    $("fl-people").innerHTML = people.filter((p) => !p.guest).map((p) =>
+      '<label class="pick"><input type="checkbox" value="' + esc(p.id) + '">' + av(p.id) + "<span>" + esc(p.name) + "</span></label>").join("");
+    $("flight-manual-btn").addEventListener("click", () => openFlight({}, ""));
+    $("fl-cancel").addEventListener("click", () => $("flight-dialog").close());
+    $("flight-input").addEventListener("change", async (ev) => {
+      const file = ev.target.files && ev.target.files[0];
+      ev.target.value = "";
+      if (!file) return;
+      const status = $("flight-status");
+      status.hidden = false;
+      status.className = "ai-status";
+      status.textContent = "Reading your flight…";
+      try {
+        const img = await shrinkImage(file);
+        if (!Store.canReadFlights) {
+          status.hidden = true;
+          openFlight({}, "Reading screenshots is off in demo mode. Type the flight details.");
+          return;
+        }
+        const r = await Store.readFlight({ data: img.data, mediaType: img.mediaType });
+        status.hidden = true;
+        let hint = r.readable ? "The AI read this from your screenshot. Check it and tick everyone on this booking, then tap Save." : "The AI couldn't read this screenshot clearly. Please type the details.";
+        if (r.passengerCount > 1) hint += " It lists " + r.passengerCount + " passengers.";
+        openFlight({ out: r.out, back: r.back }, hint);
+      } catch (e) {
+        status.className = "ai-status error";
+        status.textContent = "Couldn't read that screenshot: " + e.message + " You can type the flight in by hand.";
+      }
+    });
+    $("flight-form").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const err = $("fl-error");
+      const who = Array.from($("fl-people").querySelectorAll("input:checked")).map((b) => b.value);
+      const out = readLeg("fo-"), back = readLeg("fb-");
+      if (!who.length) { err.textContent = "Tick who is on this flight."; err.hidden = false; return; }
+      if (!out && !back) { err.textContent = "Add at least the flight number or date."; err.hidden = false; return; }
+      try {
+        uploadedFlights.push(await Store.addFlight({ people: who, out, back, createdBy: me || null }));
+        $("flight-dialog").close();
+        renderAll();
+      } catch (e) {
+        err.textContent = "Couldn't save: " + e.message;
+        err.hidden = false;
+      }
+    });
+    document.addEventListener("click", async (ev) => {
+      const id = ev.target.getAttribute && ev.target.getAttribute("data-delflight");
+      if (!id) return;
+      if (!window.confirm("Remove this uploaded flight?")) return;
+      try {
+        await Store.removeFlight(id);
+        uploadedFlights = uploadedFlights.filter((f) => f.id !== id);
+        renderAll();
+      } catch (e) {
+        window.alert("Couldn't remove: " + e.message);
+      }
+    });
   }
 
   function renderRooms() {

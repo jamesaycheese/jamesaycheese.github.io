@@ -8,7 +8,7 @@
 <meta name="description" content="Rooms, cars and shared bills for our snowboard trip.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../css/style.css?v=6">
-<link rel="stylesheet" href="../shared/trip.css?v=2">
+<link rel="stylesheet" href="../shared/trip.css?v=3">
 </head>
 <body>
 <header class="site-header">
@@ -96,6 +96,15 @@
       <div class="wrap">
         <div class="section-head"><h2>Flights</h2></div>
         <p class="lead">Who is on the same flight. Times are local (Chicago is 1 hour ahead of Salt Lake City).</p>
+        <div class="add-bar">
+          <label class="btn btn-solid upload-btn">
+            <input id="flight-input" type="file" accept="image/*" hidden>
+            Upload your flight screenshot
+          </label>
+          <button class="btn" id="flight-manual-btn" type="button">Add a flight by hand</button>
+        </div>
+        <p id="flight-status" class="ai-status" hidden></p>
+        <p class="hint flight-privacy">The screenshot is only read, never saved, and names on it are never shown.</p>
         <div class="cards" id="flight-cards"></div>
       </div>
     </section>
@@ -179,12 +188,60 @@
   </form>
 </dialog>
 
+<dialog id="flight-dialog">
+  <form id="flight-form" method="dialog">
+    <h2>Is this your flight?</h2>
+    <p id="fl-hint" class="hint"></p>
+    <fieldset>
+      <legend>Going</legend>
+      <div class="two">
+        <label>Flight number <input id="fo-flight" placeholder="e.g. 3970"></label>
+        <label>Date <input id="fo-date" type="date"></label>
+      </div>
+      <div class="two">
+        <label>Departs <input id="fo-depart" placeholder="10:05 AM"></label>
+        <label>From <input id="fo-from" placeholder="Chicago Midway (MDW)"></label>
+      </div>
+      <div class="two">
+        <label>Arrives <input id="fo-arrive" placeholder="12:40 PM"></label>
+        <label>To <input id="fo-to" placeholder="Salt Lake City (SLC)"></label>
+      </div>
+      <label>Change planes in (if any) <input id="fo-via" placeholder="DEN"></label>
+    </fieldset>
+    <fieldset>
+      <legend>Coming home (leave empty if not booked)</legend>
+      <div class="two">
+        <label>Flight number <input id="fb-flight" placeholder="e.g. 3970"></label>
+        <label>Date <input id="fb-date" type="date"></label>
+      </div>
+      <div class="two">
+        <label>Departs <input id="fb-depart" placeholder="10:05 AM"></label>
+        <label>From <input id="fb-from" placeholder="Chicago Midway (MDW)"></label>
+      </div>
+      <div class="two">
+        <label>Arrives <input id="fb-arrive" placeholder="12:40 PM"></label>
+        <label>To <input id="fb-to" placeholder="Salt Lake City (SLC)"></label>
+      </div>
+      <label>Change planes in (if any) <input id="fb-via" placeholder="DEN"></label>
+    </fieldset>
+    <fieldset>
+      <legend>Who is on this flight</legend>
+      <div class="people-picks" id="fl-people"></div>
+    </fieldset>
+    <p id="fl-error" class="error" hidden></p>
+    <div class="dialog-actions">
+      <button class="btn" type="button" id="fl-cancel">Cancel</button>
+      <button class="btn btn-solid" type="submit">Save flight</button>
+    </div>
+  </form>
+</dialog>
+
 <footer class="trip-footer">
   <div class="wrap"><p>Bills are split evenly between the people on each bill. Amounts are in <span id="currency">USD</span>.</p></div>
 </footer>
 
-<script src="config.js?v=4"></script>
+<script src="config.js?v=5"></script>
 <script src="../shared/split.js?v=2"></script>
-<script src="../shared/trip.js?v=2"></script>
+<script src="../shared/trip.js?v=3"></script>
 </body>
 </html>

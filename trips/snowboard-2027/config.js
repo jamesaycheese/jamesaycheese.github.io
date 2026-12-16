@@ -52,27 +52,18 @@ window.TRIP = {
     ]
   },
 
-  // Flights: who flies together. Add one entry per group as flights come in.
+  // Flights known so far. Friends can also upload a flight screenshot on the page;
+  // people on the same flights are grouped automatically, and an upload replaces what's here for that person.
   flights: [
     {
-      name: "Flight group A",
       people: ["allan", "derek", "james", "vicky", "wency"],
-      out:  { flight: "3970", from: "Chicago Midway (MDW)", to: "Salt Lake City (SLC)", date: "Thu Jan 21", depart: "10:05 AM", arrive: "12:40 PM" },
-      back: { flight: "641",  from: "Salt Lake City (SLC)", to: "Chicago Midway (MDW)", date: "Mon Jan 25", depart: "12:30 PM", arrive: "4:35 PM" }
+      out:  { flight: "3970", from: "Chicago Midway (MDW)", to: "Salt Lake City (SLC)", date: "2027-01-21", depart: "10:05 AM", arrive: "12:40 PM", via: "" },
+      back: { flight: "641",  from: "Salt Lake City (SLC)", to: "Chicago Midway (MDW)", date: "2027-01-25", depart: "12:30 PM", arrive: "4:35 PM", via: "" }
     },
     {
-      name: "Flight group B",
       people: ["happy", "linda"],
-      out:  { flight: "2657 + 1585", from: "Chicago Midway (MDW), change in Denver", to: "Salt Lake City (SLC)", date: "Thu Jan 21", depart: "10:00 AM", arrive: "2:50 PM" },
-      back: { flight: "641",  from: "Salt Lake City (SLC)", to: "Chicago Midway (MDW)", date: "Mon Jan 25", depart: "12:30 PM", arrive: "4:35 PM" },
-      note: "Same flight home as group A"
-    },
-    {
-      name: "Flight group C",
-      people: ["mx", "zen"],
-      out:  { flight: "TBD", from: "", to: "Salt Lake City (SLC)", date: "Fri Jan 22", depart: "", arrive: "" },
-      back: null,
-      note: "Flight details to come"
+      out:  { flight: "2657 + 1585", from: "Chicago Midway (MDW)", to: "Salt Lake City (SLC)", date: "2027-01-21", depart: "10:00 AM", arrive: "2:50 PM", via: "DEN" },
+      back: { flight: "641",  from: "Salt Lake City (SLC)", to: "Chicago Midway (MDW)", date: "2027-01-25", depart: "12:30 PM", arrive: "4:35 PM", via: "" }
     }
   ],
 
