@@ -1,4 +1,5 @@
-(function () {
+// Runs once the trip details are loaded (see boot.js).
+window.startTrip = function () {
   "use strict";
 
   const T = window.TRIP;
@@ -12,7 +13,7 @@
   const money = new Intl.NumberFormat("en-US", { style: "currency", currency: T.currency || "USD" });
   const fmt = (cents) => money.format((cents || 0) / 100);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const av = (id, cls) => '<img class="avatar' + (cls ? " " + cls : "") + '" src="avatars/' + encodeURIComponent(id) + '.jpg" alt="" loading="lazy" onerror="this.remove()">';
+  const av = (id, cls) => '<img class="avatar' + (cls ? " " + cls : "") + '" src="' + esc((T.avatars && T.avatars[id]) || "avatars/" + encodeURIComponent(id) + ".jpg") + '" alt="" loading="lazy" onerror="this.remove()">';
   const who = (id) => av(id) + "<b>" + esc(nameOf(id)) + "</b>";
   const CAR_CATEGORIES = ["Car rental", "Gas", "Parking"];
   const DEMO = !T.apiBase;
@@ -96,6 +97,7 @@
   // ---------- Startup ----------
   function init() {
     $("trip-name").textContent = T.name;
+    $("who-wrap").hidden = false;
     $("trip-dates").textContent = T.dates || "";
     $("currency").textContent = T.currency || "USD";
     const meSel = $("me");
@@ -689,4 +691,4 @@
   }
 
   init();
-})();
+};

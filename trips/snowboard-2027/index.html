@@ -30,11 +30,13 @@
       <p class="kicker"><a href="../">All trips</a></p>
       <h1 id="trip-name">Snowboard trip</h1>
       <p class="trip-dates" id="trip-dates"></p>
+      <div id="who-wrap" hidden>
       <div class="whoami">
         <label for="me">I am</label>
         <select id="me"><option value="">Pick your name</option></select>
       </div>
       <div class="faces" id="faces" aria-label="Tap your photo"></div>
+      </div>
       <p id="mode-note" class="mode-note" hidden></p>
     </div>
   </section>
@@ -241,8 +243,9 @@
   <div class="wrap"><p>Bills are split evenly between the people on each bill. Amounts are in <span id="currency">USD</span>.</p></div>
 </footer>
 
-<script src="config.js?v=5"></script>
+<script src="config.js?v=6"></script>
 <script src="../shared/split.js?v=2"></script>
-<script src="../shared/trip.js?v=5"></script>
+<script src="../shared/trip.js?v=6"></script>
+<script src="../shared/boot.js?v=1"></script>
 </body>
 </html>
