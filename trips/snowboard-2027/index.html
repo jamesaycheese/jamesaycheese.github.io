@@ -8,7 +8,7 @@
 <meta name="description" content="Rooms, cars and shared bills for our snowboard trip.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../css/style.css?v=6">
-<link rel="stylesheet" href="../shared/trip.css?v=3">
+<link rel="stylesheet" href="../shared/trip.css?v=4">
 </head>
 <body>
 <header class="site-header">
@@ -69,7 +69,7 @@
       <div class="wrap">
         <div class="section-head"><h2>Bills</h2></div>
         <div class="add-bar">
-          <label class="btn btn-solid upload-btn">
+          <label class="btn btn-solid upload-btn" id="receipt-label">
             <input id="receipt-input" type="file" accept="image/*" hidden>
             Upload a receipt photo
           </label>
@@ -120,7 +120,7 @@
     <section class="trip-section" id="cars">
       <div class="wrap">
         <div class="section-head"><h2>Cars</h2></div>
-        <p class="lead">Grouped by flight times. Each car's rental, gas and parking are split only between the people in that car.</p>
+        <p class="lead">Grouped by flight times. Each car's rental, gas and parking are split only between the people in that car. Upload them right on the car below.</p>
         <div class="cards" id="car-cards"></div>
       </div>
     </section>
@@ -242,6 +242,6 @@
 
 <script src="config.js?v=5"></script>
 <script src="../shared/split.js?v=2"></script>
-<script src="../shared/trip.js?v=4"></script>
+<script src="../shared/trip.js?v=5"></script>
 </body>
 </html>

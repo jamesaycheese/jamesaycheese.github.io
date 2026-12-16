@@ -22,6 +22,7 @@
   let uploadedFlights = [];
   let me = localStorage.getItem(KEY + ".me") || "";
   let code = localStorage.getItem(KEY + ".code") || "";
+  let billContext = null; // set when adding a bill from a car card: { people, category, title }
   let pendingImage = null; // { data, mediaType, url } for the bill being confirmed
 
   // ---------- Data layer ----------
@@ -421,15 +422,36 @@
   }
 
   function renderCars() {
-    $("car-cards").innerHTML = T.cars.map((c) => {
+    $("car-cards").innerHTML = T.cars.map((c, i) => {
       const lines = [];
       if (c.driver) lines.push("Driver: " + esc(nameOf(c.driver)));
       if (c.pickup) lines.push("Pick up: " + esc(c.pickup));
       if (c.dropoff) lines.push("Drop off: " + esc(c.dropoff));
       if (c.note) lines.push(esc(c.note));
+      const bills = carBills(c);
+      const total = bills.reduce((t, e) => t + e.amountCents, 0);
+      const costs = c.people.length
+        ? '<div class="car-costs"><b>Car costs so far: ' + fmt(total) + (total ? " · about " + fmt(Math.round(total / c.people.length)) + " each" : "") + "</b>" +
+          (bills.length ? "<ul>" + bills.map((e) => "<li>" + esc(e.title || e.category) + " · " + fmt(e.amountCents) + " · paid by " + esc(nameOf(e.paidBy)) + "</li>").join("") + "</ul>" : "") +
+          '<p class="meta">Split only between the people in this car, and added to <a href="#settle">who owes whom</a>.</p>' +
+          '<div class="car-actions"><button class="btn btn-small btn-solid" type="button" data-carbill="' + i + '">Upload rental or gas receipt</button>' +
+          '<button class="btn btn-small" type="button" data-carmanual="' + i + '">Add by hand</button></div></div>'
+        : "";
       return '<article class="card' + (c.people.includes(me) ? " card-me" : "") + '"><h3>' + esc(c.name) + '</h3><p class="meta">' + esc(c.plan) + "</p>" +
-        '<div class="chips">' + chips(c.people) + "</div>" + (lines.length ? '<p class="meta">' + lines.join("<br>") + "</p>" : "") + "</article>";
+        '<div class="chips">' + chips(c.people) + "</div>" + (lines.length ? '<p class="meta">' + lines.join("<br>") + "</p>" : "") + costs + "</article>";
     }).join("");
+  }
+
+  const sameSet = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
+  function carBills(c) {
+    return entries.filter((e) => e.type !== "payment" && CAR_CATEGORIES.includes(e.category) && sameSet(e.participants || [], c.people));
+  }
+
+  // A bill that looks like one already added: same amount, dated within 3 days of each other.
+  function findDuplicate(entry) {
+    const day = (d) => (d ? new Date(d + "T12:00:00").getTime() / 864e5 : null);
+    return entries.find((e) => e.type !== "payment" && e.amountCents === entry.amountCents &&
+      (day(e.date) == null || day(entry.date) == null || Math.abs(day(e.date) - day(entry.date)) <= 3));
   }
 
   // ---------- Bill dialog ----------
@@ -474,7 +496,7 @@
     $("f-category").value = cat;
     const payer = prefill.paidBy || me || ids[0];
     $("f-paidby").value = payer;
-    setPicked(defaultParticipants(cat, payer));
+    setPicked(prefill.participants || defaultParticipants(cat, payer));
     const img = $("bill-preview");
     if (pendingImage) { img.src = pendingImage.url; img.hidden = false; } else { img.hidden = true; img.removeAttribute("src"); }
     $("bill-error").hidden = true;
@@ -499,7 +521,16 @@
     $("f-amount").addEventListener("input", updateSplitHint);
     $("f-category").addEventListener("change", () => setPicked(defaultParticipants($("f-category").value, $("f-paidby").value)));
 
-    $("manual-btn").addEventListener("click", () => { pendingImage = null; openBill({}); });
+    $("manual-btn").addEventListener("click", () => { pendingImage = null; billContext = null; openBill({}); });
+    $("receipt-label").addEventListener("click", () => { billContext = null; });
+    $("car-cards").addEventListener("click", (ev) => {
+      const up = ev.target.getAttribute("data-carbill"), man = ev.target.getAttribute("data-carmanual");
+      const c = T.cars[Number(up != null ? up : man)];
+      if (!c) return;
+      const ctx = { people: c.people.slice(), category: "Car rental", title: c.name };
+      if (up != null) { billContext = ctx; $("receipt-input").click(); }
+      else { pendingImage = null; billContext = null; openBill({ participants: ctx.people, category: ctx.category, title: ctx.title }); }
+    });
     $("bill-cancel").addEventListener("click", () => { pendingImage = null; $("bill-dialog").close(); });
 
     $("bill-form").addEventListener("submit", async (ev) => {
@@ -519,6 +550,9 @@
         participants,
         createdBy: me || null
       };
+      const dup = findDuplicate(entry);
+      if (dup && !window.confirm("This looks like a bill that's already added: “" + (dup.title || dup.category) + "”, " + fmt(dup.amountCents) +
+          (dup.date ? " on " + dup.date : "") + ", paid by " + nameOf(dup.paidBy) + ".\n\nAdd it anyway? Tap Cancel if it's the same bill, so nobody pays twice.")) return;
       $("bill-save").disabled = true;
       try {
         const image = pendingImage ? { data: pendingImage.data, mediaType: pendingImage.mediaType } : null;
@@ -563,11 +597,22 @@
           hint = "Receipt reading is off in demo mode. Type the total from the photo.";
         }
         status.hidden = true;
+        if (billContext) {
+          prefill.participants = billContext.people;
+          if (!CAR_CATEGORIES.includes(prefill.category)) prefill.category = billContext.category;
+          if (!prefill.title) prefill.title = billContext.title;
+          hint += " It will be split only between the people in " + billContext.title + ".";
+          billContext = null;
+        }
         openBill(prefill, hint);
       } catch (e) {
         status.className = "ai-status error";
         status.textContent = "Couldn't read that receipt: " + e.message + " You can still add it by hand.";
-        if (pendingImage) openBill({ fromReceipt: true }, "Type the total from the photo.");
+        if (pendingImage) {
+          const ctx = billContext || {};
+          billContext = null;
+          openBill({ fromReceipt: true, participants: ctx.people, category: ctx.category, title: ctx.title }, "Type the total from the photo.");
+        }
       }
     });
 

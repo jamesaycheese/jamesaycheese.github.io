@@ -129,3 +129,6 @@ dialog legend { font-weight: 600; padding-inline: 0.3rem; }
 .trip-link:hover { border-color: var(--blue); color: inherit; }
 .trip-list { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
 .flight-privacy { margin-top: 0.6rem; margin-bottom: 1.2rem; }
+.car-costs { margin-top: 1rem; padding-top: 0.8rem; border-top: 1px solid var(--line); font-size: 0.95rem; }
+.car-costs ul { margin: 0.4rem 0 0; padding-left: 1.1rem; color: var(--muted); }
+.car-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.7rem; }
