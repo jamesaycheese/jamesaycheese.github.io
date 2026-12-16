@@ -27,8 +27,8 @@ window.TRIP = {
   ],
 
   couples: [
-    ["zen", "mx"]
-    // second couple: to be confirmed
+    ["happy", "linda"],
+    ["wency", "allan"]
   ],
 
   // 5 bedrooms, 3 baths, near Big and Little Cottonwood canyons.
@@ -41,9 +41,9 @@ window.TRIP = {
     checkIn: "",          // e.g. "2027-01-15 4:00 PM"
     checkOut: "",
     rooms: [
-      { name: "Bedroom 1", beds: "1 king bed",    plan: "Couple",      people: [] },
+      { name: "Bedroom 1", beds: "1 king bed",    plan: "Couple",      people: ["happy", "linda"] },
       { name: "Bedroom 2", beds: "1 double bed",  plan: "2 girls",     people: [] },
-      { name: "Bedroom 3", beds: "1 queen bed",   plan: "Couple",      people: [] },
+      { name: "Bedroom 3", beds: "1 queen bed",   plan: "Couple",      people: ["allan", "wency"] },
       { name: "Bedroom 4", beds: "1 double bed",  plan: "1 guy",       people: [] },
       { name: "Bedroom 5", beds: "2 single beds", plan: "2 guys",      people: [] }
     ]
