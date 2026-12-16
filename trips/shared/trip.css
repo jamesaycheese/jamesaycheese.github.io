@@ -128,3 +128,4 @@ dialog legend { font-weight: 600; padding-inline: 0.3rem; }
 .trip-link { text-decoration: none; display: block; }
 .trip-link:hover { border-color: var(--blue); color: inherit; }
 .trip-list { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+.flight-privacy { margin-top: 0.6rem; margin-bottom: 1.2rem; }
