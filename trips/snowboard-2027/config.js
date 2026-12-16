@@ -1,11 +1,13 @@
 // Trip setup. Edit this file to change names, rooms and cars.
 // Everything money-related (bills, receipts, payments) lives in the backend, not here.
 window.TRIP = {
+  // Folder name of this trip; also keeps its bills separate from other trips on the backend.
+  slug: "snowboard-2027",
   name: "Snowboard trip 2027",
   dates: "Salt Lake City · Thu Jan 21 – Mon Jan 25, 2027",
   currency: "USD",
 
-  // Backend address (the Cloudflare Worker in /_snowboard-api).
+  // Backend address (the Cloudflare Worker in /_trips-api), shared by all trips.
   // Leave empty to run the page in demo mode: bills are saved only in this browser
   // and the AI receipt reader is off.
   apiBase: "",

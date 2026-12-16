@@ -1,6 +1,6 @@
-# Snowboard trip API
+# Trips API
 
-Backend for `/snowboard/`. It stores the shared bills and reads receipt photos with Claude.
+Backend for every trip page under `/trips/`. It stores the shared bills and reads receipt photos with Claude.
 GitHub Pages can only serve static files, so this runs as a free Cloudflare Worker.
 (The folder starts with `_`, so GitHub Pages does not publish it.)
 
@@ -20,18 +20,21 @@ GitHub Pages can only serve static files, so this runs as a free Cloudflare Work
    ```
 
    `deploy` prints a URL like `https://snowboard-trip-api.<you>.workers.dev`.
-4. Put that URL in `snowboard/config.js` as `apiBase`, commit, and push.
+4. Put that URL in each trip's `config.js` as `apiBase`, commit, and push.
+
+To give a trip its own code, set `TRIP_CODES` to JSON such as `{"snowboard-2027":"pinecone","japan-2027":"sakura"}`
+(`npx wrangler secret put TRIP_CODES`). Trips not listed there use `TRIP_CODE`.
 
 ## What it does
 
 | Route | What |
 |---|---|
-| `GET /api/entries` | All bills and payments |
-| `POST /api/entries` | Add a bill or payment (optionally with the receipt photo) |
-| `DELETE /api/entries/:id` | Delete one |
-| `GET /api/receipts/:id` | The saved receipt photo |
-| `POST /api/read-receipt` | Claude reads a photo and returns merchant, total, date and category |
+| `GET /api/trips/:trip/entries` | All bills and payments for that trip |
+| `POST /api/trips/:trip/entries` | Add a bill or payment (optionally with the receipt photo) |
+| `DELETE /api/trips/:trip/entries/:id` | Delete one |
+| `GET /api/trips/:trip/receipts/:id` | The saved receipt photo |
+| `POST /api/trips/:trip/read-receipt` | Claude reads a photo and returns merchant, total, date and category |
 
-Every route needs the trip code (`X-Trip-Code` header). Data lives in one Durable Object,
+Every route needs the trip code (`X-Trip-Code` header). Each trip's data lives in its own Durable Object,
 so everyone sees a new bill right away. Receipt reading uses `claude-opus-5-5` at low effort,
 with Anthropic's server-side fallback turned on so a rare refusal is retried on another model.

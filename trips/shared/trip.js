@@ -16,17 +16,18 @@
   const who = (id) => av(id) + "<b>" + esc(nameOf(id)) + "</b>";
   const CAR_CATEGORIES = ["Car rental", "Gas", "Parking"];
   const DEMO = !T.apiBase;
+  const KEY = "trip." + (T.slug || "default");
 
   let entries = [];
-  let me = localStorage.getItem("trip.me") || "";
-  let code = localStorage.getItem("trip.code") || "";
+  let me = localStorage.getItem(KEY + ".me") || "";
+  let code = localStorage.getItem(KEY + ".code") || "";
   let pendingImage = null; // { data, mediaType, url } for the bill being confirmed
 
   // ---------- Data layer ----------
   const Store = DEMO ? demoStore() : apiStore();
 
   function apiStore() {
-    const base = T.apiBase.replace(/\/$/, "");
+    const base = T.apiBase.replace(/\/$/, "") + "/api/trips/" + encodeURIComponent(T.slug);
     async function call(path, opts) {
       opts = opts || {};
       const res = await fetch(base + path, {
@@ -44,18 +45,18 @@
     }
     return {
       canReadReceipts: true,
-      list: () => call("/api/entries").then((d) => d.entries),
-      add: (entry, image) => call("/api/entries", { method: "POST", body: { entry, image } }).then((d) => d.entry),
-      remove: (id) => call("/api/entries/" + encodeURIComponent(id), { method: "DELETE" }),
-      readReceipt: (image) => call("/api/read-receipt", { method: "POST", body: image }),
-      receiptUrl: (id) => base + "/api/receipts/" + encodeURIComponent(id) + "?code=" + encodeURIComponent(code)
+      list: () => call("/entries").then((d) => d.entries),
+      add: (entry, image) => call("/entries", { method: "POST", body: { entry, image } }).then((d) => d.entry),
+      remove: (id) => call("/entries/" + encodeURIComponent(id), { method: "DELETE" }),
+      readReceipt: (image) => call("/read-receipt", { method: "POST", body: image }),
+      receiptUrl: (id) => base + "/receipts/" + encodeURIComponent(id) + "?code=" + encodeURIComponent(code)
     };
   }
 
   function demoStore() {
-    const KEY = "trip.demo.entries";
-    const load = () => JSON.parse(localStorage.getItem(KEY) || "[]");
-    const save = (list) => localStorage.setItem(KEY, JSON.stringify(list));
+    const DKEY = KEY + ".demo.entries";
+    const load = () => JSON.parse(localStorage.getItem(DKEY) || "[]");
+    const save = (list) => localStorage.setItem(DKEY, JSON.stringify(list));
     return {
       canReadReceipts: false,
       list: async () => load(),
@@ -84,7 +85,7 @@
     const setMe = (id) => {
       me = id;
       meSel.value = id;
-      localStorage.setItem("trip.me", me);
+      localStorage.setItem(KEY + ".me", me);
       renderFaces();
       if (!$("content").hidden) renderAll();
     };
@@ -105,7 +106,7 @@
     $("gate-form").addEventListener("submit", (ev) => {
       ev.preventDefault();
       code = $("gate-code").value.trim();
-      localStorage.setItem("trip.code", code);
+      localStorage.setItem(KEY + ".code", code);
       load();
     });
 
@@ -135,7 +136,7 @@
       renderAll();
     } catch (e) {
       if (e.status === 401) {
-        localStorage.removeItem("trip.code");
+        localStorage.removeItem(KEY + ".code");
         showGate("That code didn't work. Check the group chat and try again.");
       } else {
         showGate("Couldn't load the trip: " + e.message);

@@ -1,4 +1,5 @@
-// Backend for /snowboard: shared bills + AI receipt reading.
+// Backend for the trip pages under /trips/: shared bills + AI receipt reading.
+// Routes: /api/trips/<slug>/entries, /entries/<id>, /receipts/<id>, /read-receipt
 // Cloudflare Worker + one Durable Object (strongly consistent storage, free plan OK).
 import { DurableObject } from "cloudflare:workers";
 import Anthropic from "@anthropic-ai/sdk";
@@ -12,19 +13,26 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
 
     const url = new URL(request.url);
+    const m = url.pathname.match(/^\/api\/trips\/([a-z0-9-]{1,40})(\/.*)$/);
+    if (!m) return json({ error: "Not found" }, 404, cors);
+    const slug = m[1], rest = m[2];
+
     const code = request.headers.get("X-Trip-Code") || url.searchParams.get("code") || "";
-    if (!env.TRIP_CODE || !timingSafeEqual(code, env.TRIP_CODE)) {
+    const expected = tripCode(env, slug);
+    if (!expected || !timingSafeEqual(code, expected)) {
       return json({ error: "Wrong trip code" }, 401, cors);
     }
 
     try {
-      if (url.pathname === "/api/read-receipt" && request.method === "POST") {
+      if (rest === "/read-receipt" && request.method === "POST") {
         const body = await request.json();
         return json(await readReceipt(env, body), 200, cors);
       }
-      // Everything else is storage: hand it to the single Trip object.
-      const stub = env.TRIP.get(env.TRIP.idFromName("trip"));
-      const res = await stub.fetch(request);
+      // Everything else is storage: each trip has its own Trip object.
+      const stub = env.TRIP.get(env.TRIP.idFromName("trip:" + slug));
+      const inner = new URL(request.url);
+      inner.pathname = rest;
+      const res = await stub.fetch(new Request(inner, request));
       const out = new Response(res.body, res);
       for (const [k, v] of Object.entries(cors)) out.headers.set(k, v);
       return out;
@@ -38,7 +46,7 @@ export class Trip extends DurableObject {
   async fetch(request) {
     const url = new URL(request.url);
     const store = this.ctx.storage;
-    const parts = url.pathname.split("/").filter(Boolean); // ["api", "entries", id?]
+    const parts = ["api"].concat(url.pathname.split("/").filter(Boolean)); // ["api", "entries", id?]
 
     if (parts[1] === "entries" && request.method === "GET" && parts.length === 2) {
       const map = await store.list({ prefix: "entry:" });
@@ -150,6 +158,16 @@ async function readReceipt(env, body) {
     date: /^\d{4}-\d{2}-\d{2}$/.test(r.date) ? r.date : "",
     category: CATEGORIES.includes(r.category) ? r.category : "Other"
   };
+}
+
+// TRIP_CODES (JSON secret) gives each trip its own code: {"snowboard-2027": "..."}.
+// TRIP_CODE is the fallback code for any trip not listed there.
+function tripCode(env, slug) {
+  try {
+    const map = env.TRIP_CODES ? JSON.parse(env.TRIP_CODES) : {};
+    if (typeof map[slug] === "string" && map[slug]) return map[slug];
+  } catch (e) { /* bad JSON: fall back */ }
+  return env.TRIP_CODE || "";
 }
 
 function corsHeaders(request, env) {

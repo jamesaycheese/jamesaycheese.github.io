@@ -124,3 +124,7 @@ dialog legend { font-weight: 600; padding-inline: 0.3rem; }
 @media (max-width: 900px) { .me-grid { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 560px) { .me-grid { grid-template-columns: 1fr 1fr; } }
 #flight-cards { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+.kicker a { color: inherit; }
+.trip-link { text-decoration: none; display: block; }
+.trip-link:hover { border-color: var(--blue); color: inherit; }
+.trip-list { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }

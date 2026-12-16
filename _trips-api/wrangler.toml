@@ -1,4 +1,4 @@
-name = "snowboard-trip-api"
+name = "snowboard-trip-api"  # kept from the first deploy; serves every trip
 main = "src/index.js"
 compatibility_date = "2026-12-01"
 compatibility_flags = ["nodejs_compat"]
