@@ -2,6 +2,7 @@
 // Everything money-related (bills, receipts, payments) lives in the backend, not here.
 window.TRIP = {
   name: "Snowboard trip 2027",
+  dates: "Salt Lake City · Thu Jan 21 – Mon Jan 25, 2027",
   currency: "USD",
 
   // Backend address (the Cloudflare Worker in /_snowboard-api).
@@ -51,7 +52,10 @@ window.TRIP = {
 
   // Cars: fill `people` (and driver) once flights are in.
   cars: [
-    { name: "Car 1", plan: "1 couple, 1 girl, 1 guy", seats: 5, driver: "", people: [], pickup: "", dropoff: "", note: "" },
+    { name: "Car 1", plan: "1 couple, 1 girl, 1 guy", seats: 5, driver: "", people: ["allan", "wency", "vicky"],
+      pickup: "SLC airport, Thu Jan 21, after flight 3970 from Midway lands at 12:40 PM",
+      dropoff: "SLC airport, Mon Jan 25, for flight 641 to Midway at 12:30 PM",
+      note: "Same flights as James and Derek" },
     { name: "Car 2", plan: "1 guy, 1 girl",           seats: 5, driver: "", people: [], pickup: "", dropoff: "", note: "" },
     { name: "Car 3", plan: "1 guy, 1 couple",         seats: 5, driver: "", people: [], pickup: "", dropoff: "", note: "" }
   ],

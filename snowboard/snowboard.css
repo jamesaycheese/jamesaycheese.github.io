@@ -117,3 +117,4 @@ dialog legend { font-weight: 600; padding-inline: 0.3rem; }
 .face span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .face small { font-size: 0.68rem; color: var(--muted); margin-top: -0.2rem; }
 .pick small { color: var(--muted); }
+.trip-dates { margin-top: 0.8rem; font-size: 1.15rem; color: var(--muted); }

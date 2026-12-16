@@ -76,6 +76,7 @@
   // ---------- Startup ----------
   function init() {
     $("trip-name").textContent = T.name;
+    $("trip-dates").textContent = T.dates || "";
     $("currency").textContent = T.currency || "USD";
     const meSel = $("me");
     for (const p of people) meSel.add(new Option(p.name, p.id));
