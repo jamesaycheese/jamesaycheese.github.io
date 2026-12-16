@@ -258,7 +258,7 @@
     const missing = ids.filter((id) => !known.has(id));
     $("flight-cards").innerHTML = list.map((f) =>
       '<article class="card' + (f.people.includes(me) ? " card-me" : "") + '"><h3>' + esc(f.name) + "</h3>" +
-      '<div class="chips">' + chips(f.people) + "</div>" + leg("Going", f.out) + leg("Coming home", f.back) + "</article>"
+      '<div class="chips">' + chips(f.people) + "</div>" + leg("Going", f.out) + leg("Coming home", f.back) + (f.note ? '<p class="meta">' + esc(f.note) + "</p>" : "") + "</article>"
     ).join("") + (missing.length ? '<article class="card"><h3>Flights not sent yet</h3><div class="chips">' + chips(missing) + "</div></article>" : "");
   }
 

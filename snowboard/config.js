@@ -57,6 +57,13 @@ window.TRIP = {
       people: ["allan", "derek", "james", "vicky", "wency"],
       out:  { flight: "3970", from: "Chicago Midway (MDW)", to: "Salt Lake City (SLC)", date: "Thu Jan 21", depart: "10:05 AM", arrive: "12:40 PM" },
       back: { flight: "641",  from: "Salt Lake City (SLC)", to: "Chicago Midway (MDW)", date: "Mon Jan 25", depart: "12:30 PM", arrive: "4:35 PM" }
+    },
+    {
+      name: "Flight group B",
+      people: ["happy", "linda"],
+      out:  { flight: "2657 + 1585", from: "Chicago Midway (MDW), change in Denver", to: "Salt Lake City (SLC)", date: "Thu Jan 21", depart: "10:00 AM", arrive: "2:50 PM" },
+      back: { flight: "641",  from: "Salt Lake City (SLC)", to: "Chicago Midway (MDW)", date: "Mon Jan 25", depart: "12:30 PM", arrive: "4:35 PM" },
+      note: "Same flight home as group A"
     }
   ],
 
@@ -67,7 +74,10 @@ window.TRIP = {
       dropoff: "SLC airport, Mon Jan 25, for flight 641 to Midway at 12:30 PM",
       note: "Same flights as James and Derek" },
     { name: "Car 2", plan: "1 guy, 1 girl",           seats: 5, driver: "", people: [], pickup: "", dropoff: "", note: "" },
-    { name: "Car 3", plan: "1 guy, 1 couple",         seats: 5, driver: "", people: [], pickup: "", dropoff: "", note: "" }
+    { name: "Car 3", plan: "1 guy, 1 couple",         seats: 5, driver: "", people: ["happy", "linda"],
+      pickup: "SLC airport, Thu Jan 21, after the Denver connection lands at 2:50 PM",
+      dropoff: "SLC airport, Mon Jan 25, for flight 641 to Midway at 12:30 PM",
+      note: "" }
   ],
 
   categories: ["Airbnb", "Car rental", "Gas", "Lift tickets", "Gear rental", "Groceries", "Food", "Parking", "Other"]
