@@ -10,21 +10,25 @@ window.TRIP = {
   apiBase: "",
 
   // Alphabetical. `id` must never change once bills exist; `name` can.
+  // guest: true = not staying at the Airbnb or in the cars, but can be added to a bill (e.g. a dinner).
   people: [
-    { id: "allan",  name: "ALL@N" },
-    { id: "der",    name: "Der" },
-    { id: "james",  name: "James" },
-    { id: "ma",     name: "MA" },
-    { id: "mxin",   name: "Mxin" },
-    { id: "shane",  name: "Shane" },
-    { id: "vl",     name: "VL" },
-    { id: "zheng",  name: "Zheng" },
-    { id: "yao",    name: "姚凤娇" }
+    { id: "allan", name: "Allan" },
+    { id: "david", name: "David", guest: true },
+    { id: "derek", name: "Derek" },
+    { id: "gaga",  name: "Gaga",  guest: true },
+    { id: "happy", name: "Happy" },
+    { id: "james", name: "James" },
+    { id: "lee",   name: "Lee",   guest: true, note: "Not decided yet" },
+    { id: "linda", name: "Linda" },
+    { id: "mx",    name: "Mx" },
+    { id: "vicky", name: "Vicky" },
+    { id: "wency", name: "Wency" },
+    { id: "zen",   name: "Zen" }
   ],
 
   couples: [
-    ["zheng", "mxin"],
-    ["allan", "der"]
+    ["zen", "mx"]
+    // second couple: to be confirmed
   ],
 
   // 5 bedrooms, 3 baths, near Big and Little Cottonwood canyons.

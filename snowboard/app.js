@@ -5,7 +5,9 @@
   const S = window.Split;
   const $ = (id) => document.getElementById(id);
   const people = T.people.slice();
-  const ids = people.map((p) => p.id);
+  const allIds = people.map((p) => p.id);
+  const ids = people.filter((p) => !p.guest).map((p) => p.id); // the people on the whole trip
+  const isGuest = (id) => !ids.includes(id);
   const nameOf = (id) => (people.find((p) => p.id === id) || { name: id }).name;
   const money = new Intl.NumberFormat("en-US", { style: "currency", currency: T.currency || "USD" });
   const fmt = (cents) => money.format((cents || 0) / 100);
@@ -77,7 +79,7 @@
     $("currency").textContent = T.currency || "USD";
     const meSel = $("me");
     for (const p of people) meSel.add(new Option(p.name, p.id));
-    meSel.value = ids.includes(me) ? me : "";
+    meSel.value = allIds.includes(me) ? me : "";
     const setMe = (id) => {
       me = id;
       meSel.value = id;
@@ -113,7 +115,7 @@
   function renderFaces() {
     $("faces").innerHTML = people.map((p) =>
       '<button type="button" class="face' + (p.id === me ? " is-me" : "") + '" data-me="' + esc(p.id) + '" aria-pressed="' + (p.id === me) + '">' +
-      av(p.id) + "<span>" + esc(p.name) + "</span></button>").join("");
+      av(p.id) + "<span>" + esc(p.name) + "</span>" + (p.guest ? '<small>dinner only</small>' : "") + "</button>").join("");
   }
 
   function showGate(message) {
@@ -142,7 +144,7 @@
 
   // ---------- Rendering ----------
   function renderAll() {
-    const bal = S.balances(ids, entries);
+    const bal = S.balances(allIds, entries);
     const transfers = S.settle(bal);
     renderMeCard(bal, transfers);
     renderStats(bal);
@@ -175,8 +177,8 @@
     $("me-card").innerHTML =
       "<h2>" + av(me, "avatar-lg") + "Hi " + esc(nameOf(me)) + "</h2>" +
       '<div class="me-grid">' +
-      '<div><span class="label">Your bed</span><b>' + (room ? esc(room.name) + " · " + esc(room.beds) : "To be decided") + "</b></div>" +
-      '<div><span class="label">Your car</span><b>' + (car ? esc(car.name) : "To be decided") + "</b></div>" +
+      '<div><span class="label">Your bed</span><b>' + (room ? esc(room.name) + " · " + esc(room.beds) : isGuest(me) ? "Not staying at the Airbnb" : "To be decided") + "</b></div>" +
+      '<div><span class="label">Your car</span><b>' + (car ? esc(car.name) : isGuest(me) ? "Not in our cars" : "To be decided") + "</b></div>" +
       '<div><span class="label">Your share so far</span><b>' + fmt(b.share) + "</b></div>" +
       '<div><span class="label">You paid</span><b>' + fmt(b.paid) + "</b></div>" +
       "</div>" +
@@ -186,7 +188,8 @@
   function renderStats(bal) {
     const bills = entries.filter((e) => e.type !== "payment");
     const total = bills.reduce((s, e) => s + e.amountCents, 0);
-    const avg = ids.length ? Math.round(total / ids.length) : 0;
+    // Average of what each person on the whole trip owes for their share (dinner guests left out).
+    const avg = ids.length ? Math.round(ids.reduce((s, id) => s + bal[id].share, 0) / ids.length) : 0;
     $("stats").innerHTML =
       stat("Trip total", fmt(total)) +
       stat("Average per person", fmt(avg)) +
@@ -209,7 +212,7 @@
       }
       const n = (e.participants || []).length;
       const each = n ? fmt(Math.round(e.amountCents / n)) : "";
-      const everyone = n === ids.length;
+      const everyone = n === ids.length && e.participants.every((id) => ids.includes(id));
       const receipt = e.hasReceipt && Store.receiptUrl(e.id) ? ' · <a href="' + esc(Store.receiptUrl(e.id)) + '" target="_blank" rel="noopener">Receipt</a>' : "";
       return '<article class="bill"><div class="bill-main"><h3>' + esc(e.title) + "</h3>" +
         '<p class="meta">' + esc(e.category || "Other") + (e.date ? " · " + esc(e.date) : "") + " · paid by <b>" + esc(nameOf(e.paidBy)) + "</b>" + receipt + "</p>" +
@@ -234,6 +237,7 @@
     let html = "<thead><tr><th>Person</th><th>Paid</th><th>Share of bills</th><th>Paid back / got back</th><th>Balance</th></tr></thead><tbody>";
     for (const p of people) {
       const b = bal[p.id];
+      if (p.guest && !b.paid && !b.share && !b.sent && !b.received) continue;
       const net = b.net;
       const label = net > 0 ? "gets back " + fmt(net) : net < 0 ? "owes " + fmt(-net) : "even";
       html += '<tr class="' + (p.id === me ? "is-me" : "") + '"><th scope="row">' + av(p.id) + esc(p.name) + "</th><td>" + fmt(b.paid) + "</td><td>" + fmt(b.share) + "</td><td>" +
@@ -273,7 +277,7 @@
 
   // ---------- Bill dialog ----------
   function quickGroups() {
-    const g = [{ label: "Everyone", ids: ids.slice() }];
+    const g = [{ label: "Everyone", ids: ids.slice() }, { label: "Everyone + dinner guests", ids: allIds.slice() }];
     for (const c of T.cars) if (c.people.length) g.push({ label: c.name, ids: c.people.slice() });
     for (const r of T.airbnb.rooms) if (r.people.length) g.push({ label: r.name, ids: r.people.slice() });
     g.push({ label: "Clear", ids: [] });
@@ -328,7 +332,7 @@
       $("p-to").add(new Option(p.name, p.id));
     }
     $("f-people").innerHTML = people.map((p) =>
-      '<label class="pick"><input type="checkbox" value="' + esc(p.id) + '">' + av(p.id) + "<span>" + esc(p.name) + "</span></label>").join("");
+      '<label class="pick"><input type="checkbox" value="' + esc(p.id) + '">' + av(p.id) + "<span>" + esc(p.name) + (p.guest ? ' <small>(dinner)</small>' : "") + "</span></label>").join("");
     $("f-quick").innerHTML = quickGroups().map((g, i) => '<button type="button" class="btn btn-small" data-q="' + i + '">' + esc(g.label) + "</button>").join("");
     $("f-quick").addEventListener("click", (ev) => {
       const i = ev.target.getAttribute("data-q");
@@ -455,7 +459,7 @@
 
   function openPayment(from, to, amount) {
     $("p-from").value = from;
-    $("p-to").value = to || ids.find((id) => id !== from);
+    $("p-to").value = to || allIds.find((id) => id !== from);
     $("p-amount").value = amount;
     $("pay-error").hidden = true;
     $("pay-dialog").showModal();
