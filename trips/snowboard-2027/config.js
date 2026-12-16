@@ -26,7 +26,7 @@ window.TRIP = {
     { id: "mx",    name: "Mx" },
     { id: "vicky", name: "Vicky" },
     { id: "wency", name: "Wency" },
-    { id: "zen",   name: "Zen" }
+    { id: "zen",   name: "Zan" }
   ],
 
   couples: [
