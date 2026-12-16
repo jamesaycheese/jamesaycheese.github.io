@@ -344,8 +344,8 @@
   }
 
   function wireFlights() {
-    $("fl-people").innerHTML = people.filter((p) => !p.guest).map((p) =>
-      '<label class="pick"><input type="checkbox" value="' + esc(p.id) + '">' + av(p.id) + "<span>" + esc(p.name) + "</span></label>").join("");
+    $("fl-people").innerHTML = people.map((p) =>
+      '<label class="pick"><input type="checkbox" value="' + esc(p.id) + '">' + av(p.id) + "<span>" + esc(p.name) + (p.guest ? " <small>(dinner)</small>" : "") + "</span></label>").join("");
     $("flight-manual-btn").addEventListener("click", () => openFlight({}, ""));
     $("fl-cancel").addEventListener("click", () => $("flight-dialog").close());
     $("flight-input").addEventListener("change", async (ev) => {
