@@ -1,0 +1,56 @@
+// Trip setup. Edit this file to change names, rooms and cars.
+// Everything money-related (bills, receipts, payments) lives in the backend, not here.
+window.TRIP = {
+  name: "Snowboard trip 2027",
+  currency: "USD",
+
+  // Backend address (the Cloudflare Worker in /_snowboard-api).
+  // Leave empty to run the page in demo mode: bills are saved only in this browser
+  // and the AI receipt reader is off.
+  apiBase: "",
+
+  // Alphabetical. `id` must never change once bills exist; `name` can.
+  people: [
+    { id: "allan",  name: "ALL@N" },
+    { id: "der",    name: "Der" },
+    { id: "james",  name: "James" },
+    { id: "ma",     name: "MA" },
+    { id: "mxin",   name: "Mxin" },
+    { id: "shane",  name: "Shane" },
+    { id: "vl",     name: "VL" },
+    { id: "zheng",  name: "Zheng" },
+    { id: "yao",    name: "姚凤娇" }
+  ],
+
+  couples: [
+    ["zheng", "mxin"],
+    ["allan", "der"]
+  ],
+
+  // 5 bedrooms, 3 baths, near Big and Little Cottonwood canyons.
+  // Rooms: fill `people` with ids once the Airbnb layout is known.
+  airbnb: {
+    name: "Salt Lake City Airbnb",
+    total: 1328,          // total Airbnb cost, split evenly between everyone
+    address: "",          // shown on the page if filled
+    link: "",             // listing URL
+    checkIn: "",          // e.g. "2027-01-15 4:00 PM"
+    checkOut: "",
+    rooms: [
+      { name: "Bedroom 1", beds: "1 king bed",    plan: "Couple",      people: [] },
+      { name: "Bedroom 2", beds: "1 double bed",  plan: "2 girls",     people: [] },
+      { name: "Bedroom 3", beds: "1 queen bed",   plan: "Couple",      people: [] },
+      { name: "Bedroom 4", beds: "1 double bed",  plan: "1 guy",       people: [] },
+      { name: "Bedroom 5", beds: "2 single beds", plan: "2 guys",      people: [] }
+    ]
+  },
+
+  // Cars: fill `people` (and driver) once flights are in.
+  cars: [
+    { name: "Car 1", plan: "1 couple, 1 girl, 1 guy", seats: 5, driver: "", people: [], pickup: "", dropoff: "", note: "" },
+    { name: "Car 2", plan: "1 guy, 1 girl",           seats: 5, driver: "", people: [], pickup: "", dropoff: "", note: "" },
+    { name: "Car 3", plan: "1 guy, 1 couple",         seats: 5, driver: "", people: [], pickup: "", dropoff: "", note: "" }
+  ],
+
+  categories: ["Airbnb", "Car rental", "Gas", "Lift tickets", "Gear rental", "Groceries", "Food", "Parking", "Other"]
+};

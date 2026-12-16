@@ -1,0 +1,16 @@
+name = "snowboard-trip-api"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+# Pages that may call this API.
+ALLOWED_ORIGINS = "https://jamesquantai.com,https://www.jamesquantai.com,https://mlwithjames.com,http://localhost:8000"
+
+[[durable_objects.bindings]]
+name = "TRIP"
+class_name = "Trip"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Trip"]

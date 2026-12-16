@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snowboard trip | James Kwok</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Rooms, cars and shared bills for our snowboard trip.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css?v=6">
+<link rel="stylesheet" href="snowboard.css?v=1">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">James Kwok</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="../projects.html">Projects</a>
+      <a href="../book.html">Books</a>
+      <a href="../about.html">About</a>
+      <a href="../contact.html">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main class="trip">
+  <section class="trip-intro">
+    <div class="wrap">
+      <p class="kicker">Trip page</p>
+      <h1 id="trip-name">Snowboard trip</h1>
+      <div class="whoami">
+        <label for="me">I am</label>
+        <select id="me"><option value="">Pick your name</option></select>
+      </div>
+      <div class="faces" id="faces" aria-label="Tap your photo"></div>
+      <p id="mode-note" class="mode-note" hidden></p>
+    </div>
+  </section>
+
+  <section id="gate" class="trip-section" hidden>
+    <div class="wrap gate">
+      <h2>Enter the trip code</h2>
+      <p>James shared a code in the group chat. You only need to enter it once on this phone.</p>
+      <form id="gate-form" class="row-form">
+        <input id="gate-code" type="password" autocomplete="off" placeholder="Trip code" required>
+        <button class="btn btn-solid" type="submit">Open</button>
+      </form>
+      <p id="gate-error" class="error" hidden></p>
+    </div>
+  </section>
+
+  <div id="content" hidden>
+    <section class="trip-section" id="me-card-section" hidden>
+      <div class="wrap">
+        <div class="me-card" id="me-card"></div>
+      </div>
+    </section>
+
+    <nav class="tabs wrap" aria-label="Trip sections">
+      <a href="#bills">Bills</a>
+      <a href="#settle">Who owes whom</a>
+      <a href="#rooms">Rooms</a>
+      <a href="#cars">Cars</a>
+    </nav>
+
+    <section class="trip-section" id="bills">
+      <div class="wrap">
+        <div class="section-head"><h2>Bills</h2></div>
+        <div class="add-bar">
+          <label class="btn btn-solid upload-btn">
+            <input id="receipt-input" type="file" accept="image/*" hidden>
+            Upload a receipt photo
+          </label>
+          <button class="btn" id="manual-btn" type="button">Add a bill by hand</button>
+          <button class="btn" id="payment-btn" type="button">Record a payment</button>
+        </div>
+        <p id="ai-status" class="ai-status" hidden></p>
+        <div class="stats" id="stats"></div>
+        <div id="bill-list" class="bill-list"></div>
+      </div>
+    </section>
+
+    <section class="trip-section" id="settle">
+      <div class="wrap">
+        <div class="section-head"><h2>Who owes whom</h2></div>
+        <p class="lead">The fewest payments that settle every bill. Once you pay someone, tap “Mark paid” so it counts.</p>
+        <ol id="transfers" class="transfers"></ol>
+        <h3 class="sub">Per person</h3>
+        <div class="table-wrap"><table class="balances" id="balances"></table></div>
+      </div>
+    </section>
+
+    <section class="trip-section" id="rooms">
+      <div class="wrap">
+        <div class="section-head"><h2 id="airbnb-title">Airbnb rooms</h2></div>
+        <p class="lead" id="airbnb-meta"></p>
+        <div class="cards" id="room-cards"></div>
+      </div>
+    </section>
+
+    <section class="trip-section" id="cars">
+      <div class="wrap">
+        <div class="section-head"><h2>Cars</h2></div>
+        <p class="lead">Grouped by flight times. Each car's rental, gas and parking are split only between the people in that car.</p>
+        <div class="cards" id="car-cards"></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<dialog id="bill-dialog">
+  <form id="bill-form" method="dialog">
+    <h2 id="bill-dialog-title">Confirm this bill</h2>
+    <p id="bill-dialog-hint" class="hint"></p>
+    <img id="bill-preview" class="bill-preview" alt="Receipt photo" hidden>
+    <label>What was it
+      <input id="f-title" required maxlength="80" placeholder="e.g. Airbnb, Hertz car rental">
+    </label>
+    <div class="two">
+      <label>Total amount
+        <input id="f-amount" type="number" inputmode="decimal" step="0.01" min="0.01" required>
+      </label>
+      <label>Date
+        <input id="f-date" type="date">
+      </label>
+    </div>
+    <div class="two">
+      <label>Category
+        <select id="f-category"></select>
+      </label>
+      <label>Paid by
+        <select id="f-paidby" required></select>
+      </label>
+    </div>
+    <fieldset>
+      <legend>Split evenly between</legend>
+      <div class="quick" id="f-quick"></div>
+      <div class="people-picks" id="f-people"></div>
+      <p class="hint" id="f-split-hint"></p>
+    </fieldset>
+    <p id="bill-error" class="error" hidden></p>
+    <div class="dialog-actions">
+      <button class="btn" value="cancel" type="button" id="bill-cancel">Cancel</button>
+      <button class="btn btn-solid" type="submit" id="bill-save">Add to bills</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="pay-dialog">
+  <form id="pay-form" method="dialog">
+    <h2>Record a payment</h2>
+    <p class="hint">Use this when someone pays a friend back (Venmo, Zelle, cash).</p>
+    <div class="two">
+      <label>From
+        <select id="p-from" required></select>
+      </label>
+      <label>To
+        <select id="p-to" required></select>
+      </label>
+    </div>
+    <label>Amount
+      <input id="p-amount" type="number" inputmode="decimal" step="0.01" min="0.01" required>
+    </label>
+    <p id="pay-error" class="error" hidden></p>
+    <div class="dialog-actions">
+      <button class="btn" type="button" id="pay-cancel">Cancel</button>
+      <button class="btn btn-solid" type="submit">Save payment</button>
+    </div>
+  </form>
+</dialog>
+
+<footer class="trip-footer">
+  <div class="wrap"><p>Bills are split evenly between the people on each bill. Amounts are in <span id="currency">USD</span>.</p></div>
+</footer>
+
+<script src="config.js?v=1"></script>
+<script src="split.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
