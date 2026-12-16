@@ -38,3 +38,14 @@ To give a trip its own code, set `TRIP_CODES` to JSON such as `{"snowboard-2027"
 Every route needs the trip code (`X-Trip-Code` header). Each trip's data lives in its own Durable Object,
 so everyone sees a new bill right away. Receipt reading uses `claude-opus-5-5` at low effort,
 with Anthropic's server-side fallback turned on so a rare refusal is retried on another model.
+
+## Trip details (private)
+
+Names, photos, rooms, cars and flights are not in this public repo. They live on the backend
+and only load after someone enters the trip code. To change them:
+
+1. Edit `setup.json` in the trip's private folder on James's Mac
+   (`_trips-api/private/<trip>/`, ignored by git; photos go in its `avatars/` folder as `<person id>.jpg`).
+2. Run `node tools/upload-setup.mjs <trip> private/<trip>` from `_trips-api/`.
+
+The upload needs the `ADMIN_CODE` secret, kept in `_trips-api/.admin-code` on the Mac (also ignored by git).

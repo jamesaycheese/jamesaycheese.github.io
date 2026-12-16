@@ -1,6 +1,6 @@
 // Backend for the trip pages under /trips/: shared bills + AI receipt reading.
 // Routes: /api/trips/<slug>/entries, /entries/<id>, /receipts/<id>, /read-receipt,
-//         /flights, /flights/<id>, /read-flight
+//         /flights, /flights/<id>, /read-flight, /setup (trip details; PUT needs ADMIN_CODE)
 // Cloudflare Worker + one Durable Object (strongly consistent storage, free plan OK).
 import { DurableObject } from "cloudflare:workers";
 import Anthropic from "@anthropic-ai/sdk";
@@ -20,7 +20,11 @@ export default {
 
     const code = request.headers.get("X-Trip-Code") || url.searchParams.get("code") || "";
     const expected = tripCode(env, slug);
-    if (!expected || !timingSafeEqual(code, expected)) {
+    const isAdminWrite = rest === "/setup" && request.method === "PUT";
+    if (isAdminWrite) {
+      const admin = request.headers.get("X-Admin-Code") || "";
+      if (!env.ADMIN_CODE || !timingSafeEqual(admin, env.ADMIN_CODE)) return json({ error: "Wrong admin code" }, 401, cors);
+    } else if (!expected || !timingSafeEqual(code, expected)) {
       return json({ error: "Wrong trip code" }, 401, cors);
     }
 
@@ -75,6 +79,21 @@ export class Trip extends DurableObject {
     if (parts[1] === "entries" && request.method === "DELETE" && parts.length === 3) {
       await store.delete(["entry:" + parts[2], "receipt:" + parts[2]]);
       return json({ ok: true });
+    }
+
+    // Trip details (people, photos, rooms, cars, flights): private, so they live here, not on the public page.
+    if (parts[1] === "setup" && parts.length === 2 && request.method === "GET") {
+      const setup = await store.get("setup");
+      if (!setup) return json({ error: "Trip details haven't been uploaded yet" }, 404);
+      return json({ setup });
+    }
+    if (parts[1] === "setup" && parts.length === 2 && request.method === "PUT") {
+      const text = await request.text();
+      if (text.length > 1_500_000) return json({ error: "Setup is too large" }, 413);
+      const setup = JSON.parse(text);
+      if (!setup || !Array.isArray(setup.people) || !setup.people.length) return json({ error: "Setup needs a people list" }, 400);
+      await store.put("setup", setup);
+      return json({ ok: true, people: setup.people.length });
     }
 
     // Flights: one record per upload. The screenshot itself is never stored (it has legal names).
@@ -283,7 +302,7 @@ function corsHeaders(request, env) {
   const origin = request.headers.get("Origin") || "";
   return {
     "Access-Control-Allow-Origin": allowed.includes(origin) ? origin : allowed[0] || "",
-    "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, X-Trip-Code",
     "Access-Control-Max-Age": "86400",
     Vary: "Origin"
