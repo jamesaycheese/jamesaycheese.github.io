@@ -2,29 +2,270 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Crew Tab: split group trip costs</title>
-<meta name="description" content="Split trip costs fairly with your crew. Scan receipts, split cars and rooms, and see who owes whom.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Crew Tab · Split group trip costs, plan the trip together</title>
+<meta name="description" content="Crew Tab keeps track of who paid for what on a group trip and tells everyone exactly who to pay back. Scan receipts, split cars and rooms, and plan flights together. Free to split.">
+<meta name="theme-color" content="#4A58E8">
+<meta property="og:title" content="Crew Tab · Split the trip, not the friendship">
+<meta property="og:description" content="Scan receipts, split cars and rooms, and see exactly who owes whom. Free to split, from RetireClear LLC.">
+<meta property="og:image" content="https://jamesquantai.com/crewtab/icon.png">
+<meta property="og:type" content="website">
 <link rel="icon" href="/crewtab/icon.png">
-<link rel="stylesheet" href="/crewtab/crewtab.css?v=1">
+<link rel="apple-touch-icon" href="/crewtab/icon.png">
+<link rel="stylesheet" href="/crewtab/crewtab.css?v=2">
 </head>
 <body>
-<header class="ct"><div class="wrap"><a class="home" href="/crewtab/"><img src="/crewtab/icon.png" alt="">Crew Tab</a>
-<nav><a href="/crewtab/support/">Help</a><a href="/crewtab/privacy/">Privacy</a></nav></div></header>
-<main class="wrap">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.2 4.2L19 7"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M8 10h8M8 14h5"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M5 16V12l2-5h10l2 5v4M3 16h18v2H3zM7 12h10"/><circle cx="7.5" cy="18.5" r="1.5" fill="currentColor"/><circle cx="16.5" cy="18.5" r="1.5" fill="currentColor"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-arrows" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 8h14l-3-3M20 16H6l3 3"/></symbol>
+  <symbol id="i-plane" viewBox="0 0 24 24"><path fill="currentColor" d="M21 15.5v-2l-8-5V3.8a1.5 1.5 0 0 0-3 0v4.7l-8 5v2l8-2.5v5L8 19.5V21l3.5-1 3.5 1v-1.5L13 18v-5z"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path fill="currentColor" d="M11 2l1.8 5.2L18 9l-5.2 1.8L11 16l-1.8-5.2L4 9l5.2-1.8zM18.5 14l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"/></symbol>
+  <symbol id="i-fork" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8a2 2 0 0 1-2 2M17 21V3c-2 1.5-3 4-3 7s1 3 3 3"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-apple" viewBox="0 0 24 24"><path fill="currentColor" d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.8 1.2 1.8 2.6 3.1 2.6 1.3-.1 1.7-.8 3.3-.8 1.5 0 1.9.8 3.3.8 1.4 0 2.2-1.3 3-2.5.9-1.4 1.3-2.7 1.3-2.8 0 0-2.5-1-2.3-4.2zM14 4.9c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.5-.7.8-1.3 2-1.1 3.1 1.1.1 2.3-.6 3.1-1.4z"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="ct" id="top-bar"><div class="wrap">
+  <a class="home" href="/crewtab/"><img src="/crewtab/icon.png" alt="">Crew Tab</a>
+  <nav aria-label="Main">
+    <a href="#features">Features</a>
+    <a href="#how">How it works</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#faq">FAQ</a>
+    <a class="pill" href="#get">Get the app</a>
+  </nav>
+</div></header>
+
+<main id="main">
 <section class="hero">
-  <img src="/crewtab/icon.png" alt="Crew Tab app icon">
-  <h1>Split the trip, not the friendship.</h1>
-  <p>Crew Tab keeps track of who paid for what on a group trip and tells everyone exactly who to pay back.</p>
-  <a class="btn" href="#">Coming soon to the App Store</a>
+  <div class="wrap">
+    <div class="copy">
+      <span class="eyebrow"><span class="dot"></span>Coming soon to iPhone</span>
+      <h1>Split the trip,<br><em>not the friendship.</em></h1>
+      <p class="lede">Crew Tab tracks who paid for what on a group trip and tells everyone exactly who to pay back. Snap a receipt, and it does the math, down to the cent.</p>
+      <div class="ctas">
+        <a class="btn primary" href="#get"><svg aria-hidden="true"><use href="#i-apple"/></svg>App Store · coming soon</a>
+        <a class="btn ghost" href="#features">See how it works</a>
+      </div>
+      <ul class="trust">
+        <li><svg aria-hidden="true"><use href="#i-check"/></svg>Free to split bills</li>
+        <li><svg aria-hidden="true"><use href="#i-check"/></svg>No ads, no tracking</li>
+        <li><svg aria-hidden="true"><use href="#i-check"/></svg>Receipts read on your phone</li>
+      </ul>
+    </div>
+    <div class="phones" aria-hidden="true">
+      <div class="phone back"><img src="/crewtab/img/bills.jpg" alt="" loading="lazy" width="552" height="1200"></div>
+      <div class="phone front"><picture><source srcset="/crewtab/img/overview-dark.jpg" media="(prefers-color-scheme: dark)"><img src="/crewtab/img/overview.jpg" alt="" width="552" height="1200"></picture></div>
+    </div>
+  </div>
 </section>
-<section class="grid">
-  <div class="card"><h3>📸 Snap a receipt</h3><p>Your phone reads the total, date and store. Nothing is sent anywhere to read it.</p></div>
-  <div class="card"><h3>🚗 Cars and rooms</h3><p>Gas and rental costs stay with the people in each car. Lodging goes to everyone staying.</p></div>
-  <div class="card"><h3>🔒 Private groups</h3><p>Invite with a QR code that expires. You approve everyone who joins.</p></div>
-  <div class="card"><h3>💸 Fewest payments</h3><p>See the smallest set of payments that gets everyone even, then mark them paid.</p></div>
+
+<section class="block" id="features">
+  <div class="wrap">
+    <div class="head">
+      <div class="kicker">Features</div>
+      <h2>Everything a group trip needs, nothing it doesn't</h2>
+      <p>Built for ski weekends, bachelor parties, road trips and family vacations, where the money gets messy fast.</p>
+    </div>
+
+    <div class="show">
+      <div class="media"><div class="phone"><img src="/crewtab/img/add.jpg" alt="Crew Tab after scanning a gas receipt: the total of $40.91 is filled in, Gas is picked, and Car 1 is suggested to split it." loading="lazy" width="552" height="1200"></div></div>
+      <div>
+        <span class="tag">Free</span>
+        <h3>Snap a receipt. Done.</h3>
+        <p>Point your camera at a receipt. Crew Tab reads the total, store and date right on your phone, then suggests who should share it. You just check it and tap Add.</p>
+        <ul class="ticks">
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Gas goes to the people in that car, the Airbnb to everyone staying</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Warns you if someone already added the same bill</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Works offline. The photo never has to leave your phone</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="show flip">
+      <div class="media"><div class="phone"><img src="/crewtab/img/car.jpg" alt="Car editor in Crew Tab showing a drawing of a white Toyota RAV4 SUV with seat count and driver." loading="lazy" width="552" height="1200"></div></div>
+      <div>
+        <span class="tag">Free</span>
+        <h3>Cars, rooms and the whole crew</h3>
+        <p>Put people in cars and rooms once, and every bill after that splits the right way. Add friends before they even have the app, and they take over their spot when they join.</p>
+        <ul class="ticks">
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Each car keeps its own gas, parking and rental costs</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Split equally, by amount, or by shares for couples</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>The fewest payments to get everyone even</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="grid" style="margin-top:88px">
+      <div class="card"><div class="ic"><svg aria-hidden="true"><use href="#i-lock"/></svg></div><h3>Private by design</h3><p>Invite with a QR code or a 6-letter code that expires. You approve everyone who joins, and guessers get locked out.</p></div>
+      <div class="card"><div class="ic"><svg aria-hidden="true"><use href="#i-arrows"/></svg></div><h3>Settle up in seconds</h3><p>See exactly who pays whom, pay however you like, and mark it paid. Balances update for everyone.</p></div>
+      <div class="card"><div class="ic"><svg aria-hidden="true"><use href="#i-phone"/></svg></div><h3>Made for iPhone</h3><p>Native, fast, Dark Mode and large text ready. Sign in with Apple, no passwords, no email needed.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block alt" id="how">
+  <div class="wrap">
+    <div class="head">
+      <div class="kicker">How it works</div>
+      <h2>Up and running before the car leaves</h2>
+    </div>
+    <div class="steps">
+      <div class="card"><h3>Start a trip</h3><p>Name it, pick the dates, and list who's coming. Add cars and rooms if you have them.</p></div>
+      <div class="card"><h3>Invite the crew</h3><p>Share a QR code or link. Friends join in one tap and claim their name on the list.</p></div>
+      <div class="card"><h3>Snap and settle</h3><p>Anyone scans receipts as they go. At the end, everyone sees what they owe and to whom.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="pro">
+  <div class="wrap">
+    <div class="head">
+      <div class="kicker">Crew Tab Pro</div>
+      <h2>Plan the trip, not just the bill</h2>
+      <p>Splitting is always free. Pro adds the planning tools and smarter features that make the organizer's life easy.</p>
+    </div>
+    <div class="grid">
+      <div class="card"><div class="ic"><svg aria-hidden="true"><use href="#i-plane"/></svg></div><h3>Trip planner <span class="tag pro">Pro</span></h3><p>Everyone's flights on one timeline, so you know who lands when and who needs a ride. Plus a shared packing list.</p></div>
+      <div class="card"><div class="ic"><svg aria-hidden="true"><use href="#i-spark"/></svg></div><h3>Smart Scan <span class="tag pro">Pro</span></h3><p>Reads crumpled, faded, handwritten and foreign receipts, and lists every item on the bill.</p></div>
+      <div class="card"><div class="ic"><svg aria-hidden="true"><use href="#i-fork"/></svg></div><h3>Tap-to-claim dinners <span class="tag pro">Pro</span></h3><p>Everyone taps what they ordered. Tax and tip split to match, so nobody pays for someone else's steak.</p></div>
+      <div class="card"><div class="ic"><svg aria-hidden="true"><use href="#i-globe"/></svg></div><h3>Any currency <span class="tag pro">Pro</span></h3><p>Log bills in euros, yen or pesos at today's exchange rate. Everything still adds up in your trip's currency.</p></div>
+      <div class="card"><div class="ic"><svg aria-hidden="true"><use href="#i-bell"/></svg></div><h3>Friendly reminders <span class="tag pro">Pro</span></h3><p>Send the group a polite note with exactly who owes what. No awkward texts to write.</p></div>
+      <div class="card"><div class="ic"><svg aria-hidden="true"><use href="#i-check"/></svg></div><h3>One pass, whole crew</h3><p>One person buys a Trip Pass and everyone in that trip gets Pro. No one else pays a thing.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block alt" id="pricing">
+  <div class="wrap">
+    <div class="head">
+      <div class="kicker">Pricing</div>
+      <h2>Free to split. Pay only if you want more.</h2>
+      <p>No ads and no limits on trips, people or bills, ever.</p>
+      <div class="toggle" role="group" aria-label="Billing period">
+        <button type="button" data-period="year" aria-pressed="true">Yearly <span class="save">· save 44%</span></button>
+        <button type="button" data-period="month" aria-pressed="false">Monthly</button>
+      </div>
+    </div>
+
+    <div class="plans">
+      <div class="plan">
+        <h3>Free</h3>
+        <p class="for">For splitting costs on any trip.</p>
+        <div class="price"><b>$0</b><span>forever</span></div>
+        <div class="sub">&nbsp;</div>
+        <ul>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Unlimited trips, people and bills</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>On-device receipt scanning</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Cars, rooms and smart splits</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Secure invites with approval</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Settle up with the fewest payments</li>
+        </ul>
+        <a class="btn ghost" href="#get">Get Crew Tab</a>
+      </div>
+
+      <div class="plan featured">
+        <span class="ribbon">Best for one big trip</span>
+        <h3>Trip Pass</h3>
+        <p class="for">One person pays once. The whole group gets Pro for that trip.</p>
+        <div class="price"><b>$4.99</b><span>one time</span></div>
+        <div class="sub">About 50¢ each for a group of 10</div>
+        <ul>
+          <li class="inherit">Everything in Free, plus for this trip:</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Trip planner: flights and packing list</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Smart Scan for hard receipts</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Tap-to-claim dinner bills</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Any currency, reminders</li>
+        </ul>
+        <a class="btn accent" href="#get">Unlock a trip</a>
+      </div>
+
+      <div class="plan">
+        <h3>Pro</h3>
+        <p class="for">For people who travel with friends a lot.</p>
+        <div class="price"><b data-year="$19.99" data-month="$2.99">$19.99</b><span data-year="/ year" data-month="/ month">/ year</span></div>
+        <div class="sub" data-year="Just $1.67 a month" data-month="Cancel anytime">Just $1.67 a month</div>
+        <ul>
+          <li class="inherit">Everything in Trip Pass, for:</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Every trip you're in, all year</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Everyone in those trips, too</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Cancel anytime in Settings</li>
+        </ul>
+        <a class="btn ghost" href="#get">Go Pro</a>
+      </div>
+    </div>
+    <p class="fineprint">Prices in US dollars and may vary by country. Subscriptions renew automatically through your Apple ID until cancelled. A Trip Pass is a one-time purchase for one trip.</p>
+
+    <div class="compare">
+      <table>
+        <caption>What's included in each plan</caption>
+        <thead><tr><th scope="col">Feature</th><th scope="col">Free</th><th scope="col">Trip Pass</th><th scope="col">Pro</th></tr></thead>
+        <tbody>
+          <tr><td>Trips, people and bills</td><td>Unlimited</td><td>Unlimited</td><td>Unlimited</td></tr>
+          <tr><td>Receipt scanning on your phone</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+          <tr><td>Cars, rooms and smart splits</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+          <tr><td>Settle up and mark paid</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+          <tr><td>Trip planner (flights, packing)</td><td class="n">–</td><td class="y">✓</td><td class="y">✓</td></tr>
+          <tr><td>Smart Scan with item lists</td><td class="n">–</td><td class="y">✓</td><td class="y">✓</td></tr>
+          <tr><td>Tap-to-claim dinner bills</td><td class="n">–</td><td class="y">✓</td><td class="y">✓</td></tr>
+          <tr><td>Any currency, live rates</td><td class="n">–</td><td class="y">✓</td><td class="y">✓</td></tr>
+          <tr><td>Payment reminders</td><td class="n">–</td><td class="y">✓</td><td class="y">✓</td></tr>
+          <tr><td>Covers</td><td>–</td><td>One trip</td><td>All your trips</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="faq">
+  <div class="wrap">
+    <div class="head"><div class="kicker">FAQ</div><h2>Good questions</h2></div>
+    <div class="faq">
+      <details><summary>Does everyone need to download the app?</summary><p>Everyone who wants to add bills or see their balance needs the free app. You can add friends to the trip before they join, and they take over their spot when they sign in.</p></details>
+      <details><summary>Does Crew Tab move money?</summary><p>No. Crew Tab works out who owes whom. You pay each other however you already do, then tap Paid so everyone's balance updates.</p></details>
+      <details><summary>Can a stranger join my trip?</summary><p>Very unlikely. Invite codes expire (you choose 1 hour to 1 week), wrong guesses get locked out, and by default the organizer approves every person before they can see anything.</p></details>
+      <details><summary>Where do my receipt photos go?</summary><p>Normal scanning reads the receipt on your phone, so the photo stays there unless you attach it to a bill for your group to see. Smart Scan (Pro) is off unless you turn it on; it sends that one photo to an AI service to read, which doesn't use it for training. See our <a href="/crewtab/privacy/">privacy policy</a>.</p></details>
+      <details><summary>If I buy a Trip Pass, does everyone get Pro?</summary><p>Yes. Everyone in that trip gets the Pro features for that trip, for as long as the trip exists. With a Pro subscription, every trip you're in gets Pro while you're subscribed.</p></details>
+      <details><summary>How do I cancel Pro?</summary><p>On your iPhone, open Settings, tap your name, then Subscriptions. Cancel at least 24 hours before it renews. Anything you planned stays visible after Pro ends.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="get">
+  <div class="cta">
+    <img src="/crewtab/icon.png" alt="">
+    <h2>Your next trip, sorted.</h2>
+    <p>Crew Tab is coming soon to the App Store for iPhone. Questions in the meantime? We'd love to hear from you.</p>
+    <a class="btn" href="/crewtab/support/">Contact support</a>
+  </div>
 </section>
 </main>
-<footer class="ct"><div class="wrap">© 2026 RetireClear LLC · <a href="/crewtab/privacy/">Privacy</a> · <a href="/crewtab/terms/">Terms</a> · <a href="/crewtab/support/">Support</a></div></footer>
+
+<footer class="ct"><div class="wrap">
+  <div class="brand"><img src="/crewtab/icon.png" alt="">© 2026 RetireClear LLC</div>
+  <nav aria-label="Footer"><a href="/crewtab/support/">Help</a><a href="/crewtab/privacy/">Privacy</a><a href="/crewtab/terms/">Terms</a><a href="mailto:jamesquant001@gmail.com">Contact</a></nav>
+</div></footer>
+
+<script>
+// Header shadow once you scroll; yearly/monthly price toggle.
+(function () {
+  var bar = document.getElementById("top-bar");
+  var onScroll = function () { bar.classList.toggle("scrolled", window.scrollY > 8); };
+  window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+  var buttons = document.querySelectorAll(".toggle button");
+  buttons.forEach(function (b) {
+    b.addEventListener("click", function () {
+      var p = b.getAttribute("data-period");
+      buttons.forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      document.querySelectorAll("[data-" + p + "]").forEach(function (el) { el.textContent = el.getAttribute("data-" + p); });
+    });
+  });
+})();
+</script>
 </body>
 </html>
