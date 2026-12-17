@@ -174,3 +174,30 @@ dialog legend { font-weight: 600; padding-inline: 0.3rem; }
 .me-todo ul { margin: 0.4rem 0 0; padding-left: 1.1rem; }
 .me-todo li { margin: 0.35rem 0; line-height: 1.5; }
 .me-todo .btn { margin-left: 0.3rem; }
+
+/* Car cards */
+.car-card { padding-top: 0; overflow: hidden; }
+.car-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin: 0 -1.1rem 0.8rem; padding: 0.65rem 1.1rem; background: #14284b; color: #fff; }
+.car-name { display: inline-flex; align-items: center; gap: 0.45rem; font-weight: 700; font-size: 1.1rem; }
+.car-name svg { width: 22px; height: 22px; fill: #fff; }
+.car-status { font-size: 0.78rem; font-weight: 600; padding: 0.2rem 0.65rem; border-radius: 999px; background: rgba(255,255,255,0.15); white-space: nowrap; }
+.car-status.soon { background: #ffd66b; color: #3d2c00; }
+.car-status.live { background: #3ccf7a; color: #06331a; }
+.car-status.done { background: rgba(255,255,255,0.25); }
+.car-vehicle { font-weight: 600; margin: 0 0 0.2rem; }
+.car-card .pass { margin-top: 0.6rem; }
+.pass-time.tbd { color: var(--muted); }
+.car-place { font-size: 0.88rem; color: var(--muted); margin: 0.45rem 0 0; }
+.seats-head { display: flex; justify-content: space-between; margin-top: 0.9rem; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.seats { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 0.4rem; margin-top: 0.4rem; }
+.seat { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; padding: 0.45rem 0.2rem; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); text-align: center; }
+.seat .avatar { width: 34px; height: 34px; margin: 0; }
+.seat small { font-size: 0.72rem; line-height: 1.2; }
+.seat-me { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue) inset; }
+.seat-empty { border-style: dashed; color: var(--muted); background: transparent; }
+.seat-empty i { width: 34px; height: 34px; border-radius: 50%; border: 2px dashed var(--line); }
+.car-total { display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; }
+.car-total span { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.car-total b { font-size: 1.35rem; }
+.car-total em { font-style: normal; color: var(--muted); font-size: 0.9rem; }
+#car-cards { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
