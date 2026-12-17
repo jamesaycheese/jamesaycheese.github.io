@@ -378,7 +378,39 @@ window.startTrip = function () {
       }).join("") + "</ol></div>";
     };
     const notYet = missing.length ? '<p class="meta tl-missing">No flight yet: ' + missing.map(nameOf).map(esc).join(", ") + "</p>" : "";
-    $("flight-timeline").innerHTML = '<div class="timelines">' + timeline("out") + timeline("back") + "</div>" + notYet;
+    // One line per travel day: every take-off and landing as a stop, with the faces of who is there.
+    const dayLines = () => {
+      const ev = {};
+      for (const g of groups) for (const key of ["out", "back"]) {
+        const l = g[key]; if (!l || !l.date) continue;
+        for (const [kind, time, place] of [["off", l.depart, l.from], ["land", l.arrive, l.to]]) {
+          const at = instant(l.date, time, place);
+          const k = l.date + "|" + kind + "|" + (at ?? time) + "|" + apCode(place);
+          if (!ev[k]) ev[k] = { date: l.date, kind, time, place: apCode(place), at: at ?? Infinity, people: [] };
+          for (const id of g.people) if (!ev[k].people.includes(id)) ev[k].people.push(id);
+        }
+      }
+      const byDay = {};
+      for (const e of Object.values(ev)) (byDay[e.date] = byDay[e.date] || []).push(e);
+      const days = Object.keys(byDay).sort();
+      if (!days.length) return "";
+      return '<div class="daylines"><h3 class="sub">Who is where, day by day</h3>' + days.map((d) => {
+        const list = byDay[d].sort((a, b) => a.at - b.at || (a.kind === "off" ? -1 : 1));
+        let html = "";
+        list.forEach((e, i) => {
+          if (i) {
+            const gap = isFinite(e.at) && isFinite(list[i - 1].at) ? Math.max(0, (e.at - list[i - 1].at) / 60000) : 60;
+            html += '<div class="dl-gap" style="flex-grow:' + (1 + Math.sqrt(gap) / 3).toFixed(2) + '"></div>';
+          }
+          const mine = e.people.includes(me);
+          html += '<div class="dl-stop dl-' + e.kind + (mine ? " dl-me" : "") + '"><b class="dl-time">' + esc(e.time || "TBD") + "</b>" +
+            '<span class="dl-dot"></span><span class="dl-what">' + (e.kind === "off" ? "Leaves " : "Lands ") + esc(e.place) + "</span>" +
+            '<div class="dl-faces">' + e.people.map((id) => '<span title="' + esc(nameOf(id)) + '">' + av(id) + "</span>").join("") + "</div></div>";
+        });
+        return '<div class="dayline"><div class="dl-day">' + esc(fmtDate(d)) + '</div><div class="dl-scroll"><div class="dl-track">' + html + "</div></div></div>";
+      }).join("") + "</div>";
+    };
+    $("flight-timeline").innerHTML = '<div class="timelines">' + timeline("out") + timeline("back") + "</div>" + notYet + dayLines();
     $("flight-cards").innerHTML = groups.map((g, i) => {
       const sameBack = g.back && backKeys[legKey(g.back)].length > 1
         ? '<p class="meta">Same flight home as ' + backKeys[legKey(g.back)].filter((j) => j !== i).map((j) => groups[j].people.map(nameOf).map(esc).join(", ")).join("; ") + "</p>" : "";
