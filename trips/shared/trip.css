@@ -337,3 +337,45 @@ dialog legend { font-weight: 600; padding-inline: 0.3rem; }
   dialog { width: calc(100vw - 1rem); max-width: none; max-height: calc(100dvh - 1rem); }
   .trip-footer { font-size: 0.85rem; }
 }
+
+/* Flight list (tap a row for details) */
+.fl-card { background: var(--white); border: 1px solid var(--line); border-radius: 18px; padding: 0.4rem 1.1rem 0.6rem; margin-bottom: 1rem; }
+.fl-card header { display: flex; align-items: center; gap: 0.6rem; padding: 0.8rem 0 0.5rem; }
+.fl-card h3 { font-size: 1.2rem; margin: 0; }
+.fl-icon { width: 38px; height: 38px; border-radius: 10px; background: #e9f0fe; display: grid; place-items: center; flex: none; }
+.fl-icon svg { width: 22px; height: 22px; fill: #2f6fe0; transform: rotate(-45deg); }
+.fl-count { color: var(--muted); font-size: 0.95rem; }
+.fl-all { margin-left: auto; font: inherit; font-size: 0.92rem; color: var(--muted); background: none; border: 0; cursor: pointer; padding: 0.2rem 0; white-space: nowrap; }
+.fl-row { border-top: 1px solid var(--line); }
+.fl-card header + .fl-row { border-top: 0; }
+.fl-row.fl-extra { display: none; }
+.fl-row > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 72px 1fr 1.1fr 1fr auto; align-items: center; gap: 0.5rem; padding: 0.85rem 0; }
+.fl-row > summary::-webkit-details-marker { display: none; }
+.fl-faces { display: flex; align-items: center; }
+.fl-faces .avatar { width: 30px; height: 30px; margin: 0 0 0 -10px; border: 2px solid var(--white); }
+.fl-faces .avatar:first-child { margin-left: 0; }
+.fl-more-n { width: 30px; height: 30px; margin-left: -10px; border-radius: 50%; border: 2px solid var(--white); background: #e9f0fe; color: #2f6fe0; font-size: 0.72rem; font-weight: 700; display: grid; place-items: center; flex: none; }
+.fl-detail .meta { color: var(--muted); font-size: 0.88rem; margin-top: 0.5rem; }
+.fl-end { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; }
+.fl-end b { font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; white-space: nowrap; }
+.fl-end b small { font-size: 0.62rem; font-weight: 600; margin-left: 2px; color: var(--muted); }
+.fl-end span { color: var(--muted); font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.fl-mid { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; column-gap: 3px; color: #8aa6d6; }
+.fl-mid i { height: 0; border-top: 2px dashed #b7c7e4; }
+.fl-mid svg { width: 20px; height: 20px; fill: #6b8fd6; }
+.fl-mid span { grid-column: 1 / -1; text-align: center; color: var(--muted); font-size: 0.82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fl-date { color: var(--muted); font-weight: 600; font-size: 0.92rem; }
+.fl-row.fl-me > summary .fl-end b { color: #1f5fbf; }
+.fl-row[open] > summary { padding-bottom: 0.4rem; }
+.fl-detail { padding: 0 0 0.9rem; }
+.fl-detail .pass { margin-top: 0.6rem; }
+@media (max-width: 640px) {
+  .fl-card { padding: 0.2rem 0.8rem 0.4rem; border-radius: 16px; }
+  .fl-row > summary { grid-template-columns: 52px 1fr 0.9fr 1fr auto; gap: 0.3rem; padding: 0.75rem 0; }
+  .fl-faces .avatar, .fl-more-n { width: 26px; height: 26px; margin-left: -10px; }
+  .fl-more-n { font-size: 0.65rem; }
+  .fl-end b { font-size: 1.05rem; }
+  .fl-end span { font-size: 0.75rem; }
+  .fl-mid span { font-size: 0.72rem; }
+  .fl-date { font-size: 0.78rem; }
+}

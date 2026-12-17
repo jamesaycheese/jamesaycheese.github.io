@@ -131,7 +131,6 @@ window.startTrip = function () {
     });
     $("faces").addEventListener("click", () => $("who-wrap").classList.remove("picking"));
     // Phones: flight detail cards start folded; bottom bar shows where you are.
-    if (window.matchMedia("(max-width: 640px)").matches) $("flight-fold").open = false;
     // Highlight the tab for the section you're looking at (the last one whose top has passed a third of the screen).
     const tabLinks = Array.from(document.querySelectorAll(".tabs a"));
     let tabTick = 0;
@@ -384,9 +383,6 @@ window.startTrip = function () {
         '<div class="pass-mid">' + (dur ? "<span>" + dur + "</span>" : "") + '<div class="pass-line"><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" transform="rotate(90 12 12)"/></svg></div><span>' + stops + "</span></div>" +
         '<div class="pass-end pass-right"><span class="pass-k">Arrive</span><b class="pass-time">' + esc(l.arrive || "--") + '</b><span class="pass-code">' + esc(apCode(l.to)) + "</span></div></div></div>";
     };
-    // Same flight home as another group?
-    const backKeys = {};
-    groups.forEach((g, i) => { const k = legKey(g.back); if (g.back) (backKeys[k] = backKeys[k] || []).push(i); });
     // Timeline: who lands when (for airport pickups), and who leaves when.
     // When is this local time, as a real moment? Uses the airport's time zone when known.
     const instant = (date, time, place) => {
@@ -395,30 +391,6 @@ window.startTrip = function () {
       return tz == null ? new Date(y, mo - 1, d, 0, m).getTime() : Date.UTC(y, mo - 1, d) + (m - tz * 60) * 60000;
     };
     const now = window.TRIP_NOW ? new Date(window.TRIP_NOW).getTime() : Date.now();
-    // Before take-off a row shows the departure time; once the plane has left, it shows the landing time.
-    const timeline = (key) => {
-      const rows = groups.filter((g) => g[key]).map((g) => {
-        const l = g[key];
-        const dep = instant(l.date, l.depart, l.from), arr = instant(l.date, l.arrive, l.to);
-        const flying = key === "out" && dep != null && now >= dep && arr != null;
-        return { g, l, flying, t: (flying ? arr : dep) ?? arr ?? Infinity };
-      });
-      const merged = {};
-      for (const r of rows) { const k = r.t + legKey(r.l); if (merged[k]) merged[k].people = merged[k].people.concat(r.g.people); else merged[k] = Object.assign({}, r, { people: r.g.people.slice() }); }
-      const list = Object.values(merged).sort((a, b) => a.t - b.t);
-      if (!list.length) return "";
-      const place = apCode(key === "out" ? list[0].l.to : list[0].l.from);
-      let lastDay = "";
-      return '<div class="timeline"><h3 class="sub">' + (key === "out" ? "Flying to " : "Flying home from ") + esc(place) + "</h3><ol>" + list.map((r) => {
-        const l = r.l, day = fmtDate(l.date); const showDay = day !== lastDay; lastDay = day;
-        const route = esc(apCode(l.from)) + " → " + esc(apCode(l.to)) + (l.flight ? " · Flight " + esc(l.flight) : "") + (l.via ? " · via " + esc(l.via) : "");
-        const time = r.flying ? l.arrive : l.depart;
-        const what = r.flying ? "Lands in " + esc(apCode(l.to)) : "Takes off from " + esc(apCode(l.from));
-        const after = r.flying ? "" : (l.arrive ? '<div class="tl-next">Lands ' + esc(apCode(l.to)) + " at " + esc(l.arrive) + "</div>" : "");
-        return (showDay ? '<li class="tl-day">' + esc(day) + "</li>" : "") +
-          '<li class="tl-row' + (r.people.includes(me) ? " tl-me" : "") + '"><b class="tl-time">' + esc(time || "time TBD") + '</b><div><div class="tl-what">' + what + '</div><div class="tl-route">' + route + "</div>" + after + '<div class="chips">' + chips(r.people) + "</div></div></li>";
-      }).join("") + "</ol></div>";
-    };
     const notYet = missing.length ? '<p class="meta tl-missing">No flight yet: ' + missing.map(nameOf).map(esc).join(", ") + "</p>" : "";
     // One line per travel day: every take-off and landing as a stop, with the faces of who is there.
     const dayLines = () => {
@@ -456,17 +428,47 @@ window.startTrip = function () {
         return '<div class="dayline"><div class="dl-day">' + esc(fmtDate(d)) + '</div><div class="dl-scroll"><div class="dl-track">' + html + "</div></div></div>";
       }).join("") + "</div>";
     };
-    $("flight-timeline").innerHTML = '<div class="timelines">' + timeline("out") + timeline("back") + "</div>" + notYet + dayLines();
-    $("flight-cards").innerHTML = groups.map((g, i) => {
-      const sameBack = g.back && backKeys[legKey(g.back)].length > 1
-        ? '<p class="meta">Same flight home as ' + backKeys[legKey(g.back)].filter((j) => j !== i).map((j) => groups[j].people.map(nameOf).map(esc).join(", ")).join("; ") + "</p>" : "";
-      const del = g.uploads.map((u) => '<button class="link-btn" type="button" data-delflight="' + esc(u.id) + '">Remove uploaded flight (' + u.people.map(nameOf).map(esc).join(", ") + ")</button>").join("<br>");
-      return '<article class="card' + (g.people.includes(me) ? " card-me" : "") + '"><h3>' + (g.out ? "Flight " + esc(g.out.flight) : "Return flight") + "</h3>" +
-        '<div class="chips">' + chips(g.people) + "</div>" + leg("Going", g.out) + leg("Coming home", g.back) + sameBack +
-        (del ? '<p class="meta">' + del + "</p>" : "") + "</article>";
-    }).join("") + (missing.length ? '<article class="card"><h3>Flights not sent yet</h3><div class="chips">' + chips(missing) + "</div>" +
-      '<p class="meta">Upload a screenshot of your flight with the button above.</p></article>' : "");
+    // Flight list (one row per flight, tap a row for the details), like a boarding-pass summary.
+    const CITY = { MDW: "Chicago", ORD: "Chicago", SLC: "Salt Lake", DEN: "Denver", LAX: "Los Angeles", SFO: "San Francisco", SEA: "Seattle", LAS: "Las Vegas", PHX: "Phoenix", JFK: "New York", LGA: "New York", EWR: "Newark", BOS: "Boston", ATL: "Atlanta", DFW: "Dallas", IAH: "Houston", MSP: "Minneapolis" };
+    const city = (place) => CITY[apCode(place)] || String(place || "").replace(/\s*\([A-Z]{3}\)\s*$/, "") || apCode(place);
+    const mmdd = (iso) => /^\d{4}-(\d{2})-(\d{2})$/.test(iso || "") ? iso.slice(5, 7) + "/" + iso.slice(8, 10) : "";
+    const clock = (t) => { const m = /^(\d{1,2}:\d{2})\s*([AP]M)$/i.exec(String(t || "").trim()); return m ? m[1] + '<small>' + m[2].toUpperCase() + "</small>" : esc(t || "--"); };
+    const flightList = (key) => {
+      const rows = {};
+      groups.forEach((g, i) => {
+        const l = g[key]; if (!l) return;
+        const k = legKey(l);
+        if (!rows[k]) rows[k] = { l, people: [], uploads: [], gi: [] , at: instant(l.date, l.depart, l.from) ?? Infinity };
+        for (const id of g.people) if (!rows[k].people.includes(id)) rows[k].people.push(id);
+        for (const u of g.uploads) if (!rows[k].uploads.includes(u)) rows[k].uploads.push(u);
+        rows[k].gi.push(i);
+      });
+      const list = Object.values(rows).sort((a, b) => a.at - b.at);
+      if (!list.length) return "";
+      const id = "fl-" + key, all = seeAll.has(id);
+      const plane = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" transform="rotate(90 12 12)"/></svg>';
+      const body = list.map((r, n) => {
+        const l = r.l, rk = key + "|" + legKey(l);
+        const shown = r.people.length > 3 ? r.people.slice(0, 2) : r.people;
+        const faces = shown.map((pid) => av(pid)).join("") + (r.people.length > 3 ? '<span class="fl-more-n">+' + (r.people.length - 2) + "</span>" : "");
+        const other = key === "out" ? "back" : "out";
+        const pair = r.gi.map((i) => groups[i][other]).filter(Boolean);
+        const pairNote = pair.length ? '<p class="meta">' + (key === "out" ? "Coming home: " : "Going: ") + Array.from(new Set(pair.map((x) => esc(fmtDate(x.date)) + " · Flight " + esc(x.flight)))).join("; ") + "</p>" : "";
+        const del = r.uploads.map((u) => '<button class="link-btn" type="button" data-delflight="' + esc(u.id) + '">Remove uploaded flight (' + u.people.map(nameOf).map(esc).join(", ") + ")</button>").join("<br>");
+        return '<details class="fl-row' + (r.people.includes(me) ? " fl-me" : "") + (n >= 3 && !all ? " fl-extra" : "") + '" data-row="' + esc(rk) + '"' + (openRows.has(rk) ? " open" : "") + ">" +
+          '<summary><span class="fl-faces">' + faces + "</span>" +
+          '<span class="fl-end"><b>' + clock(l.depart) + "</b><span>" + esc(city(l.from)) + "</span></span>" +
+          '<span class="fl-mid"><i></i>' + plane + "<i></i><span>" + esc(l.flight || "") + "</span></span>" +
+          '<span class="fl-end"><b>' + clock(l.arrive) + "</b><span>" + esc(city(l.to)) + "</span></span>" +
+          '<span class="fl-date">' + esc(mmdd(l.date)) + "</span></summary>" +
+          '<div class="fl-detail"><div class="chips">' + chips(r.people) + "</div>" + leg(key === "out" ? "Going" : "Coming home", l) + pairNote + (del ? '<p class="meta">' + del + "</p>" : "") + "</div></details>";
+      }).join("");
+      const more = list.length > 3 ? '<button type="button" class="fl-all" data-seeall="' + id + '">' + (all ? "Show less" : "See all") + " ›</button>" : "";
+      return '<section class="fl-card"><header><span class="fl-icon">' + plane + "</span><h3>" + (key === "out" ? "Flights to " + esc(apCode(list[0].l.to)) : "Flights home") + '</h3><span class="fl-count">' + list.length + (list.length === 1 ? " flight" : " flights") + "</span>" + more + "</header>" + body + "</section>";
+    };
+    $("flight-timeline").innerHTML = flightList("out") + flightList("back") + notYet + dayLines();
   }
+  const openRows = new Set(), seeAll = new Set();
 
   // ---------- Flight upload ----------
   const LEG_FIELDS = ["flight", "date", "depart", "from", "arrive", "to", "via"];
@@ -742,6 +744,14 @@ window.startTrip = function () {
 
     $("manual-btn").addEventListener("click", () => { pendingImage = null; billContext = null; openBill({}); });
     $("receipt-label").addEventListener("click", () => { billContext = null; });
+    $("flight-timeline").addEventListener("toggle", (ev) => {
+      const r = ev.target.closest && ev.target.closest("[data-row]");
+      if (r) r.open ? openRows.add(r.dataset.row) : openRows.delete(r.dataset.row);
+    }, true);
+    $("flight-timeline").addEventListener("click", (ev) => {
+      const sa = ev.target.closest("[data-seeall]");
+      if (sa) { seeAll.has(sa.dataset.seeall) ? seeAll.delete(sa.dataset.seeall) : seeAll.add(sa.dataset.seeall); renderFlights(); return; }
+    });
     $("flight-timeline").addEventListener("click", (ev) => {
       const t = ev.target.closest("[data-day]");
       if (!t) return;

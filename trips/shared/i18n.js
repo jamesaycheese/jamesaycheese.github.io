@@ -56,7 +56,10 @@
     "Upload item (receipt photo)": "上传账单（收据照片）", "Add item by hand": "手动添加账单",
     "Not staying at the Airbnb": "不住民宿", "Not in our cars": "不坐我们的车", "Not sent yet": "还没提供", "To be decided": "待定",
     "Flights not sent yet": "还没提供航班", "Upload a screenshot of your flight with the button above.": "用上面的按钮上传你的航班截图。",
-    "Return flight": "回程航班", "Couple": "情侣", "Main": "主菜单", "Trip sections": "页面分区",
+    "Return flight": "回程航班", "Flights home": "回程航班", "See all": "查看全部", "Show less": "收起",
+    "Who flies when, so we can plan airport pickups. Tap a flight for details. Times are local (Chicago is 1 hour ahead of Salt Lake City).": "大家几点飞，方便安排接机。点航班看详情。时间都是当地时间（芝加哥比盐湖城早 1 小时）。",
+    "Chicago": "芝加哥", "Salt Lake": "盐湖城", "Los Angeles": "洛杉矶", "San Francisco": "旧金山", "Seattle": "西雅图", "Las Vegas": "拉斯维加斯", "New York": "纽约", "Boston": "波士顿", "Dallas": "达拉斯", "Houston": "休斯顿", "Atlanta": "亚特兰大", "Phoenix": "凤凰城", "Newark": "纽瓦克", "Minneapolis": "明尼阿波利斯",
+    "Chicago Midway": "芝加哥中途", "Chicago O'Hare": "芝加哥奥黑尔", "Denver": "丹佛", "Remove uploaded flight": "删除上传的航班", "Couple": "情侣", "Main": "主菜单", "Trip sections": "页面分区",
     "Reading your receipt…": "正在读取收据…", "Reading your flight…": "正在读取航班…",
     "Type the total from the photo.": "请按照片输入总金额。", "Tick who is on this flight.": "勾选坐这班飞机的人。",
     "Add at least the flight number or date.": "至少填写航班号或日期。", "Pick two different people.": "请选两个不同的人。",
@@ -79,6 +82,11 @@
   const MO = { Jan: 1, Feb: 2, Mar: 3, Apr: 4, May: 5, Jun: 6, Jul: 7, Aug: 8, Sep: 9, Oct: 10, Nov: 11, Dec: 12 };
   const PATTERNS = [
     T(/^(.*?)\s*Airbnb rooms$/, (_, n) => (n ? n.replace("Salt Lake City", "盐湖城") + " " : "") + "民宿房间"),
+    T(/^Flights to (\w+)$/, (_, a) => "飞往 " + a + " 的航班"),
+    T(/^(\d+) flights?$/, (_, n) => n + " 个航班"),
+    T(/^Coming home: (.+)$/, (_, x) => "回程：" + x),
+    T(/^Going: (.+)$/, (_, x) => "去程：" + x),
+    T(/^Remove uploaded flight \((.+)\)$/, (_, n) => "删除上传的航班（" + n + "）"),
     T(/^Hi (.+)$/, (_, n) => "你好，" + n),
     T(/^Pick-up in (\d+) days$/, (_, n) => n + " 天后取车"),
     T(/^(\d+) of (\d+) taken$/, (_, a, b) => "已坐 " + a + "/" + b),
