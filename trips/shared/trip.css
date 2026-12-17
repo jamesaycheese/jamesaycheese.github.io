@@ -132,3 +132,37 @@ dialog legend { font-weight: 600; padding-inline: 0.3rem; }
 .car-costs { margin-top: 1rem; padding-top: 0.8rem; border-top: 1px solid var(--line); font-size: 0.95rem; }
 .car-costs ul { margin: 0.4rem 0 0; padding-left: 1.1rem; color: var(--muted); }
 .car-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.7rem; }
+
+/* Flight boarding-pass legs */
+.pass { margin-top: 0.9rem; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--white); }
+.pass-head { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.45rem 0.8rem; background: #14284b; color: #fff; font-size: 0.82rem; font-weight: 600; letter-spacing: 0.02em; }
+.pass-head span:first-child { text-transform: uppercase; letter-spacing: 0.08em; }
+.pass-body { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.6rem; padding: 0.8rem; }
+.pass-end { display: flex; flex-direction: column; }
+.pass-right { text-align: right; }
+.pass-k { font-size: 0.78rem; color: var(--muted); }
+.pass-time { font-size: 1.45rem; line-height: 1.15; color: #1f5fbf; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pass-code { font-weight: 700; font-size: 0.95rem; letter-spacing: 0.04em; }
+.pass-mid { display: flex; flex-direction: column; align-items: center; gap: 0.15rem; font-size: 0.78rem; color: var(--muted); text-align: center; min-width: 0; }
+.pass-line { display: flex; align-items: center; width: 100%; }
+.pass-line i { flex: 1; height: 0; border-top: 2px dotted currentColor; position: relative; }
+.pass-line i::before { content: ""; position: absolute; left: -2px; top: -5px; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.pass-line svg { width: 18px; height: 18px; fill: #14284b; flex: none; }
+
+/* Arrival / departure timeline */
+.timelines { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+.timeline { background: var(--white); border: 1px solid var(--line); border-radius: 12px; padding: 0.9rem 1rem; }
+.timeline h3 { margin: 0 0 0.4rem; }
+.timeline ol { list-style: none; margin: 0; padding: 0; }
+.tl-day { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0.7rem 0 0.2rem; }
+.tl-row { display: grid; grid-template-columns: 5.6rem 1fr; gap: 0.6rem; padding: 0.55rem 0 0.55rem 0.7rem; border-left: 3px solid var(--line); }
+.tl-me { border-left-color: #1f5fbf; }
+.tl-time { font-size: 1.15rem; color: #1f5fbf; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tl-what { font-size: 0.9rem; font-weight: 600; margin-bottom: 0.25rem; }
+.tl-missing { margin-top: -0.4rem; margin-bottom: 1rem; }
+@media (max-width: 440px) {
+  .pass-time { font-size: 1.2rem; }
+  .pass-body { gap: 0.4rem; padding: 0.7rem 0.6rem; }
+  .tl-row { grid-template-columns: 4.8rem 1fr; }
+  .tl-time { font-size: 1.05rem; }
+}

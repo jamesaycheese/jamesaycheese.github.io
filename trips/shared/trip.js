@@ -279,6 +279,23 @@ window.startTrip = function () {
     const d = new Date(iso + "T12:00:00");
     return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
   };
+  // "10:05 AM" -> minutes after midnight
+  const toMin = (t) => {
+    const m = /^(\d{1,2}):(\d{2})\s*([ap])\.?m?\.?$/i.exec(String(t || "").trim());
+    if (!m) return null;
+    return (Number(m[1]) % 12 + (m[3].toLowerCase() === "p" ? 12 : 0)) * 60 + Number(m[2]);
+  };
+  // "Chicago Midway (MDW)" -> "MDW"
+  const apCode = (place) => { const m = /\(([A-Z]{3})\)/.exec(place || ""); return m ? m[1] : (place || ""); };
+  // Winter UTC offsets in hours, to show trip length across time zones.
+  const TZ = { MDW: -6, ORD: -6, SLC: -7, DEN: -7, PHX: -7, LAX: -8, SFO: -8, SEA: -8, LAS: -8, JFK: -5, LGA: -5, EWR: -5, BOS: -5, ATL: -5, DFW: -6, IAH: -6, MSP: -6 };
+  const duration = (l) => {
+    const a = toMin(l.depart), b = toMin(l.arrive), fa = TZ[apCode(l.from)], fb = TZ[apCode(l.to)];
+    if (a == null || b == null || fa == null || fb == null) return "";
+    let m = (b - fb * 60) - (a - fa * 60);
+    if (m <= 0) m += 1440;
+    return Math.floor(m / 60) + "h " + String(m % 60).padStart(2, "0") + "m";
+  };
   const legKey = (l) => l ? (l.flight || "").replace(/\s+/g, "").toLowerCase() + "@" + (l.date || "") : "-";
 
   // Each person's flight: from config first, then the newest upload for them wins.
@@ -297,8 +314,8 @@ window.startTrip = function () {
       groups[key].people.push(id);
       if (f.id && !groups[key].uploads.includes(f)) groups[key].uploads.push(f);
     }
-    const list = Object.values(groups).sort((a, b) =>
-      ((a.out && a.out.date || "9") + (a.out && a.out.depart || "")).localeCompare((b.out && b.out.date || "9") + (b.out && b.out.depart || "")));
+    const when = (l) => (l && l.date || "9999") + String(toMin(l && (l.arrive || l.depart)) ?? 9999).padStart(4, "0");
+    const list = Object.values(groups).sort((a, b) => when(a.out || a.back).localeCompare(when(b.out || b.back)));
     const missing = ids.filter((id) => !byPerson[id]);
     return { groups: list, missing };
   }
@@ -307,14 +324,32 @@ window.startTrip = function () {
     const { groups, missing } = flightGroups();
     const leg = (label, l) => {
       if (!l) return "";
-      const from = [l.depart, l.from].filter(Boolean).join(" ");
-      const to = [l.arrive, l.to].filter(Boolean).join(" ");
-      return '<p class="leg"><span class="label">' + label + "</span><b>" + esc(fmtDate(l.date)) + (l.flight ? " · Flight " + esc(l.flight) : "") + "</b><br>" +
-        (from ? esc(from) + " → " : "To ") + esc(to) + (l.via ? " (change in " + esc(l.via) + ")" : "") + "</p>";
+      const dur = duration(l);
+      const stops = l.via ? "1 stop · " + esc(l.via) : "Non-stop";
+      return '<div class="pass"><div class="pass-head"><span>' + label + "</span><span>" + esc(fmtDate(l.date)) + (l.flight ? " · Flight " + esc(l.flight) : "") + "</span></div>" +
+        '<div class="pass-body"><div class="pass-end"><span class="pass-k">Depart</span><b class="pass-time">' + esc(l.depart || "--") + '</b><span class="pass-code">' + esc(apCode(l.from)) + "</span></div>" +
+        '<div class="pass-mid">' + (dur ? "<span>" + dur + "</span>" : "") + '<div class="pass-line"><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" transform="rotate(90 12 12)"/></svg></div><span>' + stops + "</span></div>" +
+        '<div class="pass-end pass-right"><span class="pass-k">Arrive</span><b class="pass-time">' + esc(l.arrive || "--") + '</b><span class="pass-code">' + esc(apCode(l.to)) + "</span></div></div></div>";
     };
     // Same flight home as another group?
     const backKeys = {};
     groups.forEach((g, i) => { const k = legKey(g.back); if (g.back) (backKeys[k] = backKeys[k] || []).push(i); });
+    // Timeline: who lands when (for airport pickups), and who leaves when.
+    const timeline = (key, verb) => {
+      const rows = groups.filter((g) => g[key]).map((g) => ({ g, l: g[key], t: (g[key].date || "9999") + String(toMin(key === "out" ? g[key].arrive : g[key].depart) ?? 9999).padStart(4, "0") }));
+      const merged = {};
+      for (const r of rows) { const k = r.t + legKey(r.l); if (merged[k]) merged[k].people = merged[k].people.concat(r.g.people); else merged[k] = { l: r.l, t: r.t, people: r.g.people.slice() }; }
+      const list = Object.values(merged).sort((a, b) => a.t.localeCompare(b.t));
+      if (!list.length) return "";
+      let lastDay = "";
+      return '<div class="timeline"><h3 class="sub">' + (key === "out" ? "Arrivals in " : "Leaving from ") + esc(apCode(key === "out" ? list[0].l.to : list[0].l.from)) + "</h3><ol>" + list.map((r) => {
+        const day = fmtDate(r.l.date); const showDay = day !== lastDay; lastDay = day;
+        return (showDay ? '<li class="tl-day">' + esc(day) + "</li>" : "") +
+          '<li class="tl-row' + (r.people.includes(me) ? " tl-me" : "") + '"><b class="tl-time">' + esc((key === "out" ? r.l.arrive : r.l.depart) || "time TBD") + '</b><div><div class="tl-what">' + verb + " " + esc(key === "out" ? apCode(r.l.from) + " → " + apCode(r.l.to) : apCode(r.l.from) + " → " + apCode(r.l.to)) + (r.l.flight ? " · Flight " + esc(r.l.flight) : "") + (r.l.via ? " · via " + esc(r.l.via) : "") + '</div><div class="chips">' + chips(r.people) + "</div></div></li>";
+      }).join("") + "</ol></div>";
+    };
+    const notYet = missing.length ? '<p class="meta tl-missing">No flight yet: ' + missing.map(nameOf).map(esc).join(", ") + "</p>" : "";
+    $("flight-timeline").innerHTML = '<div class="timelines">' + timeline("out", "Lands") + timeline("back", "Takes off") + "</div>" + notYet;
     $("flight-cards").innerHTML = groups.map((g, i) => {
       const sameBack = g.back && backKeys[legKey(g.back)].length > 1
         ? '<p class="meta">Same flight home as ' + backKeys[legKey(g.back)].filter((j) => j !== i).map((j) => groups[j].people.map(nameOf).map(esc).join(", ")).join("; ") + "</p>" : "";
