@@ -1,6 +1,7 @@
 // Backend for the trip pages under /trips/: shared bills + AI receipt reading.
 // Routes: /api/trips/<slug>/entries, /entries/<id>, /receipts/<id>, /read-receipt,
-//         /flights, /flights/<id>, /read-flight, /setup (trip details; PUT needs ADMIN_CODE)
+//         /flights, /flights/<id>, /read-flight, /setup (trip details; PUT needs ADMIN_CODE),
+//         /car-moves (people switching cars themselves)
 // Cloudflare Worker + one Durable Object (strongly consistent storage, free plan OK).
 import { DurableObject } from "cloudflare:workers";
 import Anthropic from "@anthropic-ai/sdk";
@@ -94,6 +95,31 @@ export class Trip extends DurableObject {
       if (!setup || !Array.isArray(setup.people) || !setup.people.length) return json({ error: "Setup needs a people list" }, 400);
       await store.put("setup", setup);
       return json({ ok: true, people: setup.people.length });
+    }
+
+    // Car switches: people move themselves between cars. Stored apart from setup, so a new setup upload keeps them.
+    if (parts[1] === "car-moves" && parts.length === 2 && request.method === "GET") {
+      return json({ moves: (await store.get("carmoves")) || {} });
+    }
+    if (parts[1] === "car-moves" && parts.length === 2 && request.method === "POST") {
+      const body = await request.json();
+      const setup = await store.get("setup");
+      const cars = (setup && Array.isArray(setup.cars)) ? setup.cars : [];
+      const person = String(body && body.person || ""), to = String(body && body.to || "");
+      const target = cars.find((c) => c.name === to);
+      if (!target) return json({ error: "No such car" }, 400);
+      const moves = (await store.get("carmoves")) || {};
+      const carOf = (id) => moves[id] || (cars.find((c) => (c.people || []).includes(id)) || {}).name;
+      if (!carOf(person)) return json({ error: "Only people riding in our cars can switch" }, 400);
+      const riders = new Set();
+      for (const c of cars) for (const id of c.people || []) riders.add(id);
+      const count = Array.from(riders).filter((id) => id !== person && carOf(id) === to).length;
+      const seats = Math.max(Number(target.seats) || 5, (target.people || []).length);
+      if (count + 1 > seats) return json({ error: to + " is full" }, 409);
+      const original = (cars.find((c) => (c.people || []).includes(person)) || {}).name;
+      if (to === original) delete moves[person]; else moves[person] = to;
+      await store.put("carmoves", moves);
+      return json({ moves });
     }
 
     // Flights: one record per upload. The screenshot itself is never stored (it has legal names).
