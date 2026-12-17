@@ -218,3 +218,6 @@ dialog legend { font-weight: 600; padding-inline: 0.3rem; }
 .dl-faces .avatar { width: 24px; height: 24px; margin: 0; border: 2px solid var(--white); }
 .dl-me .dl-what { color: #1f5fbf; }
 @media (max-width: 440px) { .dl-stop { width: 78px; } .dl-gap { min-width: 18px; flex-basis: 18px; } .dl-time { font-size: 0.9rem; } }
+.dl-tabs { display: flex; gap: 0.4rem; flex-wrap: wrap; margin: 0.2rem 0 0.2rem; }
+.dl-tab { font: inherit; font-size: 0.85rem; padding: 0.3rem 0.8rem; border-radius: 999px; border: 1px solid var(--line); background: var(--white); cursor: pointer; }
+.dl-tab.on { background: #14284b; border-color: #14284b; color: #fff; }
