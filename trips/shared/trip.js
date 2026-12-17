@@ -62,6 +62,8 @@ window.startTrip = function () {
       readFlight: (image) => call("/read-flight", { method: "POST", body: image }),
       listCarMoves: () => call("/car-moves").then((d) => d.moves),
       moveCar: (person, to) => call("/car-moves", { method: "POST", body: { person, to } }).then((d) => d.moves),
+      listDrivers: () => call("/car-drivers").then((d) => d.drivers),
+      setDriver: (car, driver) => call("/car-drivers", { method: "POST", body: { car, driver } }).then((d) => d.drivers),
       receiptUrl: (id) => base + "/receipts/" + encodeURIComponent(id) + "?code=" + encodeURIComponent(code)
     };
   }
@@ -99,6 +101,11 @@ window.startTrip = function () {
       moveCar: async (person, to) => {
         const m = JSON.parse(localStorage.getItem(DKEY + ".carmoves") || "{}");
         m[person] = to; localStorage.setItem(DKEY + ".carmoves", JSON.stringify(m)); return m;
+      },
+      listDrivers: async () => JSON.parse(localStorage.getItem(DKEY + ".drivers") || "{}"),
+      setDriver: async (car, driver) => {
+        const d = JSON.parse(localStorage.getItem(DKEY + ".drivers") || "{}");
+        d[car] = driver; localStorage.setItem(DKEY + ".drivers", JSON.stringify(d)); return d;
       },
       receiptUrl: () => ""
     };
@@ -189,7 +196,7 @@ window.startTrip = function () {
   async function load() {
     try {
       let moves;
-      [entries, uploadedFlights, moves] = await Promise.all([Store.list(), Store.listFlights().catch(() => []), Store.listCarMoves().catch(() => ({}))]);
+      [entries, uploadedFlights, moves, drivers] = await Promise.all([Store.list(), Store.listFlights().catch(() => []), Store.listCarMoves().catch(() => ({})), Store.listDrivers().catch(() => ({}))]);
       applyCarMoves(moves);
       $("gate").hidden = true;
       $("content").hidden = false;
@@ -730,13 +737,25 @@ window.startTrip = function () {
 
   // Cars as set up, before anyone switched; switches are applied on top.
   const baseCars = (T.cars || []).map((c) => Object.assign({}, c, { people: c.people.slice() }));
+  let lastMoves = {}, drivers = {};
   function applyCarMoves(moves) {
-    moves = moves || {};
+    moves = lastMoves = moves || {};
     T.cars = baseCars.map((c) => Object.assign({}, c, { people: c.people.filter((id) => !moves[id] || moves[id] === c.name) }));
     for (const [id, to] of Object.entries(moves)) {
       const c = T.cars.find((x) => x.name === to);
       if (c && !c.people.includes(id)) c.people.push(id);
     }
+    // Driver picked on the page wins over the one in setup ("" means not decided).
+    for (const c of T.cars) if (Object.prototype.hasOwnProperty.call(drivers || {}, c.name)) c.driver = drivers[c.name] || "";
+  }
+  async function pickDriver(i, id) {
+    const c = T.cars[i];
+    if (!c) return;
+    try {
+      drivers = await Store.setDriver(c.name, id);
+      applyCarMoves(lastMoves);
+      renderAll();
+    } catch (e) { alert("Couldn't save the driver: " + e.message); renderAll(); }
   }
   async function moveMe(toIdx) {
     const from = T.cars.find((c) => c.people.includes(me)), to = T.cars[toIdx];
@@ -808,7 +827,10 @@ window.startTrip = function () {
         '<div class="pass-mid">' + (span ? "<span>" + span + "</span>" : "") + '<div class="pass-line"><i></i>' + CAR_SVG + "</div></div>" +
         end("Drop off", down, true) + "</div></div>" + placeLine +
         '<div class="seats-head"><span>Seats' + (c.plan ? " · " + esc(c.plan) : "") + '</span><span>' + c.people.length + " of " + seats + " taken</span></div>" +
-        '<div class="seats">' + seatHtml + "</div>" + switchHtml + costs + "</div></details>";
+        '<div class="seats">' + seatHtml + "</div>" +
+        (c.people.length ? '<label class="car-driver"><span>Driver</span><select data-driver="' + i + '"><option value="">Not decided yet</option>' +
+          c.people.map((id) => '<option value="' + esc(id) + '"' + (id === c.driver ? " selected" : "") + ">" + esc(nameOf(id)) + (id === me ? " (me)" : "") + "</option>").join("") + "</select></label>" : "") +
+        switchHtml + costs + "</div></details>";
     }).join("") + "</section>";
   }
 
@@ -914,6 +936,10 @@ window.startTrip = function () {
       if (!t) return;
       pickedDay = t.dataset.day;
       renderFlights();
+    });
+    $("car-cards").addEventListener("change", (ev) => {
+      const i = ev.target.getAttribute && ev.target.getAttribute("data-driver");
+      if (i != null) pickDriver(Number(i), ev.target.value);
     });
     $("me-card").addEventListener("change", (ev) => {
       const x = ev.target.getAttribute && ev.target.getAttribute("data-pack");

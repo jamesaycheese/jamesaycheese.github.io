@@ -2,6 +2,7 @@
 // Routes: /api/trips/<slug>/entries, /entries/<id>, /receipts/<id>, /read-receipt,
 //         /flights, /flights/<id>, /read-flight, /setup (trip details; PUT needs ADMIN_CODE),
 //         /car-moves (people switching cars themselves)
+//         /car-drivers (who drives each car, picked on the page)
 // Cloudflare Worker + one Durable Object (strongly consistent storage, free plan OK).
 import { DurableObject } from "cloudflare:workers";
 import Anthropic from "@anthropic-ai/sdk";
@@ -120,6 +121,25 @@ export class Trip extends DurableObject {
       if (to === original) delete moves[person]; else moves[person] = to;
       await store.put("carmoves", moves);
       return json({ moves });
+    }
+
+    // Drivers: anyone on the trip can pick who drives a car, from the people riding in it. Stored apart from setup.
+    if (parts[1] === "car-drivers" && parts.length === 2 && request.method === "GET") {
+      return json({ drivers: (await store.get("cardrivers")) || {} });
+    }
+    if (parts[1] === "car-drivers" && parts.length === 2 && request.method === "POST") {
+      const body = await request.json();
+      const setup = await store.get("setup");
+      const cars = (setup && Array.isArray(setup.cars)) ? setup.cars : [];
+      const car = String(body && body.car || ""), driver = String(body && body.driver || "");
+      if (!cars.find((c) => c.name === car)) return json({ error: "No such car" }, 400);
+      const moves = (await store.get("carmoves")) || {};
+      const carOf = (id) => moves[id] || (cars.find((c) => (c.people || []).includes(id)) || {}).name;
+      if (driver && carOf(driver) !== car) return json({ error: "The driver has to be riding in " + car }, 400);
+      const drivers = (await store.get("cardrivers")) || {};
+      if (driver) drivers[car] = driver; else drivers[car] = "";
+      await store.put("cardrivers", drivers);
+      return json({ drivers });
     }
 
     // Flights: one record per upload. The screenshot itself is never stored (it has legal names).
