@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Join a trip on Crew Tab</title>
+<meta name="description" content="Join your group's trip on Crew Tab.">
+<link rel="icon" href="/crewtab/icon.png">
+<link rel="stylesheet" href="/crewtab/crewtab.css?v=1">
+</head>
+<body>
+<header class="ct"><div class="wrap"><a class="home" href="/crewtab/"><img src="/crewtab/icon.png" alt="">Crew Tab</a>
+<nav><a href="/crewtab/support/">Help</a><a href="/crewtab/privacy/">Privacy</a></nav></div></header>
+<main class="wrap">
+<section class="hero">
+  <img src="/crewtab/icon.png" alt="">
+  <h1>You're invited</h1>
+  <p>Open this link on your iPhone with Crew Tab installed, or open the app and tap <b>Join</b>, then enter this code:</p>
+  <div class="code" id="code">······</div>
+  <p><a class="btn" id="open" href="crewtab://join/">Open in Crew Tab</a></p>
+  <p style="font-size:15px;margin-top:18px">Codes expire. If yours doesn't work, ask your organizer for a new one.</p>
+</section>
+<script>
+  var c = (new URLSearchParams(location.search).get("code") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+  if (c.length === 6) {
+    document.getElementById("code").textContent = c.slice(0, 3) + "-" + c.slice(3);
+    document.getElementById("open").href = "crewtab://join/?code=" + c;
+  }
+</script>
+</main>
+<footer class="ct"><div class="wrap">© 2026 RetireClear LLC · <a href="/crewtab/privacy/">Privacy</a> · <a href="/crewtab/terms/">Terms</a> · <a href="/crewtab/support/">Support</a></div></footer>
+</body>
+</html>
