@@ -331,6 +331,7 @@ window.startTrip = function () {
     return { groups: list, missing };
   }
 
+  let pickedDay = null;
   function renderFlights() {
     const { groups, missing } = flightGroups();
     const leg = (label, l) => {
@@ -394,7 +395,11 @@ window.startTrip = function () {
       for (const e of Object.values(ev)) (byDay[e.date] = byDay[e.date] || []).push(e);
       const days = Object.keys(byDay).sort();
       if (!days.length) return "";
-      return '<div class="daylines"><h3 class="sub">Who is where, day by day</h3>' + days.map((d) => {
+      // Show one day at a time: the picked day, else today if it's a travel day, else the next one coming up.
+      const d0 = new Date(now), today = d0.getFullYear() + "-" + String(d0.getMonth() + 1).padStart(2, "0") + "-" + String(d0.getDate()).padStart(2, "0");
+      const day = days.includes(pickedDay) ? pickedDay : (days.find((d) => d >= today) || days[days.length - 1]);
+      const tabs = days.length > 1 ? '<div class="dl-tabs" role="tablist">' + days.map((d) => '<button type="button" role="tab" class="dl-tab' + (d === day ? " on" : "") + '" aria-selected="' + (d === day) + '" data-day="' + d + '">' + esc(fmtDate(d)) + (d === today ? " · today" : "") + "</button>").join("") + "</div>" : "";
+      return '<div class="daylines"><h3 class="sub">Who is where</h3>' + tabs + [day].map((d) => {
         const list = byDay[d].sort((a, b) => a.at - b.at || (a.kind === "off" ? -1 : 1));
         let html = "";
         list.forEach((e, i) => {
@@ -668,6 +673,12 @@ window.startTrip = function () {
 
     $("manual-btn").addEventListener("click", () => { pendingImage = null; billContext = null; openBill({}); });
     $("receipt-label").addEventListener("click", () => { billContext = null; });
+    $("flight-timeline").addEventListener("click", (ev) => {
+      const t = ev.target.closest("[data-day]");
+      if (!t) return;
+      pickedDay = t.dataset.day;
+      renderFlights();
+    });
     $("me-card").addEventListener("click", (ev) => {
       const b = ev.target.closest("[data-todo]");
       if (!b) return;
