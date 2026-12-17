@@ -236,3 +236,104 @@ dialog legend { font-weight: 600; padding-inline: 0.3rem; }
 .me-actions .label { flex-basis: 100%; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.75; }
 .me-card .btn-solid { background: var(--paper); color: var(--ink); border-color: var(--paper); }
 .me-card .btn-light { background: transparent; color: var(--paper); border-color: rgba(255,255,255,0.6); }
+
+/* Language switch */
+.intro-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.intro-top .kicker { margin-bottom: 0; }
+.lang-switch { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--white); }
+.lang-switch button { font: inherit; font-size: 0.85rem; border: 0; background: transparent; padding: 0.3rem 0.75rem; cursor: pointer; color: var(--ink); }
+.lang-switch button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.intro-top + h1 { margin-top: 0.6rem; }
+
+/* Folding flight details */
+.fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::after { content: "▾"; color: var(--muted); margin-top: 1.2rem; transition: transform 0.15s; }
+.fold:not([open]) > summary::after { transform: rotate(-90deg); }
+
+/* Tabs: icons and the "Me" link only on phones */
+.tabs svg, .tabs .short, .tabs .tab-me { display: none; }
+.who-compact { display: none; }
+
+/* ---------- Phone layout ---------- */
+@media (max-width: 640px) {
+  body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  .trip-intro { padding-block: 1.2rem 0.8rem; }
+  .trip-intro h1 { font-size: 2.4rem; }
+  .trip-dates { font-size: 1rem; }
+  .trip-section { padding-block: 1.6rem; }
+  .trip-section h2 { font-size: 1.7rem; }
+  .lead { font-size: 0.95rem; margin-bottom: 0.9rem; }
+  .sub { margin: 1.4rem 0 0.6rem; }
+
+  /* Who am I: once picked, show one line with a Change button */
+  .whoami { margin-top: 1rem; }
+  #who-wrap.has-me:not(.picking) .whoami, #who-wrap.has-me:not(.picking) .faces { display: none; }
+  #who-wrap.has-me:not(.picking) .who-compact { display: flex; }
+  .who-compact { align-items: center; gap: 0.5rem; margin-top: 1rem; padding: 0.5rem 0.6rem; background: var(--white); border: 1px solid var(--line); border-radius: 999px; width: fit-content; }
+  .who-compact .label { color: var(--muted); font-size: 0.9rem; }
+  .who-compact .avatar { width: 28px; height: 28px; margin: 0; }
+  .faces { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.6rem 0.4rem; }
+
+  /* Bottom tab bar */
+  .tabs { position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 50; margin: 0; padding: 0.35rem 0.25rem calc(0.35rem + env(safe-area-inset-bottom)); gap: 0; flex-wrap: nowrap; justify-content: space-around; background: rgba(255,255,255,0.97); border-top: 1px solid var(--line); box-shadow: 0 -4px 16px rgba(0,0,0,0.06); max-width: none; }
+  .tabs a, .tabs .tab-me { display: flex; flex-direction: column; align-items: center; gap: 2px; flex: 1; padding: 0.3rem 0.1rem; border: 0; border-radius: 10px; background: transparent; font-size: 0.68rem; color: var(--muted); min-width: 0; }
+  .tabs svg { display: block; width: 22px; height: 22px; fill: currentColor; }
+  .tabs .long { display: none; } .tabs .short { display: inline; }
+  .tabs a.on { color: #1f5fbf; background: #eef4ff; }
+  html { scroll-padding-top: 0.5rem; }
+
+  /* Personal card */
+  .me-card { border-radius: 16px; padding: 1.1rem; }
+  .me-card h2 { font-size: 1.5rem; }
+  .me-grid { gap: 0.8rem; }
+  .me-grid b { font-size: 1rem; }
+  .me-money { font-size: 1rem; }
+  .me-actions .btn, .me-todo .btn { width: 100%; margin: 0.35rem 0 0; }
+
+  /* Buttons in a tidy grid */
+  .add-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .add-bar > :first-child { grid-column: 1 / -1; }
+  .add-bar .btn { width: 100%; text-align: center; padding-inline: 0.6rem; }
+  .car-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .car-actions .btn { width: 100%; margin: 0; }
+
+  /* Bills */
+  .stats { grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-block: 1rem; }
+  .stats .stat:last-child { grid-column: auto; }
+  .car-switch small { display: none; }
+  .stat { padding: 0.6rem 0.7rem; }
+  .stat .label { font-size: 0.68rem; }
+  .stat b { font-size: 1.15rem; }
+  .bill { padding: 0.75rem 0.9rem; }
+  .transfers li { grid-template-columns: 1fr auto; gap: 0.4rem 0.8rem; padding: 0.7rem 0.9rem; }
+  .transfers li > :last-child { grid-column: 1 / -1; justify-self: start; }
+
+  /* Per-person table: keep Person, Paid and Balance */
+  .balances th:nth-child(3), .balances td:nth-child(3), .balances th:nth-child(4), .balances td:nth-child(4) { display: none; }
+  .balances th, .balances td { padding: 0.55rem 0.6rem; }
+
+  /* Cars */
+  .car-card .car-vehicle { font-size: 0.95rem; }
+  .seats { grid-template-columns: repeat(5, 1fr); gap: 0.3rem; }
+  .seat { padding: 0.35rem 0.1rem; }
+  .seat .avatar, .seat-empty i { width: 28px; height: 28px; }
+  .seat small { font-size: 0.66rem; }
+  .car-costs .meta { font-size: 0.85rem; }
+
+  /* Flights */
+  .timeline { padding: 0.8rem; }
+  .tl-row { padding-left: 0.5rem; gap: 0.5rem; grid-template-columns: auto 1fr; }
+  .tl-time { min-width: 4.6rem; }
+  #flight-cards, #car-cards { grid-template-columns: 1fr; }
+
+  /* Rooms: two per row */
+  #room-cards { grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  #room-cards .card { padding: 0.8rem; }
+  #room-cards .card h3 { font-size: 1.05rem; }
+  #room-cards .chips { gap: 0.25rem; }
+  #room-cards .chip { font-size: 0.8rem; padding: 0.2rem 0.5rem; }
+
+  dialog { width: calc(100vw - 1rem); max-width: none; max-height: calc(100dvh - 1rem); }
+  .trip-footer { font-size: 0.85rem; }
+}

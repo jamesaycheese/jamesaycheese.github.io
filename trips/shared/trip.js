@@ -126,6 +126,28 @@ window.startTrip = function () {
       if (btn) setMe(btn.getAttribute("data-me"));
     });
     renderFaces();
+    $("who-compact").addEventListener("click", (ev) => {
+      if (ev.target.closest("#who-change")) $("who-wrap").classList.add("picking");
+    });
+    $("faces").addEventListener("click", () => $("who-wrap").classList.remove("picking"));
+    // Phones: flight detail cards start folded; bottom bar shows where you are.
+    if (window.matchMedia("(max-width: 640px)").matches) $("flight-fold").open = false;
+    // Highlight the tab for the section you're looking at (the last one whose top has passed a third of the screen).
+    const tabLinks = Array.from(document.querySelectorAll(".tabs a"));
+    let tabTick = 0;
+    const markTab = () => {
+      tabTick = 0;
+      let cur = null;
+      for (const a of tabLinks) {
+        const sec = document.querySelector(a.getAttribute("href"));
+        if (sec && !sec.hidden && sec.getBoundingClientRect().top <= innerHeight / 3) cur = a;
+      }
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = tabLinks[tabLinks.length - 1];
+      tabLinks.forEach((a) => a.classList.toggle("on", a === cur));
+    };
+    let tabHold = 0; // after a tap, keep that tab lit while the page scrolls there
+    addEventListener("scroll", () => { if (!tabTick && Date.now() > tabHold) tabTick = requestAnimationFrame(markTab); }, { passive: true });
+    for (const a of tabLinks) a.addEventListener("click", () => { tabHold = Date.now() + 1200; tabLinks.forEach((x) => x.classList.toggle("on", x === a)); });
 
     if (DEMO) {
       const note = $("mode-note");
@@ -147,6 +169,10 @@ window.startTrip = function () {
   }
 
   function renderFaces() {
+    const mePerson = people.find((p) => p.id === me);
+    $("who-wrap").classList.toggle("has-me", !!mePerson);
+    $("who-compact").innerHTML = mePerson
+      ? '<span class="label">I am</span>' + av(me) + "<b>" + esc(mePerson.name) + '</b><button type="button" class="btn btn-small" id="who-change">Change</button>' : "";
     $("faces").innerHTML = people.map((p) =>
       '<button type="button" class="face' + (p.id === me ? " is-me" : "") + '" data-me="' + esc(p.id) + '" aria-pressed="' + (p.id === me) + '">' +
       av(p.id) + "<span>" + esc(p.name) + "</span>" + (p.guest ? '<small>dinner only</small>' : "") + "</button>").join("");
