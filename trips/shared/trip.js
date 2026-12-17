@@ -16,6 +16,9 @@ window.startTrip = function () {
   const av = (id, cls) => '<img class="avatar' + (cls ? " " + cls : "") + '" src="' + esc((T.avatars && T.avatars[id]) || "avatars/" + encodeURIComponent(id) + ".jpg") + '" alt="" loading="lazy" onerror="this.remove()">';
   const who = (id) => av(id) + "<b>" + esc(nameOf(id)) + "</b>";
   const CAR_CATEGORIES = ["Car rental", "Gas", "Parking"];
+  // Friendlier names for some stored categories.
+  const CAT_LABELS = { Airbnb: "Lodging (Airbnb)", "Car rental": "Rental car", Other: "Others" };
+  const catLabel = (c) => CAT_LABELS[c] || c || "Others";
   const DEMO = !T.apiBase;
   const KEY = "trip." + (T.slug || "default");
 
@@ -229,7 +232,10 @@ window.startTrip = function () {
       '<div><span class="label">Your share so far</span><b>' + fmt(b.share) + "</b></div>" +
       '<div><span class="label">You paid</span><b>' + fmt(b.paid) + "</b></div>" +
       "</div>" +
-      '<p class="me-money">' + money + "</p>";
+      '<p class="me-money">' + money + "</p>" +
+      '<div class="me-actions"><span class="label">Paid for something?</span>' +
+      '<button class="btn btn-small btn-solid" type="button" data-todo="item-photo">Upload item (receipt photo)</button>' +
+      '<button class="btn btn-small btn-light" type="button" data-todo="item-hand">Add item by hand</button></div>';
   }
 
   function renderStats(bal) {
@@ -262,7 +268,7 @@ window.startTrip = function () {
       const everyone = n === ids.length && e.participants.every((id) => ids.includes(id));
       const receipt = e.hasReceipt && Store.receiptUrl(e.id) ? ' · <a href="' + esc(Store.receiptUrl(e.id)) + '" target="_blank" rel="noopener">Receipt</a>' : "";
       return '<article class="bill"><div class="bill-main"><h3>' + esc(e.title) + "</h3>" +
-        '<p class="meta">' + esc(e.category || "Other") + (e.date ? " · " + esc(e.date) : "") + " · paid by <b>" + esc(nameOf(e.paidBy)) + "</b>" + receipt + "</p>" +
+        '<p class="meta">' + esc(catLabel(e.category)) + (e.date ? " · " + esc(e.date) : "") + " · paid by <b>" + esc(nameOf(e.paidBy)) + "</b>" + receipt + "</p>" +
         '<p class="meta">Split ' + (everyone ? "between everyone" : "between " + e.participants.map(nameOf).map(esc).join(", ")) + " · " + each + " each</p></div>" +
         '<div class="bill-amt">' + fmt(e.amountCents) + del + "</div></article>";
     }).join("");
@@ -691,7 +697,7 @@ window.startTrip = function () {
   }
 
   function wireDialogs() {
-    for (const c of T.categories) $("f-category").add(new Option(c, c));
+    for (const c of T.categories) $("f-category").add(new Option(catLabel(c), c));
     for (const p of people) {
       $("f-paidby").add(new Option(p.name, p.id));
       $("p-from").add(new Option(p.name, p.id));
@@ -719,6 +725,8 @@ window.startTrip = function () {
     $("me-card").addEventListener("click", (ev) => {
       const b = ev.target.closest("[data-todo]");
       if (!b) return;
+      if (b.dataset.todo === "item-photo") { billContext = null; $("receipt-input").click(); return; }
+      if (b.dataset.todo === "item-hand") { pendingImage = null; billContext = null; openBill({ paidBy: me }); return; }
       if (b.dataset.todo === "flight") { $("flights").scrollIntoView({ behavior: "smooth" }); $("flight-input").click(); }
       if (b.dataset.todo === "car") { const btn = document.querySelector('[data-carbill="' + b.dataset.car + '"]'); if (btn) { $("cars").scrollIntoView({ behavior: "smooth" }); btn.click(); } }
     });
@@ -752,6 +760,7 @@ window.startTrip = function () {
     });
     $("car-cards").addEventListener("click", (ev) => {
       const up = ev.target.getAttribute("data-carbill"), man = ev.target.getAttribute("data-carmanual");
+      if (up == null && man == null) return; // a click anywhere else on the card
       const c = T.cars[Number(up != null ? up : man)];
       if (!c) return;
       const ctx = { people: c.people.slice(), category: "Car rental", title: c.name };

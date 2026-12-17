@@ -6,7 +6,7 @@
 import { DurableObject } from "cloudflare:workers";
 import Anthropic from "@anthropic-ai/sdk";
 
-const CATEGORIES = ["Airbnb", "Car rental", "Gas", "Lift tickets", "Gear rental", "Groceries", "Dinner & food", "Parking", "Other"];
+const CATEGORIES = ["Airbnb", "Car rental", "Gas", "Dinner", "Lunch", "Groceries", "Lift tickets", "Gear rental", "Parking", "Dinner & food", "Other"];
 const MAX_IMAGE_B64 = 1_800_000; // ~1.3 MB JPEG; the page shrinks photos to 1600px first
 
 export default {

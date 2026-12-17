@@ -230,3 +230,9 @@ dialog legend { font-weight: 600; padding-inline: 0.3rem; }
 #car-cards.dragging .car-card { transition: box-shadow 0.15s; }
 #car-cards.dragging .car-card:not(.card-me) { box-shadow: 0 0 0 2px #9aa8bd inset; }
 .car-card.drop-over { box-shadow: 0 0 0 3px #1f5fbf inset !important; background: #eef4ff; }
+
+/* Upload item on the personal card */
+.me-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.2); }
+.me-actions .label { flex-basis: 100%; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.75; }
+.me-card .btn-solid { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+.me-card .btn-light { background: transparent; color: var(--paper); border-color: rgba(255,255,255,0.6); }
