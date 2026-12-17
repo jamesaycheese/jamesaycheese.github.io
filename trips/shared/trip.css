@@ -166,3 +166,5 @@ dialog legend { font-weight: 600; padding-inline: 0.3rem; }
   .tl-row { grid-template-columns: 4.8rem 1fr; }
   .tl-time { font-size: 1.05rem; }
 }
+.tl-route { font-size: 0.85rem; color: var(--muted); }
+.tl-next { font-size: 0.85rem; margin: 0.1rem 0 0.3rem; color: #1f5fbf; font-weight: 600; }

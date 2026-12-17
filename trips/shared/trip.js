@@ -314,7 +314,7 @@ window.startTrip = function () {
       groups[key].people.push(id);
       if (f.id && !groups[key].uploads.includes(f)) groups[key].uploads.push(f);
     }
-    const when = (l) => (l && l.date || "9999") + String(toMin(l && (l.arrive || l.depart)) ?? 9999).padStart(4, "0");
+    const when = (l) => (l && l.date || "9999") + String(toMin(l && l.depart) ?? 9999).padStart(4, "0");
     const list = Object.values(groups).sort((a, b) => when(a.out || a.back).localeCompare(when(b.out || b.back)));
     const missing = ids.filter((id) => !byPerson[id]);
     return { groups: list, missing };
@@ -335,21 +335,39 @@ window.startTrip = function () {
     const backKeys = {};
     groups.forEach((g, i) => { const k = legKey(g.back); if (g.back) (backKeys[k] = backKeys[k] || []).push(i); });
     // Timeline: who lands when (for airport pickups), and who leaves when.
-    const timeline = (key, verb) => {
-      const rows = groups.filter((g) => g[key]).map((g) => ({ g, l: g[key], t: (g[key].date || "9999") + String(toMin(key === "out" ? g[key].arrive : g[key].depart) ?? 9999).padStart(4, "0") }));
+    // When is this local time, as a real moment? Uses the airport's time zone when known.
+    const instant = (date, time, place) => {
+      const m = toMin(time); if (!date || m == null) return null;
+      const [y, mo, d] = date.split("-").map(Number); const tz = TZ[apCode(place)];
+      return tz == null ? new Date(y, mo - 1, d, 0, m).getTime() : Date.UTC(y, mo - 1, d) + (m - tz * 60) * 60000;
+    };
+    const now = window.TRIP_NOW ? new Date(window.TRIP_NOW).getTime() : Date.now();
+    // Before take-off a row shows the departure time; once the plane has left, it shows the landing time.
+    const timeline = (key) => {
+      const rows = groups.filter((g) => g[key]).map((g) => {
+        const l = g[key];
+        const dep = instant(l.date, l.depart, l.from), arr = instant(l.date, l.arrive, l.to);
+        const flying = key === "out" && dep != null && now >= dep && arr != null;
+        return { g, l, flying, t: (flying ? arr : dep) ?? arr ?? Infinity };
+      });
       const merged = {};
-      for (const r of rows) { const k = r.t + legKey(r.l); if (merged[k]) merged[k].people = merged[k].people.concat(r.g.people); else merged[k] = { l: r.l, t: r.t, people: r.g.people.slice() }; }
-      const list = Object.values(merged).sort((a, b) => a.t.localeCompare(b.t));
+      for (const r of rows) { const k = r.t + legKey(r.l); if (merged[k]) merged[k].people = merged[k].people.concat(r.g.people); else merged[k] = Object.assign({}, r, { people: r.g.people.slice() }); }
+      const list = Object.values(merged).sort((a, b) => a.t - b.t);
       if (!list.length) return "";
+      const place = apCode(key === "out" ? list[0].l.to : list[0].l.from);
       let lastDay = "";
-      return '<div class="timeline"><h3 class="sub">' + (key === "out" ? "Arrivals in " : "Leaving from ") + esc(apCode(key === "out" ? list[0].l.to : list[0].l.from)) + "</h3><ol>" + list.map((r) => {
-        const day = fmtDate(r.l.date); const showDay = day !== lastDay; lastDay = day;
+      return '<div class="timeline"><h3 class="sub">' + (key === "out" ? "Flying to " : "Flying home from ") + esc(place) + "</h3><ol>" + list.map((r) => {
+        const l = r.l, day = fmtDate(l.date); const showDay = day !== lastDay; lastDay = day;
+        const route = esc(apCode(l.from)) + " → " + esc(apCode(l.to)) + (l.flight ? " · Flight " + esc(l.flight) : "") + (l.via ? " · via " + esc(l.via) : "");
+        const time = r.flying ? l.arrive : l.depart;
+        const what = r.flying ? "Lands in " + esc(apCode(l.to)) : "Takes off from " + esc(apCode(l.from));
+        const after = r.flying ? "" : (l.arrive ? '<div class="tl-next">Lands ' + esc(apCode(l.to)) + " at " + esc(l.arrive) + "</div>" : "");
         return (showDay ? '<li class="tl-day">' + esc(day) + "</li>" : "") +
-          '<li class="tl-row' + (r.people.includes(me) ? " tl-me" : "") + '"><b class="tl-time">' + esc((key === "out" ? r.l.arrive : r.l.depart) || "time TBD") + '</b><div><div class="tl-what">' + verb + " " + esc(key === "out" ? apCode(r.l.from) + " → " + apCode(r.l.to) : apCode(r.l.from) + " → " + apCode(r.l.to)) + (r.l.flight ? " · Flight " + esc(r.l.flight) : "") + (r.l.via ? " · via " + esc(r.l.via) : "") + '</div><div class="chips">' + chips(r.people) + "</div></div></li>";
+          '<li class="tl-row' + (r.people.includes(me) ? " tl-me" : "") + '"><b class="tl-time">' + esc(time || "time TBD") + '</b><div><div class="tl-what">' + what + '</div><div class="tl-route">' + route + "</div>" + after + '<div class="chips">' + chips(r.people) + "</div></div></li>";
       }).join("") + "</ol></div>";
     };
     const notYet = missing.length ? '<p class="meta tl-missing">No flight yet: ' + missing.map(nameOf).map(esc).join(", ") + "</p>" : "";
-    $("flight-timeline").innerHTML = '<div class="timelines">' + timeline("out", "Lands") + timeline("back", "Takes off") + "</div>" + notYet;
+    $("flight-timeline").innerHTML = '<div class="timelines">' + timeline("out") + timeline("back") + "</div>" + notYet;
     $("flight-cards").innerHTML = groups.map((g, i) => {
       const sameBack = g.back && backKeys[legKey(g.back)].length > 1
         ? '<p class="meta">Same flight home as ' + backKeys[legKey(g.back)].filter((j) => j !== i).map((j) => groups[j].people.map(nameOf).map(esc).join(", ")).join("; ") + "</p>" : "";
