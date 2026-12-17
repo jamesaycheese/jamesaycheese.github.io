@@ -200,8 +200,19 @@ window.startTrip = function () {
     else if (owed.length) money = owed.map((t) => "<b>" + esc(nameOf(t.from)) + "</b> pays you " + fmt(t.amountCents)).join("<br>");
     else money = "You're all square.";
 
+    // What this person still needs to send in.
+    const todo = [];
+    if (!flight && !isGuest(me)) todo.push('Your flight isn\'t on the page yet. <button class="btn btn-small btn-solid" type="button" data-todo="flight">Upload flight screenshot</button>');
+    if (car) {
+      const ci = T.cars.indexOf(car);
+      if (!carBills(car).some((e) => e.category === "Car rental"))
+        todo.push("No rental receipt for " + esc(car.name) + " yet. If you booked it, upload it. " + '<button class="btn btn-small btn-solid" type="button" data-todo="car" data-car="' + ci + '">Upload rental receipt</button>');
+      if (!car.pickup) todo.push("Rental details for " + esc(car.name) + " (pick-up place and time) aren't in yet. If you booked it, send the booking to James.");
+    }
+    const todoHtml = todo.length ? '<div class="me-todo" role="alert"><b>Still missing from you</b><ul>' + todo.map((t) => "<li>" + t + "</li>").join("") + "</ul></div>" : "";
+
     $("me-card").innerHTML =
-      "<h2>" + av(me, "avatar-lg") + "Hi " + esc(nameOf(me)) + "</h2>" +
+      "<h2>" + av(me, "avatar-lg") + "Hi " + esc(nameOf(me)) + "</h2>" + todoHtml +
       '<div class="me-grid">' +
       '<div><span class="label">Your bed</span><b>' + (room ? esc(room.name) + " · " + esc(room.beds) : isGuest(me) ? "Not staying at the Airbnb" : "To be decided") + "</b></div>" +
       '<div><span class="label">Your flight</span><b>' + (flight && flight.out ? "Flight " + esc(flight.out.flight) + " · " + esc(fmtDate(flight.out.date)) + (flight.out.depart ? " " + esc(flight.out.depart) : "") : isGuest(me) ? "—" : "Not sent yet") + "</b></div>" +
@@ -578,6 +589,12 @@ window.startTrip = function () {
 
     $("manual-btn").addEventListener("click", () => { pendingImage = null; billContext = null; openBill({}); });
     $("receipt-label").addEventListener("click", () => { billContext = null; });
+    $("me-card").addEventListener("click", (ev) => {
+      const b = ev.target.closest("[data-todo]");
+      if (!b) return;
+      if (b.dataset.todo === "flight") { $("flights").scrollIntoView({ behavior: "smooth" }); $("flight-input").click(); }
+      if (b.dataset.todo === "car") { const btn = document.querySelector('[data-carbill="' + b.dataset.car + '"]'); if (btn) { $("cars").scrollIntoView({ behavior: "smooth" }); btn.click(); } }
+    });
     $("car-cards").addEventListener("click", (ev) => {
       const up = ev.target.getAttribute("data-carbill"), man = ev.target.getAttribute("data-carmanual");
       const c = T.cars[Number(up != null ? up : man)];

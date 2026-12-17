@@ -168,3 +168,9 @@ dialog legend { font-weight: 600; padding-inline: 0.3rem; }
 }
 .tl-route { font-size: 0.85rem; color: var(--muted); }
 .tl-next { font-size: 0.85rem; margin: 0.1rem 0 0.3rem; color: #1f5fbf; font-weight: 600; }
+
+/* Personal "still missing" alert */
+.me-todo { margin: 0.9rem 0 1.1rem; padding: 0.8rem 1rem; border-radius: 12px; background: #fff4d6; color: #3d2c00; border-left: 4px solid #e0a100; }
+.me-todo ul { margin: 0.4rem 0 0; padding-left: 1.1rem; }
+.me-todo li { margin: 0.35rem 0; line-height: 1.5; }
+.me-todo .btn { margin-left: 0.3rem; }
