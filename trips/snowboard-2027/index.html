@@ -8,7 +8,7 @@
 <meta name="description" content="Rooms, cars and shared bills for our snowboard trip.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../css/style.css?v=6">
-<link rel="stylesheet" href="../shared/trip.css?v=15">
+<link rel="stylesheet" href="../shared/trip.css?v=16">
 </head>
 <body>
 <header class="site-header">
@@ -91,8 +91,8 @@
     <section class="trip-section" id="cars">
       <div class="wrap">
         <div class="section-head"><h2>Cars</h2></div>
-        <p class="lead">Grouped by flight times. Each car's rental, gas and parking are split only between the people in that car. Upload them right on the car below.</p>
-        <div class="cards" id="car-cards"></div>
+        <p class="lead">Grouped by flight times. Each car's rental, gas and parking are split only between the people in that car. Tap a car to see pick-up times, seats and costs, and to upload receipts.</p>
+        <div id="car-cards"></div>
       </div>
     </section>
 
@@ -100,7 +100,7 @@
       <div class="wrap">
         <div class="section-head"><h2 id="airbnb-title">Airbnb rooms</h2></div>
         <p class="lead" id="airbnb-meta"></p>
-        <div class="cards" id="room-cards"></div>
+        <div id="room-cards"></div>
       </div>
     </section>
 
@@ -117,7 +117,7 @@
         </div>
         <p id="ai-status" class="ai-status" hidden></p>
         <div class="stats" id="stats"></div>
-        <div id="bill-list" class="bill-list"></div>
+        <div id="bill-list"></div>
       </div>
     </section>
 
@@ -125,9 +125,8 @@
       <div class="wrap">
         <div class="section-head"><h2>Who owes whom</h2></div>
         <p class="lead">The fewest payments that settle every bill. Once you pay someone, tap “Mark paid” so it counts.</p>
-        <ol id="transfers" class="transfers"></ol>
-        <h3 class="sub">Per person</h3>
-        <div class="table-wrap"><table class="balances" id="balances"></table></div>
+        <div id="transfers"></div>
+        <div id="balances"></div>
       </div>
     </section>
   </div>
@@ -246,10 +245,10 @@
   <div class="wrap"><p>Bills are split evenly between the people on each bill. Amounts are in <span id="currency">USD</span>.</p></div>
 </footer>
 
-<script src="../shared/i18n.js?v=2"></script>
+<script src="../shared/i18n.js?v=3"></script>
 <script src="config.js?v=7"></script>
 <script src="../shared/split.js?v=2"></script>
-<script src="../shared/trip.js?v=17"></script>
+<script src="../shared/trip.js?v=18"></script>
 <script src="../shared/boot.js?v=1"></script>
 </body>
 </html>
