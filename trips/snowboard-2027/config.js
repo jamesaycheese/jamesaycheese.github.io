@@ -11,5 +11,5 @@ window.TRIP = {
   // Backend address (the Cloudflare Worker in /_trips-api), shared by all trips.
   apiBase: "https://snowboard-trip-api.jameskwok2025.workers.dev",
 
-  categories: ["Airbnb", "Car rental", "Gas", "Lift tickets", "Gear rental", "Groceries", "Dinner & food", "Parking", "Other"]
+  categories: ["Airbnb", "Car rental", "Gas", "Dinner", "Lunch", "Groceries", "Lift tickets", "Gear rental", "Parking", "Other"]
 };

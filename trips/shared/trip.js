@@ -16,6 +16,9 @@ window.startTrip = function () {
   const av = (id, cls) => '<img class="avatar' + (cls ? " " + cls : "") + '" src="' + esc((T.avatars && T.avatars[id]) || "avatars/" + encodeURIComponent(id) + ".jpg") + '" alt="" loading="lazy" onerror="this.remove()">';
   const who = (id) => av(id) + "<b>" + esc(nameOf(id)) + "</b>";
   const CAR_CATEGORIES = ["Car rental", "Gas", "Parking"];
+  // Friendlier names for some stored categories.
+  const CAT_LABELS = { Airbnb: "Lodging (Airbnb)", "Car rental": "Rental car", Other: "Others" };
+  const catLabel = (c) => CAT_LABELS[c] || c || "Others";
   const DEMO = !T.apiBase;
   const KEY = "trip." + (T.slug || "default");
 
@@ -57,6 +60,8 @@ window.startTrip = function () {
       addFlight: (f) => call("/flights", { method: "POST", body: f }).then((d) => d.flight),
       removeFlight: (id) => call("/flights/" + encodeURIComponent(id), { method: "DELETE" }),
       readFlight: (image) => call("/read-flight", { method: "POST", body: image }),
+      listCarMoves: () => call("/car-moves").then((d) => d.moves),
+      moveCar: (person, to) => call("/car-moves", { method: "POST", body: { person, to } }).then((d) => d.moves),
       receiptUrl: (id) => base + "/receipts/" + encodeURIComponent(id) + "?code=" + encodeURIComponent(code)
     };
   }
@@ -90,6 +95,11 @@ window.startTrip = function () {
       },
       removeFlight: async (id) => localStorage.setItem(DKEY + ".flights", JSON.stringify(JSON.parse(localStorage.getItem(DKEY + ".flights") || "[]").filter((f) => f.id !== id))),
       readFlight: async () => { throw new Error("Reading flight screenshots is off in demo mode."); },
+      listCarMoves: async () => JSON.parse(localStorage.getItem(DKEY + ".carmoves") || "{}"),
+      moveCar: async (person, to) => {
+        const m = JSON.parse(localStorage.getItem(DKEY + ".carmoves") || "{}");
+        m[person] = to; localStorage.setItem(DKEY + ".carmoves", JSON.stringify(m)); return m;
+      },
       receiptUrl: () => ""
     };
   }
@@ -152,7 +162,9 @@ window.startTrip = function () {
 
   async function load() {
     try {
-      [entries, uploadedFlights] = await Promise.all([Store.list(), Store.listFlights().catch(() => [])]);
+      let moves;
+      [entries, uploadedFlights, moves] = await Promise.all([Store.list(), Store.listFlights().catch(() => []), Store.listCarMoves().catch(() => ({}))]);
+      applyCarMoves(moves);
       $("gate").hidden = true;
       $("content").hidden = false;
       renderAll();
@@ -220,7 +232,10 @@ window.startTrip = function () {
       '<div><span class="label">Your share so far</span><b>' + fmt(b.share) + "</b></div>" +
       '<div><span class="label">You paid</span><b>' + fmt(b.paid) + "</b></div>" +
       "</div>" +
-      '<p class="me-money">' + money + "</p>";
+      '<p class="me-money">' + money + "</p>" +
+      '<div class="me-actions"><span class="label">Paid for something?</span>' +
+      '<button class="btn btn-small btn-solid" type="button" data-todo="item-photo">Upload item (receipt photo)</button>' +
+      '<button class="btn btn-small btn-light" type="button" data-todo="item-hand">Add item by hand</button></div>';
   }
 
   function renderStats(bal) {
@@ -253,7 +268,7 @@ window.startTrip = function () {
       const everyone = n === ids.length && e.participants.every((id) => ids.includes(id));
       const receipt = e.hasReceipt && Store.receiptUrl(e.id) ? ' · <a href="' + esc(Store.receiptUrl(e.id)) + '" target="_blank" rel="noopener">Receipt</a>' : "";
       return '<article class="bill"><div class="bill-main"><h3>' + esc(e.title) + "</h3>" +
-        '<p class="meta">' + esc(e.category || "Other") + (e.date ? " · " + esc(e.date) : "") + " · paid by <b>" + esc(nameOf(e.paidBy)) + "</b>" + receipt + "</p>" +
+        '<p class="meta">' + esc(catLabel(e.category)) + (e.date ? " · " + esc(e.date) : "") + " · paid by <b>" + esc(nameOf(e.paidBy)) + "</b>" + receipt + "</p>" +
         '<p class="meta">Split ' + (everyone ? "between everyone" : "between " + e.participants.map(nameOf).map(esc).join(", ")) + " · " + each + " each</p></div>" +
         '<div class="bill-amt">' + fmt(e.amountCents) + del + "</div></article>";
     }).join("");
@@ -546,6 +561,30 @@ window.startTrip = function () {
   }
   const CAR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11h.5A1.5 1.5 0 0 1 21 12.5V17h-2v1.5a1 1 0 0 1-2 0V17H7v1.5a1 1 0 0 1-2 0V17H3v-4.5A1.5 1.5 0 0 1 4.5 11zm2.1 0h9.8l-1.1-3.4a1 1 0 0 0-.9-.6H9.1a1 1 0 0 0-.9.6zM6.5 15a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4zm11 0a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4z"/></svg>';
 
+  // Cars as set up, before anyone switched; switches are applied on top.
+  const baseCars = (T.cars || []).map((c) => Object.assign({}, c, { people: c.people.slice() }));
+  function applyCarMoves(moves) {
+    moves = moves || {};
+    T.cars = baseCars.map((c) => Object.assign({}, c, { people: c.people.filter((id) => !moves[id] || moves[id] === c.name) }));
+    for (const [id, to] of Object.entries(moves)) {
+      const c = T.cars.find((x) => x.name === to);
+      if (c && !c.people.includes(id)) c.people.push(id);
+    }
+  }
+  async function moveMe(toIdx) {
+    const from = T.cars.find((c) => c.people.includes(me)), to = T.cars[toIdx];
+    if (!from || !to || from === to) return;
+    const seats = Math.max(to.seats || 5, 0);
+    if (to.people.length >= seats) { alert(to.name + " is full."); return; }
+    const old = carBills(from).filter((e) => (e.participants || []).includes(me));
+    if (!confirm("Switch " + nameOf(me) + " from " + from.name + " to " + to.name + "?" +
+      (old.length ? "\n\nBills already added for " + from.name + " stay split the way they are. New " + to.name + " bills will include you." : ""))) return;
+    try {
+      applyCarMoves(await Store.moveCar(me, to.name));
+      renderAll();
+    } catch (e) { alert("Couldn't switch cars: " + e.message); }
+  }
+
   function renderCars() {
     const now = window.TRIP_NOW ? new Date(window.TRIP_NOW).getTime() : Date.now();
     $("car-cards").innerHTML = T.cars.map((c, i) => {
@@ -570,8 +609,12 @@ window.startTrip = function () {
       // Seats: a seat per person (driver first), then empty seats.
       const seats = Math.max(c.seats || 0, c.people.length);
       const order = c.driver && c.people.includes(c.driver) ? [c.driver].concat(c.people.filter((p) => p !== c.driver)) : c.people.slice();
-      let seatHtml = order.map((id) => '<span class="seat' + (id === me ? " seat-me" : "") + '" title="' + esc(nameOf(id)) + '">' + av(id) + '<small>' + esc(nameOf(id)) + (id === c.driver ? " · driver" : "") + "</small></span>").join("");
+      let seatHtml = order.map((id) => '<span class="seat' + (id === me ? " seat-me" : "") + '"' + (id === me ? ' draggable="true" data-dragme="1"' : "") + ' title="' + esc(nameOf(id)) + '">' + av(id) + '<small>' + esc(nameOf(id)) + (id === c.driver ? " · driver" : "") + "</small></span>").join("");
       for (let k = order.length; k < seats; k++) seatHtml += '<span class="seat seat-empty"><i></i><small>free</small></span>';
+      let switchHtml = "";
+      if (me && c.people.includes(me) && T.cars.length > 1)
+        switchHtml = '<div class="car-switch"><span>Switch to</span>' + T.cars.map((o, j) => o === c ? "" : '<button type="button" class="btn btn-small" data-moveto="' + j + '"' + (o.people.length >= (o.seats || 5) ? " disabled" : "") + ">" + esc(o.name) + (o.people.length >= (o.seats || 5) ? " (full)" : "") + "</button>").join("") +
+          '<small>or drag your photo onto another car</small></div>';
       const bills = carBills(c);
       const total = bills.reduce((t, e) => t + e.amountCents, 0);
       const costs = c.people.length
@@ -581,20 +624,20 @@ window.startTrip = function () {
           '<div class="car-actions"><button class="btn btn-small btn-solid" type="button" data-carbill="' + i + '">Upload rental or gas receipt</button>' +
           '<button class="btn btn-small" type="button" data-carmanual="' + i + '">Add by hand</button></div></div>'
         : "";
-      return '<article class="card car-card' + (c.people.includes(me) ? " card-me" : "") + '">' +
+      return '<article class="card car-card' + (c.people.includes(me) ? " card-me" : "") + '" data-carcard="' + i + '">' +
         '<div class="car-head"><span class="car-name">' + CAR_SVG + esc(c.name) + '</span><span class="car-status ' + statusCls + '">' + esc(status) + "</span></div>" +
         (c.note ? '<p class="car-vehicle">' + esc(c.note) + "</p>" : "") +
         '<div class="pass"><div class="pass-body">' + end("Pick up", up, false) +
         '<div class="pass-mid">' + (span ? "<span>" + span + "</span>" : "") + '<div class="pass-line"><i></i>' + CAR_SVG + "</div></div>" +
         end("Drop off", down, true) + "</div></div>" + placeLine +
         '<div class="seats-head"><span>Seats' + (c.plan ? " · " + esc(c.plan) : "") + '</span><span>' + c.people.length + " of " + seats + " taken</span></div>" +
-        '<div class="seats">' + seatHtml + "</div>" + costs + "</article>";
+        '<div class="seats">' + seatHtml + "</div>" + switchHtml + costs + "</article>";
     }).join("");
   }
 
   const sameSet = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
   function carBills(c) {
-    return entries.filter((e) => e.type !== "payment" && CAR_CATEGORIES.includes(e.category) && sameSet(e.participants || [], c.people));
+    return entries.filter((e) => e.type !== "payment" && CAR_CATEGORIES.includes(e.category) && (e.title === c.name || sameSet(e.participants || [], c.people)));
   }
 
   // A bill that looks like one already added: same amount, dated within 3 days of each other.
@@ -654,7 +697,7 @@ window.startTrip = function () {
   }
 
   function wireDialogs() {
-    for (const c of T.categories) $("f-category").add(new Option(c, c));
+    for (const c of T.categories) $("f-category").add(new Option(catLabel(c), c));
     for (const p of people) {
       $("f-paidby").add(new Option(p.name, p.id));
       $("p-from").add(new Option(p.name, p.id));
@@ -682,11 +725,42 @@ window.startTrip = function () {
     $("me-card").addEventListener("click", (ev) => {
       const b = ev.target.closest("[data-todo]");
       if (!b) return;
+      if (b.dataset.todo === "item-photo") { billContext = null; $("receipt-input").click(); return; }
+      if (b.dataset.todo === "item-hand") { pendingImage = null; billContext = null; openBill({ paidBy: me }); return; }
       if (b.dataset.todo === "flight") { $("flights").scrollIntoView({ behavior: "smooth" }); $("flight-input").click(); }
       if (b.dataset.todo === "car") { const btn = document.querySelector('[data-carbill="' + b.dataset.car + '"]'); if (btn) { $("cars").scrollIntoView({ behavior: "smooth" }); btn.click(); } }
     });
     $("car-cards").addEventListener("click", (ev) => {
+      const mv = ev.target.closest("[data-moveto]");
+      if (mv) moveMe(Number(mv.dataset.moveto));
+    });
+    $("car-cards").addEventListener("dragstart", (ev) => {
+      if (!ev.target.closest || !ev.target.closest("[data-dragme]")) { ev.preventDefault(); return; }
+      ev.dataTransfer.setData("text/plain", "me"); ev.dataTransfer.effectAllowed = "move";
+      $("car-cards").classList.add("dragging");
+    });
+    $("car-cards").addEventListener("dragend", () => {
+      $("car-cards").classList.remove("dragging");
+      document.querySelectorAll(".car-card.drop-over").forEach((el) => el.classList.remove("drop-over"));
+    });
+    $("car-cards").addEventListener("dragover", (ev) => {
+      const card = ev.target.closest("[data-carcard]");
+      if (!card || !$("car-cards").classList.contains("dragging")) return;
+      ev.preventDefault();
+      document.querySelectorAll(".car-card.drop-over").forEach((el) => el !== card && el.classList.remove("drop-over"));
+      card.classList.add("drop-over");
+    });
+    $("car-cards").addEventListener("drop", (ev) => {
+      const card = ev.target.closest("[data-carcard]");
+      if (!card) return;
+      ev.preventDefault();
+      card.classList.remove("drop-over");
+      $("car-cards").classList.remove("dragging");
+      moveMe(Number(card.dataset.carcard));
+    });
+    $("car-cards").addEventListener("click", (ev) => {
       const up = ev.target.getAttribute("data-carbill"), man = ev.target.getAttribute("data-carmanual");
+      if (up == null && man == null) return; // a click anywhere else on the card
       const c = T.cars[Number(up != null ? up : man)];
       if (!c) return;
       const ctx = { people: c.people.slice(), category: "Car rental", title: c.name };

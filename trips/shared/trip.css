@@ -221,3 +221,18 @@ dialog legend { font-weight: 600; padding-inline: 0.3rem; }
 .dl-tabs { display: flex; gap: 0.4rem; flex-wrap: wrap; margin: 0.2rem 0 0.2rem; }
 .dl-tab { font: inherit; font-size: 0.85rem; padding: 0.3rem 0.8rem; border-radius: 999px; border: 1px solid var(--line); background: var(--white); cursor: pointer; }
 .dl-tab.on { background: #14284b; border-color: #14284b; color: #fff; }
+
+/* Switching cars */
+.seat[data-dragme] { cursor: grab; }
+.car-switch { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-top: 0.7rem; font-size: 0.85rem; }
+.car-switch > span { color: var(--muted); }
+.car-switch small { flex-basis: 100%; color: var(--muted); }
+#car-cards.dragging .car-card { transition: box-shadow 0.15s; }
+#car-cards.dragging .car-card:not(.card-me) { box-shadow: 0 0 0 2px #9aa8bd inset; }
+.car-card.drop-over { box-shadow: 0 0 0 3px #1f5fbf inset !important; background: #eef4ff; }
+
+/* Upload item on the personal card */
+.me-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.2); }
+.me-actions .label { flex-basis: 100%; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.75; }
+.me-card .btn-solid { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+.me-card .btn-light { background: transparent; color: var(--paper); border-color: rgba(255,255,255,0.6); }
