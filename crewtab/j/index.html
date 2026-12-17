@@ -1,38 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Join a trip on Crew Tab</title>
-<meta name="description" content="Join your group's trip on Crew Tab.">
-<link rel="icon" href="/crewtab/icon.png">
-<link rel="stylesheet" href="/crewtab/crewtab.css?v=2">
-</head>
-<body>
-<header class="ct solid"><div class="wrap">
-  <a class="home" href="/crewtab/"><img src="/crewtab/icon.png" alt="">Crew Tab</a>
-  <nav aria-label="Main"><a href="/crewtab/#features">Features</a><a href="/crewtab/#pricing">Pricing</a><a class="keep" href="/crewtab/support/">Help</a></nav>
-</div></header>
-<main class="wrap narrow">
-<section class="doc center">
-  <img src="/crewtab/icon.png" alt="" style="width:96px;height:96px;border-radius:22px;margin:0 auto 18px;box-shadow:0 12px 30px rgba(40,50,160,.25)">
-  <h1>You're invited</h1>
-  <p>Open this link on your iPhone with Crew Tab installed, or open the app and tap <b>Join</b>, then enter this code:</p>
-  <div class="code" id="code">······</div>
-  <p><a class="btn accent" id="open" href="crewtab://join/">Open in Crew Tab</a></p>
-  <p style="font-size:15px;margin-top:18px;color:var(--muted)">Codes expire. If yours doesn't work, ask your organizer for a new one.</p>
-</section>
-<script>
-  var c = (new URLSearchParams(location.search).get("code") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
-  if (c.length === 6) {
-    document.getElementById("code").textContent = c.slice(0, 3) + "-" + c.slice(3);
-    document.getElementById("open").href = "crewtab://join/?code=" + c;
-  }
-</script>
-</main>
-<footer class="ct"><div class="wrap">
-  <div class="brand"><img src="/crewtab/icon.png" alt="">© 2026 RetireClear LLC</div>
-  <nav aria-label="Footer"><a href="/crewtab/support/">Help</a><a href="/crewtab/privacy/">Privacy</a><a href="/crewtab/terms/">Terms</a><a href="mailto:jamesquant001@gmail.com">Contact</a></nav>
-</div></footer>
-</body>
-</html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Crew Tab is now ReceiptFam</title>
+<link rel="canonical" href="https://receiptfam.com/j/">
+
+<meta name="robots" content="noindex">
+</head><body>
+<p>Crew Tab is now ReceiptFam. <a id="go" href="https://receiptfam.com/j/">Continue to receiptfam.com</a>.</p>
+<script>location.replace("https://receiptfam.com/j/" + location.search);</script>
+</body></html>
