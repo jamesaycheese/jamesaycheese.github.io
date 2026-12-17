@@ -502,3 +502,8 @@ dialog legend { font-weight: 600; padding-inline: 0.3rem; }
   .add-bar > :last-child:nth-child(2) { grid-column: 1 / -1; }
   #transfers .btn-small { padding: 0.3rem 0.7rem; font-size: 0.85rem; }
 }
+
+/* Driver picker inside a car */
+.car-driver { display: flex; align-items: center; gap: 0.6rem; margin: 0.7rem 0 0.2rem; }
+.car-driver > span { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.car-driver select { flex: 1; max-width: 260px; font: inherit; font-size: 1rem; padding: 0.5rem 0.7rem; border: 1px solid var(--line); border-radius: 10px; background: var(--white); color: var(--ink); }
