@@ -109,6 +109,7 @@ window.startTrip = function () {
     $("trip-name").textContent = T.name;
     $("who-wrap").hidden = false;
     $("trip-dates").textContent = T.dates || "";
+    renderGlance();
     $("currency").textContent = T.currency || "USD";
     const meSel = $("me");
     for (const p of people) meSel.add(new Option(p.name, p.id));
@@ -222,6 +223,36 @@ window.startTrip = function () {
     return list.map((id) => '<span class="chip' + (id === me ? " chip-me" : "") + '">' + av(id) + esc(nameOf(id)) + "</span>").join("");
   }
 
+  // Start/end dates from "… Thu Jan 21 – Mon Jan 25, 2027"
+  const isoOf = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  function tripRange() {
+    const m = /(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{1,2})\s*[–-]\s*(?:\w{3} )?(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)? ?(\d{1,2}), (\d{4})/.exec(T.dates || "");
+    if (!m) return null;
+    const mo = (x) => "JanFebMarAprMayJunJulAugSepOctNovDec".indexOf(x) / 3;
+    const end = new Date(+m[5], mo(m[3] || m[1]), +m[4]);
+    let start = new Date(+m[5], mo(m[1]), +m[2]);
+    if (start > end) start.setFullYear(start.getFullYear() - 1);
+    return { start, end };
+  }
+  function renderGlance() {
+    const el = $("trip-glance");
+    if (!el) return;
+    const r = tripRange(), bits = [];
+    if (r) {
+      const now = window.TRIP_NOW ? new Date(window.TRIP_NOW) : new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const day = 864e5, nights = Math.round((r.end - r.start) / day);
+      const toGo = Math.round((r.start - today) / day);
+      const pill = toGo > 1 ? toGo + " days to go" : toGo === 1 ? "Tomorrow!" : today <= r.end ? "Day " + (Math.round((today - r.start) / day) + 1) + " of " + (nights + 1) : "Trip done";
+      el.innerHTML = '<span class="glance-pill">' + pill + "</span>";
+      bits.push(nights + " nights");
+    } else el.innerHTML = "";
+    if (ids.length) bits.push(ids.length + " people");
+    if (T.cars && T.cars.length) bits.push(T.cars.length + " cars");
+    if (T.airbnb && T.airbnb.rooms) bits.push(T.airbnb.rooms.length + " bedrooms");
+    el.innerHTML += bits.map((b) => '<span class="glance-bit">' + b + "</span>").join("");
+  }
+
   function renderMeCard(bal, transfers) {
     const sec = $("me-card-section");
     if (!me) { sec.hidden = true; return; }
@@ -248,20 +279,52 @@ window.startTrip = function () {
     }
     const todoHtml = todo.length ? '<div class="me-todo" role="alert"><b>Still missing from you</b><ul>' + todo.map((t) => "<li>" + t + "</li>").join("") + "</ul></div>" : "";
 
+    const rowsOf = (list) => list.map(([icon, label, value, sub]) =>
+      '<div class="me-row"><span class="me-ico">' + icon + '</span><span class="me-txt"><span class="label">' + label + "</span><b>" + value + "</b>" + (sub ? '<span class="me-sub">' + sub + "</span>" : "") + "</span></div>").join("");
+    const legTxt = (l) => l ? (l.flight ? "Flight " + esc(l.flight) + " · " : "") + esc(fmtDate(l.date)) : "";
+    const legSub = (l) => l && (l.depart || l.arrive) ? esc(apCode(l.from)) + " " + esc(l.depart || "--") + " → " + esc(apCode(l.to)) + " " + esc(l.arrive || "--") : "";
+    const mates = (list) => list.filter((id) => id !== me).map(nameOf).map(esc).join(", ");
+    const rows = [
+      [ME_ICONS.bed, "Your bed", room ? esc(room.name) + " · " + esc(room.beds) : isGuest(me) ? "Not staying at the Airbnb" : "To be decided", room && room.people.length > 1 ? "With " + mates(room.people) : ""],
+      [ME_ICONS.out, "Flying in", flight && flight.out ? legTxt(flight.out) : isGuest(me) ? "—" : "Not sent yet", flight ? legSub(flight.out) : ""],
+      [ME_ICONS.back, "Flying home", flight && flight.back ? legTxt(flight.back) : isGuest(me) ? "—" : "Not sent yet", flight ? legSub(flight.back) : ""],
+      [ME_ICONS.car, "Your car", car ? esc(car.name) + (car.driver ? " · " + (car.driver === me ? "you drive" : esc(nameOf(car.driver)) + " drives") : "") : isGuest(me) ? "Not in our cars" : "To be decided", car ? "With " + mates(car.people) : ""]
+    ];
+    const net = b.net || 0;
+    const money3 = '<div class="me-money3"><div><span class="label">Your share</span><b>' + fmt(b.share) + '</b></div><div><span class="label">You paid</span><b>' + fmt(b.paid) + '</b></div><div><span class="label">' + (net > 0 ? "You get back" : net < 0 ? "You owe" : "Balance") + '</span><b class="' + (net > 0 ? "pos" : net < 0 ? "neg" : "") + '">' + fmt(Math.abs(net)) + "</b></div></div>";
+
+    // Ready-for-the-trip checklist
+    const checks = [
+      ["Bed", !!room || isGuest(me)],
+      ["Flight", !!flight || isGuest(me)],
+      ["Car", !!car || isGuest(me)],
+      ["Paid up", !owe.length]
+    ];
+    const doneN = checks.filter((c) => c[1]).length;
+    const ready = '<div class="me-ready"><div class="me-ready-top"><span class="label">Ready for the trip</span><span class="me-ready-n">' + doneN + " / " + checks.length + '</span></div><div class="me-bar"><i style="width:' + Math.round(doneN / checks.length * 100) + '%"></i></div>' +
+      '<div class="me-checks">' + checks.map(([t, ok]) => '<span class="me-check' + (ok ? " ok" : "") + '">' + (ok ? "✓" : "○") + " " + t + "</span>").join("") + "</div></div>";
+
+    // Packing list, saved on this phone
+    const packed = JSON.parse(localStorage.getItem(KEY + ".pack." + me) || "[]");
+    const packN = PACK.filter((x) => packed.includes(x)).length;
+    const pack = '<details class="me-pack"' + (openRows.has("pack") ? " open" : "") + ' data-row="pack"><summary><span class="label">Packing list</span><span class="me-ready-n">' + packN + " / " + PACK.length + "</span></summary>" +
+      '<div class="me-pack-list">' + PACK.map((x) => '<label><input type="checkbox" data-pack="' + esc(x) + '"' + (packed.includes(x) ? " checked" : "") + "> " + esc(x) + "</label>").join("") + "</div></details>";
+
     $("me-card").innerHTML =
-      "<h2>" + av(me, "avatar-lg") + "Hi " + esc(nameOf(me)) + "</h2>" + todoHtml +
-      '<div class="me-grid">' +
-      '<div><span class="label">Your bed</span><b>' + (room ? esc(room.name) + " · " + esc(room.beds) : isGuest(me) ? "Not staying at the Airbnb" : "To be decided") + "</b></div>" +
-      '<div><span class="label">Your flight</span><b>' + (flight && flight.out ? "Flight " + esc(flight.out.flight) + " · " + esc(fmtDate(flight.out.date)) + (flight.out.depart ? " " + esc(flight.out.depart) : "") : isGuest(me) ? "—" : "Not sent yet") + "</b></div>" +
-      '<div><span class="label">Your car</span><b>' + (car ? esc(car.name) : isGuest(me) ? "Not in our cars" : "To be decided") + "</b></div>" +
-      '<div><span class="label">Your share so far</span><b>' + fmt(b.share) + "</b></div>" +
-      '<div><span class="label">You paid</span><b>' + fmt(b.paid) + "</b></div>" +
-      "</div>" +
+      "<h2>" + av(me, "avatar-lg") + "Hi " + esc(nameOf(me)) + "</h2>" + todoHtml + ready +
+      '<div class="me-rows">' + rowsOf(rows) + "</div>" + money3 +
       '<p class="me-money">' + money + "</p>" +
       '<div class="me-actions"><span class="label">Paid for something?</span>' +
       '<button class="btn btn-small btn-solid" type="button" data-todo="item-photo">Upload item (receipt photo)</button>' +
-      '<button class="btn btn-small btn-light" type="button" data-todo="item-hand">Add item by hand</button></div>';
+      '<button class="btn btn-small btn-light" type="button" data-todo="item-hand">Add item by hand</button></div>' + pack;
   }
+  const ME_ICONS = {
+    bed: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h2v6h6V8h7a3 3 0 0 1 3 3v8h-2v-3H5v3H3zm5 1.5A2 2 0 1 1 8 11.5 2 2 0 0 1 8 7.5z"/></svg>',
+    out: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 19h19v2h-19zm19.3-9.4c-.2-.8-1-1.3-1.8-1.1L14.6 10 7.7 3.6l-1.9.5 4.1 7.2-5 1.3-2-1.5-1.5.4 2.6 4.5 16.6-4.4c.9-.3 1.4-1.1 1.2-2z"/></svg>',
+    back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 19h19v2h-19zm7.9-6.1 4.4 1.2 5.5 1.5c.8.2 1.6-.3 1.8-1.1s-.3-1.6-1.1-1.8l-5.3-1.4-2.8-9-1.9-.5v8.3l-5-1.3-.9-2.3-1.5-.4v5.2z"/></svg>',
+    car: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11a2 2 0 0 1 2 2v5h-2v2h-3v-2H8v2H5v-2H3v-5a2 2 0 0 1 2-2zm2.1 0h9.8l-1-3H8.1zM6.5 16a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm11 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></svg>'
+  };
+  const PACK = ["ID and boarding pass", "Snowboard or rental booking", "Boots", "Helmet", "Goggles", "Gloves", "Base layers", "Snow jacket and pants", "Neck warmer", "Wool socks", "Sunscreen and lip balm", "Phone charger", "Swimsuit (hot tub)", "Cash or card for tips"];
 
   function renderStats(bal) {
     const bills = entries.filter((e) => e.type !== "payment");
@@ -271,7 +334,7 @@ window.startTrip = function () {
     $("stats").innerHTML =
       stat("Trip total", fmt(total)) +
       stat("Average per person", fmt(avg)) +
-      stat("Bills", String(bills.length));
+      (me && bal[me] ? stat("Your share", fmt(bal[me].share)) : stat("Bills", String(bills.length)));
   }
   const stat = (label, value) => '<div class="stat"><span class="label">' + esc(label) + "</span><b>" + esc(value) + "</b></div>";
 
@@ -322,6 +385,8 @@ window.startTrip = function () {
       $("transfers").innerHTML = box + '<p class="empty ls-empty">Nobody owes anything right now.</p></section>';
       return;
     }
+    const mineFirst = (t) => (t.from === me || t.to === me ? 0 : 1);
+    transfers = transfers.slice().sort((a, b) => mineFirst(a) - mineFirst(b));
     $("transfers").innerHTML = box + transfers.map((t) =>
       '<div class="ls-row ls-static' + (t.from === me || t.to === me ? " ls-me" : "") + '">' +
       '<span class="ls-faces ls-pair">' + av(t.from) + '<span class="ls-arrow">→</span>' + av(t.to) + "</span>" +
@@ -627,7 +692,9 @@ window.startTrip = function () {
     const each = a.total ? " (" + fmt(Math.round(a.total * 100)) + " total, about " + fmt(Math.round(a.total * 100 / ids.length)) + " each)" : "";
     meta.push("The Airbnb cost is split evenly between all " + ids.length + " of us" + each + ".");
     $("airbnb-meta").innerHTML = meta.join(" · ");
-    $("room-cards").innerHTML = listHead("room", "Bedrooms", a.rooms.length + (a.rooms.length === 1 ? " room" : " rooms")) + a.rooms.map((r, i) => {
+    const rr = tripRange();
+    const stay = rr ? '<div class="ls-stay"><div><span class="label">Check in</span><b>' + esc(fmtDate(isoOf(rr.start))) + "</b>" + (a.checkIn ? "<span>" + esc(a.checkIn) + "</span>" : "") + '</div><div class="ls-stay-n">' + Math.round((rr.end - rr.start) / 864e5) + " nights</div><div><span class=\"label\">Check out</span><b>" + esc(fmtDate(isoOf(rr.end))) + "</b>" + (a.checkOut ? "<span>" + esc(a.checkOut) + "</span>" : "") + "</div></div>" : "";
+    $("room-cards").innerHTML = listHead("room", "Bedrooms", a.rooms.length + (a.rooms.length === 1 ? " room" : " rooms")) + stay + a.rooms.map((r, i) => {
       const rk = "room|" + i, cap = bedCount(r.beds);
       return '<details class="ls-row' + (r.people.includes(me) ? " ls-me" : "") + '" data-row="' + rk + '"' + (openRows.has(rk) ? " open" : "") + ">" +
         '<summary><span class="ls-pic ls-bed">' + bedPic(r.beds) + "</span>" +
@@ -830,7 +897,7 @@ window.startTrip = function () {
       const sa = ev.target.closest("[data-seeall]");
       if (sa) { seeAll.has("bills") ? seeAll.delete("bills") : seeAll.add("bills"); renderBills(); }
     });
-    for (const box of ["car-cards", "room-cards", "bill-list", "balances"]) $(box).addEventListener("toggle", (ev) => {
+    for (const box of ["car-cards", "room-cards", "bill-list", "balances", "me-card"]) $(box).addEventListener("toggle", (ev) => {
       const r = ev.target.closest && ev.target.closest("[data-row]");
       if (r) r.open ? openRows.add(r.dataset.row) : openRows.delete(r.dataset.row);
     }, true);
@@ -847,6 +914,16 @@ window.startTrip = function () {
       if (!t) return;
       pickedDay = t.dataset.day;
       renderFlights();
+    });
+    $("me-card").addEventListener("change", (ev) => {
+      const x = ev.target.getAttribute && ev.target.getAttribute("data-pack");
+      if (x == null || !me) return;
+      const k = KEY + ".pack." + me;
+      const list = JSON.parse(localStorage.getItem(k) || "[]").filter((y) => y !== x);
+      if (ev.target.checked) list.push(x);
+      localStorage.setItem(k, JSON.stringify(list));
+      const n = $("me-card").querySelector(".me-pack .me-ready-n");
+      if (n) n.textContent = PACK.filter((y) => list.includes(y)).length + " / " + PACK.length;
     });
     $("me-card").addEventListener("click", (ev) => {
       const b = ev.target.closest("[data-todo]");
