@@ -487,24 +487,71 @@ window.startTrip = function () {
     ).join("");
   }
 
+  // "Thu Jan 21, 2:00 PM · Avis, SLC airport" -> { when: ms or null, day, time, place }
+  const MONTHS = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+  function parseRental(text) {
+    if (!text) return null;
+    const out = { raw: text, day: "", time: "", place: "", when: null };
+    const dm = /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})(?:,?\s+(\d{1,2}:\d{2}\s*[AP]M))?/i.exec(text);
+    const tripYear = Number(((T.flights || [])[0] && T.flights[0].out && T.flights[0].out.date || "").slice(0, 4)) || new Date().getFullYear();
+    if (dm) {
+      const mo = MONTHS[dm[1].slice(0, 3).toLowerCase()], d = Number(dm[2]);
+      const iso = tripYear + "-" + String(mo + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+      out.day = fmtDate(iso);
+      out.time = dm[3] ? dm[3].toUpperCase().replace(/\s*([AP]M)/, " $1") : "";
+      const mins = toMin(out.time);
+      out.when = new Date(tripYear, mo, d, 0, mins == null ? 12 * 60 : mins).getTime();
+      out.dayIso = iso;
+    }
+    const parts = text.split(" · ");
+    out.place = parts.length > 1 ? parts.slice(1).join(" · ") : text;
+    return out;
+  }
+  const CAR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11h.5A1.5 1.5 0 0 1 21 12.5V17h-2v1.5a1 1 0 0 1-2 0V17H7v1.5a1 1 0 0 1-2 0V17H3v-4.5A1.5 1.5 0 0 1 4.5 11zm2.1 0h9.8l-1.1-3.4a1 1 0 0 0-.9-.6H9.1a1 1 0 0 0-.9.6zM6.5 15a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4zm11 0a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4z"/></svg>';
+
   function renderCars() {
+    const now = window.TRIP_NOW ? new Date(window.TRIP_NOW).getTime() : Date.now();
     $("car-cards").innerHTML = T.cars.map((c, i) => {
-      const lines = [];
-      if (c.driver) lines.push("Driver: " + esc(nameOf(c.driver)));
-      if (c.pickup) lines.push("Pick up: " + esc(c.pickup));
-      if (c.dropoff) lines.push("Drop off: " + esc(c.dropoff));
-      if (c.note) lines.push(esc(c.note));
+      const up = parseRental(c.pickup), down = parseRental(c.dropoff);
+      let status = "", statusCls = "";
+      if (up && up.when) {
+        const days = Math.ceil((up.when - now) / 864e5);
+        if (now < up.when) { status = days <= 1 ? "Pick-up tomorrow" : "Pick-up in " + days + " days"; statusCls = "soon"; }
+        else if (down && down.when && now > down.when) { status = "Returned"; statusCls = "done"; }
+        else { status = "On the road"; statusCls = "live"; }
+      } else status = "Details to come";
+      let span = "";
+      if (up && up.dayIso && down && down.dayIso) {
+        const n = Math.round((new Date(down.dayIso) - new Date(up.dayIso)) / 864e5);
+        span = n === 1 ? "1 day" : n + " days";
+      }
+      const end = (label, r, right) => '<div class="pass-end' + (right ? " pass-right" : "") + '"><span class="pass-k">' + label + "</span>" +
+        (r ? '<b class="pass-time">' + esc(r.time || (r.day ? r.day.split(",")[0] : "TBD")) + '</b><span class="pass-code">' + esc(r.time ? r.day : r.day ? r.day.split(", ").slice(1).join(", ") : "") + "</span>"
+           : '<b class="pass-time tbd">TBD</b><span class="pass-code"></span>') + "</div>";
+      const places = [up && up.place, down && down.place].filter(Boolean);
+      const placeLine = places.length ? '<p class="car-place">' + esc(places[0]) + (places[1] && places[1] !== places[0] ? (up && down && up.raw !== up.place ? " → " : "<br>") + esc(places[1]) : "") + "</p>" : "";
+      // Seats: a seat per person (driver first), then empty seats.
+      const seats = Math.max(c.seats || 0, c.people.length);
+      const order = c.driver && c.people.includes(c.driver) ? [c.driver].concat(c.people.filter((p) => p !== c.driver)) : c.people.slice();
+      let seatHtml = order.map((id) => '<span class="seat' + (id === me ? " seat-me" : "") + '" title="' + esc(nameOf(id)) + '">' + av(id) + '<small>' + esc(nameOf(id)) + (id === c.driver ? " · driver" : "") + "</small></span>").join("");
+      for (let k = order.length; k < seats; k++) seatHtml += '<span class="seat seat-empty"><i></i><small>free</small></span>';
       const bills = carBills(c);
       const total = bills.reduce((t, e) => t + e.amountCents, 0);
       const costs = c.people.length
-        ? '<div class="car-costs"><b>Car costs so far: ' + fmt(total) + (total ? " · about " + fmt(Math.round(total / c.people.length)) + " each" : "") + "</b>" +
+        ? '<div class="car-costs"><div class="car-total"><span>Car costs so far</span><b>' + fmt(total) + "</b>" + (total ? "<em>about " + fmt(Math.round(total / c.people.length)) + " each</em>" : "") + "</div>" +
           (bills.length ? "<ul>" + bills.map((e) => "<li>" + esc(e.title || e.category) + " · " + fmt(e.amountCents) + " · paid by " + esc(nameOf(e.paidBy)) + "</li>").join("") + "</ul>" : "") +
           '<p class="meta">Split only between the people in this car, and added to <a href="#settle">who owes whom</a>.</p>' +
           '<div class="car-actions"><button class="btn btn-small btn-solid" type="button" data-carbill="' + i + '">Upload rental or gas receipt</button>' +
           '<button class="btn btn-small" type="button" data-carmanual="' + i + '">Add by hand</button></div></div>'
         : "";
-      return '<article class="card' + (c.people.includes(me) ? " card-me" : "") + '"><h3>' + esc(c.name) + '</h3><p class="meta">' + esc(c.plan) + "</p>" +
-        '<div class="chips">' + chips(c.people) + "</div>" + (lines.length ? '<p class="meta">' + lines.join("<br>") + "</p>" : "") + costs + "</article>";
+      return '<article class="card car-card' + (c.people.includes(me) ? " card-me" : "") + '">' +
+        '<div class="car-head"><span class="car-name">' + CAR_SVG + esc(c.name) + '</span><span class="car-status ' + statusCls + '">' + esc(status) + "</span></div>" +
+        (c.note ? '<p class="car-vehicle">' + esc(c.note) + "</p>" : "") +
+        '<div class="pass"><div class="pass-body">' + end("Pick up", up, false) +
+        '<div class="pass-mid">' + (span ? "<span>" + span + "</span>" : "") + '<div class="pass-line"><i></i>' + CAR_SVG + "</div></div>" +
+        end("Drop off", down, true) + "</div></div>" + placeLine +
+        '<div class="seats-head"><span>Seats' + (c.plan ? " · " + esc(c.plan) : "") + '</span><span>' + c.people.length + " of " + seats + " taken</span></div>" +
+        '<div class="seats">' + seatHtml + "</div>" + costs + "</article>";
     }).join("");
   }
 
