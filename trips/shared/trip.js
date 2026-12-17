@@ -275,53 +275,77 @@ window.startTrip = function () {
   }
   const stat = (label, value) => '<div class="stat"><span class="label">' + esc(label) + "</span><b>" + esc(value) + "</b></div>";
 
+  const CAT_EMOJI = { Airbnb: "🏠", "Car rental": "🚗", Gas: "⛽", Dinner: "🍽️", Lunch: "🥪", "Dinner & food": "🍽️", Groceries: "🛒", "Lift tickets": "🎿", "Gear rental": "🏂", Parking: "🅿️", Other: "🧾" };
+  const mmddOf = (iso) => /^\d{4}-(\d{2})-(\d{2})$/.test(iso || "") ? iso.slice(5, 7) + "/" + iso.slice(8, 10) : "";
+  const ICON_BILL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2zm3 5v2h6V7zm0 4v2h6v-2z"/></svg>';
+  const ICON_SWAP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3 1.4-1.4L22 8l-5.6 5.4L15 12l3-3H7zm10 10H6l3 3-1.4 1.4L2 16l5.6-5.4L9 12l-3 3h11z"/></svg>';
+  const ICON_PEOPLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zm7 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 19c0-3 3.1-5 7-5s7 2 7 5v1H2zm15.5-4.8c2.6.4 4.5 1.9 4.5 3.8v2h-4v-1c0-1.9-.2-3.4-.5-4.8z"/></svg>';
+  const head = (kind, icon, title, count, extra) => '<section class="ls-card ls-' + kind + '"><header><span class="ls-icon">' + icon + "</span><h3>" + title + '</h3><span class="fl-count">' + count + "</span>" + (extra || "") + "</header>";
+
   function renderBills() {
     const list = entries.slice().sort((a, b) => (b.date || b.createdAt || "").localeCompare(a.date || a.createdAt || ""));
     if (!list.length) {
       $("bill-list").innerHTML = '<p class="empty">No bills yet. Upload a receipt photo to add the first one.</p>';
       return;
     }
-    $("bill-list").innerHTML = list.map((e) => {
+    const all = seeAll.has("bills"), LIMIT = 5;
+    const more = list.length > LIMIT ? '<button type="button" class="fl-all" data-seeall="bills">' + (all ? "Show less" : "See all") + " ›</button>" : "";
+    $("bill-list").innerHTML = head("bill", ICON_BILL, "Bills", (() => { const nb = list.filter((e) => e.type !== "payment").length, np = list.length - nb; return nb + (nb === 1 ? " bill" : " bills") + (np ? " · " + np + (np === 1 ? " payment" : " payments") : ""); })(), more) + list.map((e, n) => {
       const del = '<button class="link-btn" data-del="' + esc(e.id) + '" type="button">Delete</button>';
+      const rk = "bill|" + e.id, hide = n >= LIMIT && !all ? " fl-extra" : "";
       if (e.type === "payment") {
-        return '<article class="bill bill-payment"><div class="bill-main"><h3>' + esc(nameOf(e.from)) + " paid " + esc(nameOf(e.to)) + "</h3>" +
-          '<p class="meta">Payment' + (e.date ? " · " + esc(e.date) : "") + "</p></div>" +
-          '<div class="bill-amt">' + fmt(e.amountCents) + del + "</div></article>";
+        const mine = e.from === me || e.to === me;
+        return '<details class="ls-row' + (mine ? " ls-me" : "") + hide + '" data-row="' + rk + '"' + (openRows.has(rk) ? " open" : "") + ">" +
+          '<summary><span class="ls-pic ls-tile ls-pay">💸</span><span class="ls-main"><b>' + esc(nameOf(e.from)) + " paid " + esc(nameOf(e.to)) + "</b>" +
+          '<span class="ls-sub">Payment' + (e.date ? " · " + esc(mmddOf(e.date)) : "") + "</span></span>" +
+          '<span class="ls-side"><span class="ls-amt">' + fmt(e.amountCents) + '</span><span class="ls-faces">' + stack([e.from, e.to]) + "</span></span></summary>" +
+          '<div class="ls-detail"><p class="meta">' + del + "</p></div></details>";
       }
-      const n = (e.participants || []).length;
-      const each = n ? fmt(Math.round(e.amountCents / n)) : "";
-      const everyone = n === ids.length && e.participants.every((id) => ids.includes(id));
-      const receipt = e.hasReceipt && Store.receiptUrl(e.id) ? ' · <a href="' + esc(Store.receiptUrl(e.id)) + '" target="_blank" rel="noopener">Receipt</a>' : "";
-      return '<article class="bill"><div class="bill-main"><h3>' + esc(e.title) + "</h3>" +
-        '<p class="meta">' + esc(catLabel(e.category)) + (e.date ? " · " + esc(e.date) : "") + " · paid by <b>" + esc(nameOf(e.paidBy)) + "</b>" + receipt + "</p>" +
-        '<p class="meta">Split ' + (everyone ? "between everyone" : "between " + e.participants.map(nameOf).map(esc).join(", ")) + " · " + each + " each</p></div>" +
-        '<div class="bill-amt">' + fmt(e.amountCents) + del + "</div></article>";
-    }).join("");
+      const parts = e.participants || [], n2 = parts.length;
+      const each = n2 ? fmt(Math.round(e.amountCents / n2)) : "";
+      const everyone = n2 === ids.length && parts.every((id) => ids.includes(id));
+      const receipt = e.hasReceipt && Store.receiptUrl(e.id) ? '<a href="' + esc(Store.receiptUrl(e.id)) + '" target="_blank" rel="noopener">Receipt</a> · ' : "";
+      const mine = parts.includes(me) || e.paidBy === me;
+      return '<details class="ls-row' + (mine ? " ls-me" : "") + hide + '" data-row="' + rk + '"' + (openRows.has(rk) ? " open" : "") + ">" +
+        '<summary><span class="ls-pic ls-tile">' + (CAT_EMOJI[e.category] || "🧾") + '</span><span class="ls-main"><b>' + esc(e.title) + "</b>" +
+        '<span class="ls-sub"><span class="ls-k">Paid by</span>' + av(e.paidBy) + "<span>" + esc(nameOf(e.paidBy)) + "</span>" + (e.date ? '<span class="ls-k"> · ' + esc(mmddOf(e.date)) + "</span>" : "") + "</span></span>" +
+        '<span class="ls-side"><span class="ls-amt">' + fmt(e.amountCents) + '</span><span class="ls-faces">' + stack(parts) + "</span></span></summary>" +
+        '<div class="ls-detail"><div class="chips">' + chips(parts) + "</div>" +
+        '<p class="meta">' + esc(catLabel(e.category)) + " · Split " + (everyone ? "between everyone" : "between " + n2 + " people") + " · " + each + " each</p>" +
+        '<p class="meta">' + receipt + del + "</p></div></details>";
+    }).join("") + "</section>";
   }
 
   function renderTransfers(transfers) {
+    const box = head("owe", ICON_SWAP, "To settle up", transfers.length + (transfers.length === 1 ? " payment" : " payments"));
     if (!transfers.length) {
-      $("transfers").innerHTML = '<li class="empty">Nobody owes anything right now.</li>';
+      $("transfers").innerHTML = box + '<p class="empty ls-empty">Nobody owes anything right now.</p></section>';
       return;
     }
-    $("transfers").innerHTML = transfers.map((t) =>
-      '<li class="' + (t.from === me || t.to === me ? "is-me" : "") + '"><span>' + who(t.from) + " pays " + who(t.to) + "</span>" +
-      '<span class="amt">' + fmt(t.amountCents) + "</span>" +
-      '<button class="btn btn-small" type="button" data-paid="' + esc(t.from) + "|" + esc(t.to) + "|" + t.amountCents + '">Mark paid</button></li>'
-    ).join("");
+    $("transfers").innerHTML = box + transfers.map((t) =>
+      '<div class="ls-row ls-static' + (t.from === me || t.to === me ? " ls-me" : "") + '">' +
+      '<span class="ls-faces ls-pair">' + av(t.from) + '<span class="ls-arrow">→</span>' + av(t.to) + "</span>" +
+      '<span class="ls-main"><b>' + esc(nameOf(t.from)) + " → " + esc(nameOf(t.to)) + '</b><span class="ls-sub">' + (t.from === me ? "You pay " + esc(nameOf(t.to)) : t.to === me ? esc(nameOf(t.from)) + " pays you" : esc(nameOf(t.from)) + " pays " + esc(nameOf(t.to))) + "</span></span>" +
+      '<span class="ls-side"><span class="ls-amt">' + fmt(t.amountCents) + "</span>" +
+      '<button class="btn btn-small" type="button" data-paid="' + esc(t.from) + "|" + esc(t.to) + "|" + t.amountCents + '">Mark paid</button></span></div>'
+    ).join("") + "</section>";
   }
 
   function renderBalances(bal) {
-    let html = "<thead><tr><th>Person</th><th>Paid</th><th>Share of bills</th><th>Paid back / got back</th><th>Balance</th></tr></thead><tbody>";
+    const rows = [];
     for (const p of people) {
       const b = bal[p.id];
       if (p.guest && !b.paid && !b.share && !b.sent && !b.received) continue;
-      const net = b.net;
-      const label = net > 0 ? "gets back " + fmt(net) : net < 0 ? "owes " + fmt(-net) : "even";
-      html += '<tr class="' + (p.id === me ? "is-me" : "") + '"><th scope="row">' + av(p.id) + esc(p.name) + "</th><td>" + fmt(b.paid) + "</td><td>" + fmt(b.share) + "</td><td>" +
-        fmt(b.sent) + " / " + fmt(b.received) + '</td><td class="' + (net < 0 ? "neg" : net > 0 ? "pos" : "") + '">' + label + "</td></tr>";
+      const net = b.net, rk = "bal|" + p.id;
+      const amt = net > 0 ? "+" + fmt(net) : net < 0 ? "−" + fmt(-net) : fmt(0);
+      const word = net > 0 ? "gets back" : net < 0 ? "owes" : "even";
+      rows.push('<details class="ls-row' + (p.id === me ? " ls-me" : "") + '" data-row="' + rk + '"' + (openRows.has(rk) ? " open" : "") + ">" +
+        '<summary><span class="ls-faces">' + av(p.id) + '</span><span class="ls-main"><b>' + esc(p.name) + '</b><span class="ls-sub"><span class="ls-k">Paid</span><span>' + fmt(b.paid) + '</span><span class="ls-k"> · Share</span><span>' + fmt(b.share) + "</span></span></span>" +
+        '<span class="ls-side"><span class="ls-bal ' + (net < 0 ? "neg" : net > 0 ? "pos" : "") + '">' + amt + '</span><span class="ls-bal-k">' + word + "</span></span></summary>" +
+        '<div class="ls-detail"><p class="meta">Paid for bills: ' + fmt(b.paid) + " · Share of bills: " + fmt(b.share) + "</p>" +
+        '<p class="meta">Paid back: ' + fmt(b.sent) + " · Got back: " + fmt(b.received) + "</p></div></details>");
     }
-    $("balances").innerHTML = html + "</tbody>";
+    $("balances").innerHTML = head("people", ICON_PEOPLE, "Per person", rows.length + " people") + rows.join("") + "</section>";
   }
 
   // ---------- Flights ----------
@@ -550,6 +574,48 @@ window.startTrip = function () {
     });
   }
 
+  // ---------- List cards (cars, rooms) ----------
+  const PERSON_SVG = '<svg class="ls-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5z"/></svg>';
+  const LIST_ICONS = {
+    car: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11h.5A1.5 1.5 0 0 1 21 12.5V17h-2v1.5a1 1 0 0 1-2 0V17H7v1.5a1 1 0 0 1-2 0V17H3v-4.5A1.5 1.5 0 0 1 4.5 11zm2.1 0h9.8l-1.1-3.4a1 1 0 0 0-.9-.6H9.1a1 1 0 0 0-.9.6z"/></svg>',
+    room: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h2v6h14a2 2 0 0 1 2 2v4h-2v-2H5v2H3zm5 1a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zm4 1h5a3 3 0 0 1 3 3h-8z"/></svg>'
+  };
+  const listHead = (kind, title, count) => '<section class="ls-card ls-' + kind + '"><header><span class="ls-icon">' + LIST_ICONS[kind] + "</span><h3>" + title + '</h3><span class="fl-count">' + count + "</span></header>";
+  // Up to 4 overlapping photos, then "+N".
+  const stack = (list) => {
+    const shown = list.length > 4 ? list.slice(0, 3) : list;
+    return shown.map((id) => av(id)).join("") + (list.length > 4 ? '<span class="fl-more-n">+' + (list.length - 3) + "</span>" : "");
+  };
+  // A simple side-view SUV, a different paint per car.
+  const PAINTS = ["#c9ced6", "#2b2f36", "#3b6fd1", "#b9463c", "#e7e3da", "#4b7a5a"];
+  const carPic = (i) => {
+    const c = PAINTS[i % PAINTS.length], dark = i % PAINTS.length === 1;
+    return '<svg viewBox="0 0 120 60" aria-hidden="true">' +
+      '<ellipse cx="60" cy="53" rx="52" ry="4" fill="rgba(0,0,0,0.12)"/>' +
+      '<path d="M8 40c0-6 3-9 9-10l14-3 12-11c3-3 6-4 11-4h28c5 0 8 2 11 5l9 10 8 2c5 1 8 4 8 9v6c0 2-1 3-3 3H11c-2 0-3-1-3-3z" fill="' + c + '"/>' +
+      '<path d="M45 17l-9 10h30V15H54c-4 0-7 0-9 2zM70 15v12h29l-7-8c-2-3-5-4-9-4z" fill="' + (dark ? "#5b6472" : "#1d2733") + '" opacity="0.85"/>' +
+      '<rect x="66" y="15" width="4" height="12" fill="' + c + '"/>' +
+      '<rect x="9" y="38" width="7" height="3" rx="1.5" fill="#f4d27a"/><rect x="104" y="37" width="7" height="3" rx="1.5" fill="#d9534f"/>' +
+      '<circle cx="31" cy="46" r="9" fill="#1b1e23"/><circle cx="31" cy="46" r="4.5" fill="#aab1bb"/>' +
+      '<circle cx="91" cy="46" r="9" fill="#1b1e23"/><circle cx="91" cy="46" r="4.5" fill="#aab1bb"/></svg>';
+  };
+  const bedCount = (beds) => {
+    const m = /(\d+)\s+(king|queen|double|single|twin|full)/i.exec(beds || "");
+    if (!m) return 0;
+    return /single|twin/i.test(m[2]) ? Number(m[1]) : Number(m[1]) * 2;
+  };
+  // A bed drawn from above: one wide bed, or two narrow ones.
+  const bedPic = (beds) => {
+    const two = /^\s*2\s+(single|twin)/i.test(beds || ""), wide = /king/i.test(beds || "") ? 1 : /queen/i.test(beds || "") ? 0.9 : 0.8;
+    const one = (x, w) => '<rect x="' + x + '" y="10" width="' + w + '" height="44" rx="5" fill="#fff" stroke="#c9d3e3" stroke-width="2"/>' +
+      '<rect x="' + x + '" y="10" width="' + w + '" height="10" rx="5" fill="#8fa9d9"/>' +
+      '<rect x="' + (x + 4) + '" y="22" width="' + (w - 8) + '" height="7" rx="3" fill="#e9eef7"/>' +
+      '<rect x="' + x + '" y="33" width="' + w + '" height="21" rx="5" fill="#b9cbee"/>';
+    if (two) return '<svg viewBox="0 0 120 60" aria-hidden="true">' + one(26, 30) + one(64, 30) + "</svg>";
+    const w = Math.round(64 * wide);
+    return '<svg viewBox="0 0 120 60" aria-hidden="true">' + one(60 - w / 2, w) + "</svg>";
+  };
+
   function renderRooms() {
     const a = T.airbnb;
     $("airbnb-title").textContent = (a.name || "Airbnb") + " rooms";
@@ -561,10 +627,16 @@ window.startTrip = function () {
     const each = a.total ? " (" + fmt(Math.round(a.total * 100)) + " total, about " + fmt(Math.round(a.total * 100 / ids.length)) + " each)" : "";
     meta.push("The Airbnb cost is split evenly between all " + ids.length + " of us" + each + ".");
     $("airbnb-meta").innerHTML = meta.join(" · ");
-    $("room-cards").innerHTML = a.rooms.map((r) =>
-      '<article class="card' + (r.people.includes(me) ? " card-me" : "") + '"><h3>' + esc(r.name) + '</h3><p class="meta">' + esc(r.beds) + (r.plan ? " · " + esc(r.plan) : "") + "</p>" +
-      '<div class="chips">' + chips(r.people) + "</div></article>"
-    ).join("");
+    $("room-cards").innerHTML = listHead("room", "Bedrooms", a.rooms.length + (a.rooms.length === 1 ? " room" : " rooms")) + a.rooms.map((r, i) => {
+      const rk = "room|" + i, cap = bedCount(r.beds);
+      return '<details class="ls-row' + (r.people.includes(me) ? " ls-me" : "") + '" data-row="' + rk + '"' + (openRows.has(rk) ? " open" : "") + ">" +
+        '<summary><span class="ls-pic ls-bed">' + bedPic(r.beds) + "</span>" +
+        '<span class="ls-main"><b>' + esc(r.name) + (r.people.includes(me) ? ' <em class="ls-tag">Yours</em>' : "") + "</b>" +
+        '<span class="ls-sub">' + esc(r.beds) + "</span></span>" +
+        '<span class="ls-side"><span class="ls-faces">' + stack(r.people) + "</span>" +
+        '<span class="ls-stats">' + PERSON_SVG + r.people.length + (cap ? "/" + cap : "") + "</span></span></summary>" +
+        '<div class="ls-detail"><div class="chips">' + chips(r.people) + "</div>" + (r.plan ? '<p class="meta">' + esc(r.plan) + "</p>" : "") + "</div></details>";
+    }).join("") + "</section>";
   }
 
   // "Thu Jan 21, 2:00 PM · Avis, SLC airport" -> { when: ms or null, day, time, place }
@@ -615,7 +687,7 @@ window.startTrip = function () {
 
   function renderCars() {
     const now = window.TRIP_NOW ? new Date(window.TRIP_NOW).getTime() : Date.now();
-    $("car-cards").innerHTML = T.cars.map((c, i) => {
+    $("car-cards").innerHTML = listHead("car", "Cars", T.cars.length + (T.cars.length === 1 ? " car" : " cars")) + T.cars.map((c, i) => {
       const up = parseRental(c.pickup), down = parseRental(c.dropoff);
       let status = "", statusCls = "";
       if (up && up.when) {
@@ -652,15 +724,25 @@ window.startTrip = function () {
           '<div class="car-actions"><button class="btn btn-small btn-solid" type="button" data-carbill="' + i + '">Upload rental or gas receipt</button>' +
           '<button class="btn btn-small" type="button" data-carmanual="' + i + '">Add by hand</button></div></div>'
         : "";
-      return '<article class="card car-card' + (c.people.includes(me) ? " card-me" : "") + '" data-carcard="' + i + '">' +
-        '<div class="car-head"><span class="car-name">' + CAR_SVG + esc(c.name) + '</span><span class="car-status ' + statusCls + '">' + esc(status) + "</span></div>" +
-        (c.note ? '<p class="car-vehicle">' + esc(c.note) + "</p>" : "") +
+      const parts = (c.note || "").split(" · ");
+      const model = parts.length > 1 ? parts[0] : "";
+      const noteRest = parts.length > 1 ? parts.slice(1).join(" · ") : (c.note || "");
+      const driverHtml = c.driver && c.people.includes(c.driver) ? av(c.driver) + "<span>" + esc(nameOf(c.driver)) + "</span>" : "<span>TBD</span>";
+      const faces = stack(c.people);
+      const rk = "car|" + i;
+      return '<details class="ls-row car-card' + (c.people.includes(me) ? " ls-me" : "") + '" data-carcard="' + i + '" data-row="' + rk + '"' + (openRows.has(rk) ? " open" : "") + ">" +
+        '<summary><span class="ls-pic">' + carPic(i) + "</span>" +
+        '<span class="ls-main"><b>' + esc(c.name) + (model ? ' <em>' + esc(model) + "</em>" : "") + "</b>" +
+        '<span class="ls-sub"><span class="ls-k">Driver</span>' + driverHtml + "</span></span>" +
+        '<span class="ls-side"><span class="ls-faces">' + faces + "</span>" +
+        '<span class="ls-stats">' + PERSON_SVG + c.people.length + "/" + seats + '<span class="car-status ' + statusCls + '">' + esc(status) + "</span></span></span></summary>" +
+        '<div class="ls-detail">' + (noteRest ? '<p class="car-vehicle">' + esc(noteRest) + "</p>" : "") +
         '<div class="pass"><div class="pass-body">' + end("Pick up", up, false) +
         '<div class="pass-mid">' + (span ? "<span>" + span + "</span>" : "") + '<div class="pass-line"><i></i>' + CAR_SVG + "</div></div>" +
         end("Drop off", down, true) + "</div></div>" + placeLine +
         '<div class="seats-head"><span>Seats' + (c.plan ? " · " + esc(c.plan) : "") + '</span><span>' + c.people.length + " of " + seats + " taken</span></div>" +
-        '<div class="seats">' + seatHtml + "</div>" + switchHtml + costs + "</article>";
-    }).join("");
+        '<div class="seats">' + seatHtml + "</div>" + switchHtml + costs + "</div></details>";
+    }).join("") + "</section>";
   }
 
   const sameSet = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
@@ -744,6 +826,14 @@ window.startTrip = function () {
 
     $("manual-btn").addEventListener("click", () => { pendingImage = null; billContext = null; openBill({}); });
     $("receipt-label").addEventListener("click", () => { billContext = null; });
+    $("bill-list").addEventListener("click", (ev) => {
+      const sa = ev.target.closest("[data-seeall]");
+      if (sa) { seeAll.has("bills") ? seeAll.delete("bills") : seeAll.add("bills"); renderBills(); }
+    });
+    for (const box of ["car-cards", "room-cards", "bill-list", "balances"]) $(box).addEventListener("toggle", (ev) => {
+      const r = ev.target.closest && ev.target.closest("[data-row]");
+      if (r) r.open ? openRows.add(r.dataset.row) : openRows.delete(r.dataset.row);
+    }, true);
     $("flight-timeline").addEventListener("toggle", (ev) => {
       const r = ev.target.closest && ev.target.closest("[data-row]");
       if (r) r.open ? openRows.add(r.dataset.row) : openRows.delete(r.dataset.row);
