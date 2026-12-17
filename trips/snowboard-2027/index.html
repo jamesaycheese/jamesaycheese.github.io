@@ -8,7 +8,7 @@
 <meta name="description" content="Rooms, cars and shared bills for our snowboard trip.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../css/style.css?v=6">
-<link rel="stylesheet" href="../shared/trip.css?v=4">
+<link rel="stylesheet" href="../shared/trip.css?v=6">
 </head>
 <body>
 <header class="site-header">
@@ -61,12 +61,39 @@
     </section>
 
     <nav class="tabs wrap" aria-label="Trip sections">
+      <a href="#flights">Flights</a>
+      <a href="#cars">Cars</a>
       <a href="#bills">Bills</a>
       <a href="#settle">Who owes whom</a>
-      <a href="#flights">Flights</a>
       <a href="#rooms">Rooms</a>
-      <a href="#cars">Cars</a>
     </nav>
+
+    <section class="trip-section" id="flights">
+      <div class="wrap">
+        <div class="section-head"><h2>Flights</h2></div>
+        <p class="lead">Who lands when, so we can plan airport pickups. Times are local (Chicago is 1 hour ahead of Salt Lake City).</p>
+        <div class="add-bar">
+          <label class="btn btn-solid upload-btn">
+            <input id="flight-input" type="file" accept="image/*" hidden>
+            Upload your flight screenshot
+          </label>
+          <button class="btn" id="flight-manual-btn" type="button">Add a flight by hand</button>
+        </div>
+        <p id="flight-status" class="ai-status" hidden></p>
+        <p class="hint flight-privacy">The screenshot is only read, never saved, and names on it are never shown.</p>
+        <div id="flight-timeline"></div>
+        <h3 class="sub">Flight details</h3>
+        <div class="cards" id="flight-cards"></div>
+      </div>
+    </section>
+
+    <section class="trip-section" id="cars">
+      <div class="wrap">
+        <div class="section-head"><h2>Cars</h2></div>
+        <p class="lead">Grouped by flight times. Each car's rental, gas and parking are split only between the people in that car. Upload them right on the car below.</p>
+        <div class="cards" id="car-cards"></div>
+      </div>
+    </section>
 
     <section class="trip-section" id="bills">
       <div class="wrap">
@@ -95,23 +122,6 @@
       </div>
     </section>
 
-    <section class="trip-section" id="flights">
-      <div class="wrap">
-        <div class="section-head"><h2>Flights</h2></div>
-        <p class="lead">Who is on the same flight. Times are local (Chicago is 1 hour ahead of Salt Lake City).</p>
-        <div class="add-bar">
-          <label class="btn btn-solid upload-btn">
-            <input id="flight-input" type="file" accept="image/*" hidden>
-            Upload your flight screenshot
-          </label>
-          <button class="btn" id="flight-manual-btn" type="button">Add a flight by hand</button>
-        </div>
-        <p id="flight-status" class="ai-status" hidden></p>
-        <p class="hint flight-privacy">The screenshot is only read, never saved, and names on it are never shown.</p>
-        <div class="cards" id="flight-cards"></div>
-      </div>
-    </section>
-
     <section class="trip-section" id="rooms">
       <div class="wrap">
         <div class="section-head"><h2 id="airbnb-title">Airbnb rooms</h2></div>
@@ -120,13 +130,6 @@
       </div>
     </section>
 
-    <section class="trip-section" id="cars">
-      <div class="wrap">
-        <div class="section-head"><h2>Cars</h2></div>
-        <p class="lead">Grouped by flight times. Each car's rental, gas and parking are split only between the people in that car. Upload them right on the car below.</p>
-        <div class="cards" id="car-cards"></div>
-      </div>
-    </section>
   </div>
 </main>
 
@@ -245,7 +248,7 @@
 
 <script src="config.js?v=6"></script>
 <script src="../shared/split.js?v=2"></script>
-<script src="../shared/trip.js?v=6"></script>
+<script src="../shared/trip.js?v=7"></script>
 <script src="../shared/boot.js?v=1"></script>
 </body>
 </html>
