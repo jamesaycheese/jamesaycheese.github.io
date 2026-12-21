@@ -26,6 +26,9 @@ export default {
     if (isAdminWrite) {
       const admin = request.headers.get("X-Admin-Code") || "";
       if (!env.ADMIN_CODE || !timingSafeEqual(admin, env.ADMIN_CODE)) return json({ error: "Wrong admin code" }, 401, cors);
+    } else if (request.method === "GET" && env.ADMIN_CODE && request.headers.get("X-Admin-Code")) {
+      // The admin code can also read (used to copy the trip into the ReceiptFam app).
+      if (!timingSafeEqual(request.headers.get("X-Admin-Code"), env.ADMIN_CODE)) return json({ error: "Wrong admin code" }, 401, cors);
     } else if (!expected || !timingSafeEqual(code, expected)) {
       return json({ error: "Wrong trip code" }, 401, cors);
     }
