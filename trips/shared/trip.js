@@ -140,6 +140,14 @@ window.startTrip = function () {
     $("faces").addEventListener("click", () => $("who-wrap").classList.remove("picking"));
     // Phones: flight detail cards start folded; bottom bar shows where you are.
     // Highlight the tab for the section you're looking at (the last one whose top has passed a third of the screen).
+    // Phones: the same topics also sit at the top and stay there while you scroll.
+    const bottomTabs = document.querySelector(".tabs");
+    if (bottomTabs && !document.querySelector(".tabs-top")) {
+      const top = bottomTabs.cloneNode(true);
+      top.classList.add("tabs-top");
+      top.setAttribute("aria-label", "Trip sections (top)");
+      bottomTabs.parentNode.insertBefore(top, bottomTabs);
+    }
     const tabLinks = Array.from(document.querySelectorAll(".tabs a"));
     let tabTick = 0;
     const markTab = () => {
@@ -150,11 +158,17 @@ window.startTrip = function () {
         if (sec && !sec.hidden && sec.getBoundingClientRect().top <= innerHeight / 3) cur = a;
       }
       if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = tabLinks[tabLinks.length - 1];
-      tabLinks.forEach((a) => a.classList.toggle("on", a === cur));
+      lightTab(cur);
     };
+    function lightTab(cur) {
+      const h = cur && cur.getAttribute("href");
+      tabLinks.forEach((a) => a.classList.toggle("on", !!h && a.getAttribute("href") === h));
+      const t = h && document.querySelector('.tabs-top a.on');
+      if (t && t.parentNode.scrollWidth > t.parentNode.clientWidth) t.parentNode.scrollTo({ left: t.offsetLeft - 12, behavior: "smooth" });
+    }
     let tabHold = 0; // after a tap, keep that tab lit while the page scrolls there
     addEventListener("scroll", () => { if (!tabTick && Date.now() > tabHold) tabTick = requestAnimationFrame(markTab); }, { passive: true });
-    for (const a of tabLinks) a.addEventListener("click", () => { tabHold = Date.now() + 1200; tabLinks.forEach((x) => x.classList.toggle("on", x === a)); });
+    for (const a of tabLinks) a.addEventListener("click", () => { tabHold = Date.now() + 1200; lightTab(a); });
 
     if (DEMO) {
       const note = $("mode-note");

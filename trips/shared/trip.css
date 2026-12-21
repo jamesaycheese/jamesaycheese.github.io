@@ -507,3 +507,19 @@ dialog legend { font-weight: 600; padding-inline: 0.3rem; }
 .car-driver { display: flex; align-items: center; gap: 0.6rem; margin: 0.7rem 0 0.2rem; }
 .car-driver > span { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
 .car-driver select { flex: 1; max-width: 260px; font: inherit; font-size: 1rem; padding: 0.5rem 0.7rem; border: 1px solid var(--line); border-radius: 10px; background: var(--white); color: var(--ink); }
+
+/* Top topic bar on phones (the bottom bar stays too) */
+.tabs-top { display: none !important; }
+@media (max-width: 640px) {
+  .tabs.tabs-top { display: flex !important; position: sticky; top: 0; bottom: auto; z-index: 40; width: auto; max-width: none; margin: 0 calc(50% - 50vw); justify-content: flex-start; gap: 0.3rem; padding: 0.45rem 0.6rem; overflow-x: auto; scrollbar-width: none; border-top: 0; border-bottom: 1px solid var(--line); box-shadow: 0 4px 12px rgba(0,0,0,0.05); background: rgba(255,255,255,0.97); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  .tabs.tabs-top::-webkit-scrollbar { display: none; }
+  .tabs.tabs-top a, .tabs.tabs-top .tab-me { flex: 1 0 auto; justify-content: center; flex-direction: row; gap: 0.25rem; padding: 0.35rem 0.5rem; border: 1px solid var(--line); border-radius: 999px; background: var(--white); font-size: 0.85rem; color: var(--ink); white-space: nowrap; }
+  .tabs.tabs-top svg { display: none; }
+  .tabs.tabs-top a { font-size: 0.8rem; }
+  .tabs.tabs-top a.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  html { scroll-padding-top: 3.6rem; }
+}
+@media (max-width: 640px) {
+  .tabs:not(.tabs-top) { width: auto; }
+  .tabs.tabs-top { width: 100vw; margin: 0 calc(50% - 50vw); box-sizing: border-box; }
+}
