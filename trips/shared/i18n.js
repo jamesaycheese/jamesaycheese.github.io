@@ -43,7 +43,7 @@
     "Everything fits": "全部装得下", "Tight fit": "刚好装下", "Doesn't fit": "装不下", "Bags don't fit": "行李装不下",
     "No room for more people or bags": "没有空间再加人或行李", "Car type": "车型", "Your bags": "你的行李",
     "Ski or snowboard bags": "滑雪板 / 单板包", "Big suitcases": "大行李箱", "One fewer": "减一个", "One more": "加一个",
-    "Returning the car": "还车", "Return time": "还车时间", "Drive time (min)": "车程（分钟）", "Save": "保存", "Use map estimate": "用地图估算",
+    "Returning the car": "还车", "Return time": "还车时间", "Drive time (min)": "车程（分钟）", "Save": "保存", "Use map estimate": "用地图估算", "Map estimate for normal traffic. Leave earlier if it snows": "地图估算（正常路况），下雪请提早出发",
     "Add the return time below to see when to leave": "在下面填还车时间，就能看到几点出发",
     "Couldn't find the drive time. Type it in below.": "找不到车程，请在下面手动填写。",
     "Where we stay": "住的地方", "Address": "地址", "Street, city, state": "街道、城市、州", "Map": "地图", "Change": "修改",

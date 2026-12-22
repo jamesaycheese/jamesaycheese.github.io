@@ -873,6 +873,7 @@ window.startTrip = function () {
     const ret = typedRet || (down && hhmm(down.time));
     if (d && d.minutes != null) {
       items.push({ html: "Drive from where we stay: about " + durTxt(d.minutes) + (d.manual ? " (typed in)" : "") });
+      if (!d.manual) items.push({ html: "Map estimate for normal traffic. Leave earlier if it snows" });
       if (ret) {
         const lb = Luggage.leaveBy(ret, d.minutes);
         if (lb) items.push({ html: "Leave by " + ampm(lb.time) + (lb.dayBefore ? " the night before" : ""), cls: "key" });
