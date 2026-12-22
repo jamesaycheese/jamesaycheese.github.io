@@ -866,6 +866,19 @@ window.startTrip = function () {
       '<label class="car-driver"><span>Car type</span><select data-cartype="' + i + '">' + opts + "</select></label>" + mine + "</div>";
   }
 
+  // Drive from the pick-up spot to where we stay, and when you'd get there.
+  function pickupDriveItems(c, up) {
+    const d = lodging && lodging.pickupDrive && lodging.pickupDrive[c.name];
+    if (!up || !d || d.minutes == null) return [];
+    const items = [{ html: "Drive to where we stay: about " + durTxt(d.minutes) + " (normal traffic)" }];
+    const start = toMin(up.time);
+    if (start != null) {
+      const t = Math.ceil((start + d.minutes) / 5) * 5, h = Math.floor(t / 60);
+      if (h < 24) items.push({ html: "Get there around " + ampm(String(h).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0")) + " if you drive off at pick-up time" });
+    }
+    return items;
+  }
+
   function leaveBlock(c, i, down) {
     const items = [];
     const d = lodging && lodging.drive && lodging.drive[c.name];
@@ -906,7 +919,7 @@ window.startTrip = function () {
       (editing ? '<form id="lodging-form" class="drive-form"><label class="grow"><span>Address</span><input id="lodging-address" type="text" autocomplete="street-address" placeholder="Street, city, state" value="' + esc(a || "") + '"></label><button class="btn btn-small btn-solid" type="submit">Save</button></form>' +
         '<label class="btn btn-small upload-btn lodging-photo-btn"><input id="lodging-photo" type="file" accept="image/*" hidden>Or upload a booking screenshot</label>' : "") +
       (lodgingNote ? '<p class="ai-status">' + esc(lodgingNote) + "</p>" : "") +
-      bullets([{ html: "Used to work out the drive to each car's return spot" }, { html: "Anyone on the trip can add or change it" }]) + "</div>";
+      bullets([{ html: "Used to work out the drive from each car's pick-up spot and to its return spot" }, { html: "Anyone on the trip can add or change it" }]) + "</div>";
   }
 
   function renderCars() {
@@ -929,7 +942,7 @@ window.startTrip = function () {
         (r ? '<b class="pass-time">' + esc(r.time || (r.day ? r.day.split(",")[0] : "TBD")) + '</b><span class="pass-code">' + esc(r.time ? r.day : r.day ? r.day.split(", ").slice(1).join(", ") : "") + "</span>"
            : '<b class="pass-time tbd">TBD</b><span class="pass-code"></span>') + "</div>";
       const places = [up && up.place, down && down.place].filter(Boolean);
-      const placeLine = bullets([up && up.place ? { html: "Pick up: " + esc(up.place) } : null, down && down.place ? { html: "Return: " + esc(down.place) } : null].filter(Boolean));
+      const placeLine = bullets([up && up.place ? { html: "Pick up: " + esc(up.place) } : null].concat(pickupDriveItems(c, up), [down && down.place ? { html: "Return: " + esc(down.place) } : null]).filter(Boolean));
       // Seats: a seat per person (driver first), then empty seats.
       const seats = Math.max(c.seats || 0, c.people.length);
       const order = c.driver && c.people.includes(c.driver) ? [c.driver].concat(c.people.filter((p) => p !== c.driver)) : c.people.slice();
