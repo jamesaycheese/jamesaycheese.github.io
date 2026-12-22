@@ -177,7 +177,7 @@ export class Trip extends DurableObject {
       const body = await request.json();
       const address = String(body && body.address || "").trim().slice(0, 300);
       const old = (await store.get("lodging")) || { drive: {} };
-      const lodging = { address, updatedAt: new Date().toISOString(), drive: {}, returns: old.returns || {} };
+      const lodging = { address, updatedAt: new Date().toISOString(), drive: {}, pickupDrive: {}, returns: old.returns || {} };
       // Keep drive times people typed themselves; work out the rest.
       for (const [car, d] of Object.entries(old.drive || {})) if (d && d.manual) lodging.drive[car] = d;
       if (address) {
@@ -189,6 +189,12 @@ export class Trip extends DurableObject {
           const to = place ? await geocodePlace(place) : null;
           const minutes = from && to ? await driveMinutes(from, to) : null;
           lodging.drive[c.name] = { minutes, manual: false, to: place || "" };
+        }
+        // Drive from each car's pick-up spot to where we stay.
+        for (const c of setup.cars || []) {
+          const place = rentalPlace(c.pickup);
+          const at = place ? await geocodePlace(place) : null;
+          lodging.pickupDrive[c.name] = { minutes: from && at ? await driveMinutes(at, from) : null, from: place || "" };
         }
       }
       await store.put("lodging", lodging);
