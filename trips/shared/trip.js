@@ -867,15 +867,24 @@ window.startTrip = function () {
   }
 
   // Drive from the pick-up spot to where we stay, and when you'd get there.
+  // Same rule as the app (TripCore ArriveAt): pick-up time + 30 min at the counter + drive, rounded up to 5 min.
+  const PICKUP_BUFFER = 30;
   function pickupDriveItems(c, up) {
     const d = lodging && lodging.pickupDrive && lodging.pickupDrive[c.name];
     if (!up || !d || d.minutes == null) return [];
     const items = [{ html: "Drive to where we stay: about " + durTxt(d.minutes) + " (normal traffic)" }];
     const start = toMin(up.time);
-    if (start != null) {
-      const t = Math.ceil((start + d.minutes) / 5) * 5, h = Math.floor(t / 60);
-      if (h < 24) items.push({ html: "Get there around " + ampm(String(h).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0")) + " if you drive off at pick-up time" });
-    }
+    if (start == null) { items.push({ html: "Add the pick-up time to see when you'll arrive" }); return items; }
+    let t = start + PICKUP_BUFFER + d.minutes;
+    t += (5 - t % 5) % 5;
+    const nextDay = t >= 24 * 60;
+    if (nextDay) t -= 24 * 60;
+    const hm = String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0");
+    items.push({ html: "Arrive around " + ampm(hm) + (nextDay ? " the next day" : ""), cls: "key" });
+    items.push({ html: "Includes " + PICKUP_BUFFER + " min to get the car" });
+    const ciText = (/(\d{1,2}:\d{2}\s*[AP]M)/i.exec((T.airbnb && T.airbnb.checkIn) || "") || [])[1];
+    const ci = ciText != null ? toMin(ciText.toUpperCase().replace(/\s*([AP]M)/, " $1")) : null;
+    if (ci != null && !nextDay && t < ci) items.push({ html: "Check-in is " + ampm(hhmm(ciText.toUpperCase().replace(/\s*([AP]M)/, " $1"))), cls: "warn" });
     return items;
   }
 
