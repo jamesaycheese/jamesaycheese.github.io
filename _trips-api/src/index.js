@@ -3,6 +3,7 @@
 //         /flights, /flights/<id>, /read-flight, /setup (trip details; PUT needs ADMIN_CODE),
 //         /car-moves (people switching cars themselves)
 //         /car-drivers (who drives each car, picked on the page)
+//         /extras, /bags, /car-type, /lodging, /drive, /read-lodging (luggage check and drive time to return the car)
 // Cloudflare Worker + one Durable Object (strongly consistent storage, free plan OK).
 import { DurableObject } from "cloudflare:workers";
 import Anthropic from "@anthropic-ai/sdk";
@@ -38,6 +39,10 @@ export default {
       if (rest === "/read-flight" && request.method === "POST") {
         const body = await request.json();
         return json(await readFlight(env, body), 200, cors);
+      }
+      if (rest === "/read-lodging" && request.method === "POST") {
+        const body = await request.json();
+        return json(await readLodging(env, body), 200, cors);
       }
       // Everything else is storage: each trip has its own Trip object.
       const stub = env.TRIP.get(env.TRIP.idFromName("trip:" + slug));
@@ -140,6 +145,80 @@ export class Trip extends DurableObject {
       if (driver) drivers[car] = driver; else drivers[car] = "";
       await store.put("cardrivers", drivers);
       return json({ drivers });
+    }
+
+    // Luggage and lodging: bags per person, car type per car, where we stay and the drive to each car's return spot.
+    if (parts[1] === "extras" && parts.length === 2 && request.method === "GET") {
+      return json({ bags: (await store.get("bags")) || {}, carTypes: (await store.get("cartypes")) || {}, lodging: (await store.get("lodging")) || null });
+    }
+    if (parts[1] === "bags" && parts.length === 2 && request.method === "POST") {
+      const body = await request.json();
+      const setup = (await store.get("setup")) || {};
+      const person = String(body && body.person || "");
+      if (!(setup.people || []).some((p) => p.id === person)) return json({ error: "Unknown person" }, 400);
+      const n = (v) => { const x = Number(v); if (!Number.isInteger(x) || x < 0 || x > 6) throw httpError(400, "Bags must be 0 to 6"); return x; };
+      const bags = (await store.get("bags")) || {};
+      bags[person] = { ski: n(body.ski), suitcases: n(body.suitcases) };
+      await store.put("bags", bags);
+      return json({ bags });
+    }
+    if (parts[1] === "car-type" && parts.length === 2 && request.method === "POST") {
+      const body = await request.json();
+      const setup = (await store.get("setup")) || {};
+      const car = String(body && body.car || ""), type = String(body && body.body || "");
+      if (!(setup.cars || []).some((c) => c.name === car)) return json({ error: "No such car" }, 400);
+      if (type && !CAR_BODIES.includes(type)) return json({ error: "Unknown car type" }, 400);
+      const types = (await store.get("cartypes")) || {};
+      if (type) types[car] = type; else delete types[car];
+      await store.put("cartypes", types);
+      return json({ carTypes: types });
+    }
+    if (parts[1] === "lodging" && parts.length === 2 && request.method === "POST") {
+      const body = await request.json();
+      const address = String(body && body.address || "").trim().slice(0, 300);
+      const old = (await store.get("lodging")) || { drive: {} };
+      const lodging = { address, updatedAt: new Date().toISOString(), drive: {}, returns: old.returns || {} };
+      // Keep drive times people typed themselves; work out the rest.
+      for (const [car, d] of Object.entries(old.drive || {})) if (d && d.manual) lodging.drive[car] = d;
+      if (address) {
+        const setup = (await store.get("setup")) || {};
+        const from = await geocode(address);
+        for (const c of setup.cars || []) {
+          if (lodging.drive[c.name]) continue;
+          const place = rentalPlace(c.dropoff);
+          const to = place ? await geocodePlace(place) : null;
+          const minutes = from && to ? await driveMinutes(from, to) : null;
+          lodging.drive[c.name] = { minutes, manual: false, to: place || "" };
+        }
+      }
+      await store.put("lodging", lodging);
+      return json({ lodging });
+    }
+    if (parts[1] === "drive" && parts.length === 2 && request.method === "POST") {
+      const body = await request.json();
+      const setup = (await store.get("setup")) || {};
+      const car = String(body && body.car || "");
+      if (!(setup.cars || []).some((c) => c.name === car)) return json({ error: "No such car" }, 400);
+      const lodging = (await store.get("lodging")) || { address: "", drive: {} };
+      lodging.drive = lodging.drive || {};
+      lodging.returns = lodging.returns || {};
+      if (body && "minutes" in body) {
+        const m = body.minutes;
+        if (m === null || m === "") delete lodging.drive[car];
+        else {
+          const x = Number(m);
+          if (!Number.isInteger(x) || x < 0 || x > 600) return json({ error: "Minutes must be 0 to 600" }, 400);
+          lodging.drive[car] = { minutes: x, manual: true, to: (lodging.drive[car] || {}).to || "" };
+        }
+      }
+      if (body && "returnAt" in body) {
+        const r = String(body.returnAt || "");
+        if (!r) delete lodging.returns[car];
+        else if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(r)) return json({ error: "Return time must be HH:MM" }, 400);
+        else lodging.returns[car] = r;
+      }
+      await store.put("lodging", lodging);
+      return json({ lodging });
     }
 
     // Flights: one record per upload. The screenshot itself is never stored (it has legal names).
@@ -341,6 +420,77 @@ async function readFlight(env, body) {
     back: validateLeg(r.back),
     passengerCount: Number.isInteger(r.passengerCount) ? r.passengerCount : 0
   };
+}
+
+
+// ---------- Drive time (OpenStreetMap: Nominatim to find places, OSRM for the drive) ----------
+const CAR_BODIES = ["sedan", "compact", "suv", "large_suv", "minivan", "pickup", "van", "coupe", "convertible", "wagon", "ev"];
+const OSM_HEADERS = { "User-Agent": "snowboard-trip-site/1.0 (trip planner)", "Accept-Language": "en" };
+// "Mon Jan 25 2:00 PM · Avis, SLC airport" -> "Avis, SLC airport"
+function rentalPlace(text) {
+  const parts = String(text || "").split(" · ");
+  return (parts.length > 1 ? parts.slice(1).join(" · ") : parts[0] || "").trim();
+}
+async function geocode(q) {
+  try {
+    const r = await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + encodeURIComponent(q), { headers: OSM_HEADERS });
+    if (!r.ok) return null;
+    const a = await r.json();
+    return a && a[0] ? { lat: Number(a[0].lat), lon: Number(a[0].lon) } : null;
+  } catch { return null; }
+}
+// Rental desks are often written like "Avis, Salt Lake City airport (SLC)": try the text, then the airport.
+async function geocodePlace(place) {
+  const code = /\(([A-Z]{3})\)/.exec(place) || /\b([A-Z]{3})\b(?=[^a-z]*airport)/i.exec(place) || /\b([A-Z]{3}) airport/i.exec(place);
+  const tries = [place.replace(/\([A-Z]{3}\)/g, "").trim()];
+  if (code) tries.push(code[1].toUpperCase() + " airport", code[1].toUpperCase() + " International Airport");
+  if (/airport/i.test(place)) tries.push(place.replace(/^[^,]*,\s*/, ""));
+  for (const t of tries) { const g = t && await geocode(t); if (g) return g; }
+  return null;
+}
+async function driveMinutes(a, b) {
+  try {
+    const r = await fetch("https://router.project-osrm.org/route/v1/driving/" + a.lon + "," + a.lat + ";" + b.lon + "," + b.lat + "?overview=false", { headers: OSM_HEADERS });
+    if (!r.ok) return null;
+    const d = await r.json();
+    const sec = d && d.routes && d.routes[0] && d.routes[0].duration;
+    return Number.isFinite(sec) ? Math.max(1, Math.round(sec / 60)) : null;
+  } catch { return null; }
+}
+
+async function readLodging(env, body) {
+  if (!body || typeof body.data !== "string" || !body.data) throw httpError(400, "Missing photo");
+  if (body.data.length > MAX_IMAGE_B64) throw httpError(413, "Photo is too large");
+  const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
+  const response = await client.beta.messages.create({
+    model: "claude-opus-5-5",
+    max_tokens: 2000,
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default",
+    output_config: {
+      effort: "low",
+      format: {
+        type: "json_schema",
+        schema: {
+          type: "object",
+          properties: {
+            readable: { type: "boolean", description: "false if this is not a booking, listing or map showing where we stay" },
+            address: { type: "string", description: "Full street address of the place, with city and state, or empty if not shown" }
+          },
+          required: ["readable", "address"],
+          additionalProperties: false
+        }
+      }
+    },
+    system: "You read screenshots of lodging bookings (Airbnb, hotel, VRBO) for friends planning a trip. Return only the property's street address. Never output guest names, confirmation codes, door codes or Wi-Fi passwords.",
+    messages: [{ role: "user", content: [
+      { type: "image", source: { type: "base64", media_type: safeMediaType(body.mediaType), data: body.data } },
+      { type: "text", text: "What is the address of this place?" }
+    ] }]
+  });
+  if (response.stop_reason === "refusal") return { readable: false, address: "" };
+  const r = JSON.parse(response.content.filter((b) => b.type === "text").map((b) => b.text).join(""));
+  return { readable: !!r.readable, address: String(r.address || "").slice(0, 300) };
 }
 
 function corsHeaders(request, env) {
