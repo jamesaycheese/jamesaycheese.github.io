@@ -448,13 +448,18 @@ async function geocodePlace(place) {
   for (const t of tries) { const g = t && await geocode(t); if (g) return g; }
   return null;
 }
+// OSRM's free car profile runs about 25% slow on these Utah routes: SLC airport to
+// Park City comes back as 53 min, while Uber's trip average is 42 min and Visit Park
+// City says 35. Scale it to normal-traffic times; the page says to add time for snow.
+const OSRM_TO_TRAFFIC = 0.8;
+
 async function driveMinutes(a, b) {
   try {
     const r = await fetch("https://router.project-osrm.org/route/v1/driving/" + a.lon + "," + a.lat + ";" + b.lon + "," + b.lat + "?overview=false", { headers: OSM_HEADERS });
     if (!r.ok) return null;
     const d = await r.json();
     const sec = d && d.routes && d.routes[0] && d.routes[0].duration;
-    return Number.isFinite(sec) ? Math.max(1, Math.round(sec / 60)) : null;
+    return Number.isFinite(sec) ? Math.max(1, Math.round(sec * OSRM_TO_TRAFFIC / 60)) : null;
   } catch { return null; }
 }
 
