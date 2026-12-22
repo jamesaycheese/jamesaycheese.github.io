@@ -10,7 +10,9 @@ var KAI_BOOK = {
     2: 'https://www.amazon.com/dp/B0HV5WWCRX',
     3: 'https://www.amazon.com/dp/B0HV61VT3Q',
     4: 'https://www.amazon.com/dp/B0HW1JRZKL',
-    5: 'https://www.amazon.com/dp/B0HW2XXT16'
+    5: 'https://www.amazon.com/dp/B0HW2XXT16',
+    6: 'https://www.amazon.com/dp/B0HX834QB3',
+    7: 'https://www.amazon.com/dp/B0HX839P6B'
   }
 };
 
