@@ -64,12 +64,22 @@ window.startTrip = function () {
       moveCar: (person, to) => call("/car-moves", { method: "POST", body: { person, to } }).then((d) => d.moves),
       listDrivers: () => call("/car-drivers").then((d) => d.drivers),
       setDriver: (car, driver) => call("/car-drivers", { method: "POST", body: { car, driver } }).then((d) => d.drivers),
+      getExtras: () => call("/extras"),
+      setBags: (person, ski, suitcases) => call("/bags", { method: "POST", body: { person, ski, suitcases } }).then((d) => d.bags),
+      setCarType: (car, body) => call("/car-type", { method: "POST", body: { car, body } }).then((d) => d.carTypes),
+      setLodging: (address) => call("/lodging", { method: "POST", body: { address } }).then((d) => d.lodging),
+      setDrive: (car, patch) => call("/drive", { method: "POST", body: Object.assign({ car }, patch) }).then((d) => d.lodging),
+      readLodging: (image) => call("/read-lodging", { method: "POST", body: image }),
       receiptUrl: (id) => base + "/receipts/" + encodeURIComponent(id) + "?code=" + encodeURIComponent(code)
     };
   }
 
   function demoStore() {
     const DKEY = KEY + ".demo.entries";
+    const demoExtras = (fn) => {
+      const x = JSON.parse(localStorage.getItem(DKEY + ".extras") || '{"bags":{},"carTypes":{},"lodging":null}');
+      fn(x); localStorage.setItem(DKEY + ".extras", JSON.stringify(x)); return x;
+    };
     const load = () => JSON.parse(localStorage.getItem(DKEY) || "[]");
     const save = (list) => localStorage.setItem(DKEY, JSON.stringify(list));
     return {
@@ -107,6 +117,18 @@ window.startTrip = function () {
         const d = JSON.parse(localStorage.getItem(DKEY + ".drivers") || "{}");
         d[car] = driver; localStorage.setItem(DKEY + ".drivers", JSON.stringify(d)); return d;
       },
+      getExtras: async () => JSON.parse(localStorage.getItem(DKEY + ".extras") || '{"bags":{},"carTypes":{},"lodging":null}'),
+      setBags: async (person, ski, suitcases) => demoExtras((x) => { x.bags[person] = { ski, suitcases }; }).bags,
+      setCarType: async (car, body) => demoExtras((x) => { if (body) x.carTypes[car] = body; else delete x.carTypes[car]; }).carTypes,
+      // Demo mode has no map service: the drive time stays empty until someone types it.
+      setLodging: async (address) => demoExtras((x) => { const keep = {}; for (const [k, v] of Object.entries((x.lodging || {}).drive || {})) if (v.manual) keep[k] = v; x.lodging = { address, drive: keep, returns: (x.lodging || {}).returns || {} }; }).lodging,
+      setDrive: async (car, patch) => demoExtras((x) => {
+        const l = x.lodging = x.lodging || { address: "", drive: {} };
+        l.drive = l.drive || {}; l.returns = l.returns || {};
+        if ("minutes" in patch) { if (patch.minutes === null || patch.minutes === "") delete l.drive[car]; else l.drive[car] = { minutes: Number(patch.minutes), manual: true }; }
+        if ("returnAt" in patch) { if (!patch.returnAt) delete l.returns[car]; else l.returns[car] = patch.returnAt; }
+      }).lodging,
+      readLodging: async () => { throw new Error("Reading photos is off in demo mode."); },
       receiptUrl: () => ""
     };
   }
@@ -210,7 +232,9 @@ window.startTrip = function () {
   async function load() {
     try {
       let moves;
-      [entries, uploadedFlights, moves, drivers] = await Promise.all([Store.list(), Store.listFlights().catch(() => []), Store.listCarMoves().catch(() => ({})), Store.listDrivers().catch(() => ({}))]);
+      let ex;
+      [entries, uploadedFlights, moves, drivers, ex] = await Promise.all([Store.list(), Store.listFlights().catch(() => []), Store.listCarMoves().catch(() => ({})), Store.listDrivers().catch(() => ({})), Store.getExtras().catch(() => ({}))]);
+      setExtras(ex);
       applyCarMoves(moves);
       $("gate").hidden = true;
       $("content").hidden = false;
@@ -481,7 +505,13 @@ window.startTrip = function () {
     return { groups: list, missing };
   }
 
-  let pickedDay = null;
+  let pickedDay = null, timeMode = "depart";
+  // Two faces, then a white circle with a grey + for everyone else (tap to see them all).
+  const PLUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>';
+  const plusFaces = (ids, tag) => ids.length <= 2 ? ids.map((id) => '<span title="' + esc(nameOf(id)) + '">' + av(id) + "</span>").join("")
+    : ids.slice(0, 2).map((id) => '<span title="' + esc(nameOf(id)) + '">' + av(id) + "</span>").join("") +
+      "<" + tag + ' class="plus-more"' + (tag === "button" ? ' type="button" data-plus' : "") + ' title="' + esc(ids.slice(2).map(nameOf).join(", ")) + '" aria-label="' + (ids.length - 2) + ' more">' + PLUS + "</" + tag + ">" +
+      '<span class="faces-rest">' + ids.slice(2).map((id) => '<span title="' + esc(nameOf(id)) + '">' + av(id) + "</span>").join("") + "</span>";
   function renderFlights() {
     const { groups, missing } = flightGroups();
     const leg = (label, l) => {
@@ -533,7 +563,8 @@ window.startTrip = function () {
           const mine = e.people.includes(me);
           html += '<div class="dl-stop dl-' + e.kind + (mine ? " dl-me" : "") + '"><b class="dl-time">' + esc(e.time || "TBD") + "</b>" +
             '<span class="dl-dot"></span><span class="dl-what">' + (e.kind === "off" ? "Leaves " : "Lands ") + esc(e.place) + "</span>" +
-            '<div class="dl-faces">' + e.people.map((id) => '<span title="' + esc(nameOf(id)) + '">' + av(id) + "</span>").join("") + "</div></div>";
+            '<div class="dl-faces">' + plusFaces(e.people, "button") + "</div>" +
+            (e.people.length > 2 ? '<div class="dl-names">' + e.people.map(nameOf).map(esc).join(", ") + "</div>" : "") + "</div>";
         });
         return '<div class="dayline"><div class="dl-day">' + esc(fmtDate(d)) + '</div><div class="dl-scroll"><div class="dl-track">' + html + "</div></div></div>";
       }).join("") + "</div>";
@@ -548,7 +579,7 @@ window.startTrip = function () {
       groups.forEach((g, i) => {
         const l = g[key]; if (!l) return;
         const k = legKey(l);
-        if (!rows[k]) rows[k] = { l, people: [], uploads: [], gi: [] , at: instant(l.date, l.depart, l.from) ?? Infinity };
+        if (!rows[k]) rows[k] = { l, people: [], uploads: [], gi: [], at: (timeMode === "arrive" ? instant(l.date, l.arrive, l.to) : null) ?? instant(l.date, l.depart, l.from) ?? Infinity };
         for (const id of g.people) if (!rows[k].people.includes(id)) rows[k].people.push(id);
         for (const u of g.uploads) if (!rows[k].uploads.includes(u)) rows[k].uploads.push(u);
         rows[k].gi.push(i);
@@ -559,24 +590,25 @@ window.startTrip = function () {
       const plane = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" transform="rotate(90 12 12)"/></svg>';
       const body = list.map((r, n) => {
         const l = r.l, rk = key + "|" + legKey(l);
-        const shown = r.people.length > 3 ? r.people.slice(0, 2) : r.people;
-        const faces = shown.map((pid) => av(pid)).join("") + (r.people.length > 3 ? '<span class="fl-more-n">+' + (r.people.length - 2) + "</span>" : "");
+        const faces = r.people.slice(0, 2).map((pid) => av(pid)).join("") + (r.people.length > 2 ? '<span class="plus-more" title="' + esc(r.people.slice(2).map(nameOf).join(", ")) + '" aria-label="' + (r.people.length - 2) + ' more">' + PLUS + "</span>" : "");
         const other = key === "out" ? "back" : "out";
         const pair = r.gi.map((i) => groups[i][other]).filter(Boolean);
         const pairNote = pair.length ? '<p class="meta">' + (key === "out" ? "Coming home: " : "Going: ") + Array.from(new Set(pair.map((x) => esc(fmtDate(x.date)) + " · Flight " + esc(x.flight)))).join("; ") + "</p>" : "";
         const del = r.uploads.map((u) => '<button class="link-btn" type="button" data-delflight="' + esc(u.id) + '">Remove uploaded flight (' + u.people.map(nameOf).map(esc).join(", ") + ")</button>").join("<br>");
         return '<details class="fl-row' + (r.people.includes(me) ? " fl-me" : "") + (n >= 3 && !all ? " fl-extra" : "") + '" data-row="' + esc(rk) + '"' + (openRows.has(rk) ? " open" : "") + ">" +
           '<summary><span class="fl-faces">' + faces + "</span>" +
-          '<span class="fl-end"><b>' + clock(l.depart) + "</b><span>" + esc(city(l.from)) + "</span></span>" +
+          '<span class="fl-end' + (timeMode === "depart" ? " fl-pick" : "") + '"><b>' + clock(l.depart) + "</b><span>" + esc(city(l.from)) + "</span></span>" +
           '<span class="fl-mid"><i></i>' + plane + "<i></i><span>" + esc(l.flight || "") + "</span></span>" +
-          '<span class="fl-end"><b>' + clock(l.arrive) + "</b><span>" + esc(city(l.to)) + "</span></span>" +
+          '<span class="fl-end' + (timeMode === "arrive" ? " fl-pick" : "") + '"><b>' + clock(l.arrive) + "</b><span>" + esc(city(l.to)) + "</span></span>" +
           '<span class="fl-date">' + esc(mmdd(l.date)) + "</span></summary>" +
           '<div class="fl-detail"><div class="chips">' + chips(r.people) + "</div>" + leg(key === "out" ? "Going" : "Coming home", l) + pairNote + (del ? '<p class="meta">' + del + "</p>" : "") + "</div></details>";
       }).join("");
       const more = list.length > 3 ? '<button type="button" class="fl-all" data-seeall="' + id + '">' + (all ? "Show less" : "See all") + " ›</button>" : "";
       return '<section class="fl-card"><header><span class="fl-icon">' + plane + "</span><h3>" + (key === "out" ? "Flights to " + esc(apCode(list[0].l.to)) : "Flights home") + '</h3><span class="fl-count">' + list.length + (list.length === 1 ? " flight" : " flights") + "</span>" + more + "</header>" + body + "</section>";
     };
-    $("flight-timeline").innerHTML = flightList("out") + flightList("back") + notYet + dayLines();
+    const modeBar = groups.length ? '<div class="time-mode" role="group" aria-label="Sort flights by"><span>Sort by</span>' +
+      [["depart", "Departure time"], ["arrive", "Arrival time"]].map(([k, t]) => '<button type="button" data-timemode="' + k + '" class="' + (timeMode === k ? "on" : "") + '" aria-pressed="' + (timeMode === k) + '">' + t + "</button>").join("") + "</div>" : "";
+    $("flight-timeline").innerHTML = modeBar + flightList("out") + flightList("back") + notYet + dayLines();
   }
   const openRows = new Set(), seeAll = new Set();
 
@@ -710,9 +742,9 @@ window.startTrip = function () {
     if (a.checkIn) meta.push("Check in " + esc(a.checkIn));
     if (a.checkOut) meta.push("Check out " + esc(a.checkOut));
     if (a.link) meta.push('<a href="' + esc(a.link) + '" target="_blank" rel="noopener">Listing</a>');
-    const each = a.total ? " (" + fmt(Math.round(a.total * 100)) + " total, about " + fmt(Math.round(a.total * 100 / ids.length)) + " each)" : "";
-    meta.push("The Airbnb cost is split evenly between all " + ids.length + " of us" + each + ".");
-    $("airbnb-meta").innerHTML = meta.join(" · ");
+    meta.push("Split evenly between all " + ids.length + " of us");
+    if (a.total) { meta.push(fmt(Math.round(a.total * 100)) + " total"); meta.push("About " + fmt(Math.round(a.total * 100 / ids.length)) + " each"); }
+    $("airbnb-meta").innerHTML = bullets(meta.map((m) => ({ html: m }))) + lodgingBlock();
     const rr = tripRange();
     const stay = rr ? '<div class="ls-stay"><div><span class="label">Check in</span><b>' + esc(fmtDate(isoOf(rr.start))) + "</b>" + (a.checkIn ? "<span>" + esc(a.checkIn) + "</span>" : "") + '</div><div class="ls-stay-n">' + Math.round((rr.end - rr.start) / 864e5) + " nights</div><div><span class=\"label\">Check out</span><b>" + esc(fmtDate(isoOf(rr.end))) + "</b>" + (a.checkOut ? "<span>" + esc(a.checkOut) + "</span>" : "") + "</div></div>" : "";
     $("room-cards").innerHTML = listHead("room", "Bedrooms", a.rooms.length + (a.rooms.length === 1 ? " room" : " rooms")) + stay + a.rooms.map((r, i) => {
@@ -785,9 +817,100 @@ window.startTrip = function () {
     } catch (e) { alert("Couldn't switch cars: " + e.message); }
   }
 
+  // ---------- Luggage and lodging ----------
+  let bagsBy = {}, carTypes = {}, lodging = null;
+  function setExtras(ex) {
+    ex = ex || {};
+    if (ex.bags) bagsBy = ex.bags;
+    if (ex.carTypes) carTypes = ex.carTypes;
+    if ("lodging" in ex) lodging = ex.lodging;
+  }
+  const bagsOf = (id) => Object.assign({ ski: Luggage.DEFAULT_SKI, suitcases: Luggage.DEFAULT_SUITCASES }, bagsBy[id] || {});
+  const carBody = (c) => carTypes[c.name] || Luggage.guess([c.model, c.note].filter(Boolean).join(" "));
+  function carFit(c) {
+    const ski = c.people.reduce((t, id) => t + bagsOf(id).ski, 0);
+    const suit = c.people.reduce((t, id) => t + bagsOf(id).suitcases, 0);
+    return Luggage.check(carBody(c), c.seats || null, c.people.length, ski, suit);
+  }
+  const typeTitle = (b) => Luggage.TITLES[b] || b;
+  const hhmm = (t) => { const m = toMin(t); return m == null ? null : String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); };
+  const ampm = (h) => { const [a, b] = h.split(":").map(Number); return (a % 12 || 12) + ":" + String(b).padStart(2, "0") + " " + (a < 12 ? "AM" : "PM"); };
+  const durTxt = (m) => m < 60 ? m + " min" : Math.floor(m / 60) + " h" + (m % 60 ? " " + (m % 60) + " min" : "");
+  const bullets = (items) => items.length ? '<ul class="bl">' + items.map((x) => "<li" + (x.cls ? ' class="' + x.cls + '"' : "") + ">" + x.html + "</li>").join("") + "</ul>" : "";
+
+  function fitBlock(c, i) {
+    const r = carFit(c), type = carBody(c), seats = Math.max(c.seats || 0, c.people.length);
+    const head = { fits: ["ok", "✓", "Everything fits"], tight: ["warn", "!", "Tight fit"], over: ["bad", "⚠", "Doesn't fit"] }[r.status];
+    const items = [
+      { html: r.people + (r.people === 1 ? " person" : " people") + " · " + r.skiBags + (r.skiBags === 1 ? " ski or snowboard bag" : " ski or snowboard bags") + (r.suitcases ? " · " + r.suitcases + (r.suitcases === 1 ? " suitcase" : " suitcases") : "") }
+    ];
+    if (r.layout) {
+      const l = r.layout;
+      if (l.foldedSeats) items.push({ html: l.foldedSeats === 1 ? "Fold down 1 back seat for the long bags" : "Fold down " + l.foldedSeats + " back seats for the long bags", cls: r.status === "tight" ? "warn" : "" });
+      const freeSeats = l.seats - r.people, freeBags = l.skiBags + l.suitcases - r.skiBags - r.suitcases;
+      items.push(r.status === "tight" ? { html: "No room for more people or bags", cls: "warn" } : { html: "Room left: " + freeSeats + (freeSeats === 1 ? " seat, " : " seats, ") + freeBags + (freeBags === 1 ? " bag" : " bags"), cls: "ok" });
+    } else {
+      if (r.people > (c.seats || 5)) items.push({ html: "More people than seats (" + (c.seats || 5) + ")", cls: "bad" });
+      else items.push({ html: "This " + typeTitle(type) + " takes about " + r.maxPeopleWithSkiBags + " people with a ski bag each", cls: "bad" });
+      if (r.carsNeeded < 10) items.push({ html: "Book " + r.carsNeeded + " cars like this", cls: "bad" });
+      if (r.biggerTypes.length) items.push({ html: "Or one bigger car: " + r.biggerTypes.map(typeTitle).join(", ") });
+    }
+    const opts = Object.keys(Luggage.TITLES).map((b) => '<option value="' + b + '"' + (b === type ? " selected" : "") + ">" + typeTitle(b) + (b === type && !carTypes[c.name] ? " (guessed)" : "") + "</option>").join("");
+    let mine = "";
+    if (me && c.people.includes(me)) {
+      const b = bagsOf(me);
+      const step = (k, label, v) => '<div class="bag-step"><span>' + label + '</span><button type="button" class="step" data-bag="' + k + '" data-d="-1" aria-label="One fewer"' + (v <= 0 ? " disabled" : "") + '>−</button><b>' + v + '</b><button type="button" class="step" data-bag="' + k + '" data-d="1" aria-label="One more"' + (v >= 6 ? " disabled" : "") + ">+</button></div>";
+      mine = '<div class="my-bags"><span class="label">Your bags</span>' + step("ski", "Ski or snowboard bags", b.ski) + step("suitcases", "Big suitcases", b.suitcases) + "</div>";
+    }
+    return '<div class="fit fit-' + head[0] + '"><div class="fit-head"><span class="fit-ico">' + head[1] + "</span><b>" + head[2] + "</b></div>" + bullets(items) +
+      '<label class="car-driver"><span>Car type</span><select data-cartype="' + i + '">' + opts + "</select></label>" + mine + "</div>";
+  }
+
+  function leaveBlock(c, i, down) {
+    const items = [];
+    const d = lodging && lodging.drive && lodging.drive[c.name];
+    const typedRet = lodging && lodging.returns && lodging.returns[c.name];
+    const ret = typedRet || (down && hhmm(down.time));
+    if (d && d.minutes != null) {
+      items.push({ html: "Drive from where we stay: about " + durTxt(d.minutes) + (d.manual ? " (typed in)" : "") });
+      if (ret) {
+        const lb = Luggage.leaveBy(ret, d.minutes);
+        if (lb) items.push({ html: "Leave by " + ampm(lb.time) + (lb.dayBefore ? " the night before" : ""), cls: "key" });
+        items.push({ html: "Includes " + Luggage.RETURN_BUFFER + " min for gas and the return" });
+      } else items.push({ html: "Add the return time below to see when to leave" });
+    } else if (!lodging || !lodging.address) items.push({ html: 'Add the address of where we stay (<a href="#rooms">Airbnb</a>) to see the drive time' });
+    else items.push({ html: "Couldn't find the drive time. Type it in below." });
+    const val = d && d.minutes != null ? d.minutes : "";
+    return '<div class="leave"><span class="label">Returning the car</span>' + bullets(items) +
+      '<form class="drive-form" data-drive="' + i + '"><label><span>Return time</span><input type="time" name="ret" value="' + esc(ret || "") + '"></label><label><span>Drive time (min)</span><input type="number" name="min" inputmode="numeric" min="0" max="600" value="' + val + '" placeholder="e.g. 25"></label><button class="btn btn-small" type="submit">Save</button>' +
+      (d && d.manual ? '<button class="link-btn" type="button" data-drive-auto="' + i + '">Use map estimate</button>' : "") + "</form></div>";
+  }
+
+  let lodgingNote = "", lodgingEditing = false;
+  async function saveExtra(fn) {
+    try { await fn(); } catch (e) { alert("Couldn't save: " + e.message); }
+    renderAll();
+  }
+  function skiTip() {
+    if (localStorage.getItem(KEY + ".hideSkiTip")) return "";
+    return '<div class="ski-tip"><div class="fit-head"><span class="fit-ico">🎿</span><b>Leave room for ski bags</b><button type="button" class="link-btn" data-hide-tip>Hide</button></div>' +
+      bullets([{ html: "We count 1 ski or snowboard bag per person" }, { html: "A 5-seat SUV fits about 3 people with 3 ski bags" }, { html: "4 or 5 people with ski bags: book 2 cars or a minivan" }, { html: "Change your bags inside your car if yours are different" }]) + "</div>";
+  }
+  function lodgingBlock() {
+    const a = lodging && lodging.address;
+    const editing = lodgingEditing || !a;
+    const map = a ? ' · <a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(a) + '" target="_blank" rel="noopener">Map</a>' : "";
+    return '<div class="lodging"><div class="fit-head"><span class="fit-ico">🏠</span><b>Where we stay</b></div>' +
+      (a && !editing ? '<p class="lodging-addr">' + esc(a) + map + ' · <button type="button" class="link-btn" data-lodging-edit>Change</button></p>' : "") +
+      (editing ? '<form id="lodging-form" class="drive-form"><label class="grow"><span>Address</span><input id="lodging-address" type="text" autocomplete="street-address" placeholder="Street, city, state" value="' + esc(a || "") + '"></label><button class="btn btn-small btn-solid" type="submit">Save</button></form>' +
+        '<label class="btn btn-small upload-btn lodging-photo-btn"><input id="lodging-photo" type="file" accept="image/*" hidden>Or upload a booking screenshot</label>' : "") +
+      (lodgingNote ? '<p class="ai-status">' + esc(lodgingNote) + "</p>" : "") +
+      bullets([{ html: "Used to work out the drive to each car's return spot" }, { html: "Anyone on the trip can add or change it" }]) + "</div>";
+  }
+
   function renderCars() {
     const now = window.TRIP_NOW ? new Date(window.TRIP_NOW).getTime() : Date.now();
-    $("car-cards").innerHTML = listHead("car", "Cars", T.cars.length + (T.cars.length === 1 ? " car" : " cars")) + T.cars.map((c, i) => {
+    $("car-cards").innerHTML = skiTip() + listHead("car", "Cars", T.cars.length + (T.cars.length === 1 ? " car" : " cars")) + T.cars.map((c, i) => {
       const up = parseRental(c.pickup), down = parseRental(c.dropoff);
       let status = "", statusCls = "";
       if (up && up.when) {
@@ -805,7 +928,7 @@ window.startTrip = function () {
         (r ? '<b class="pass-time">' + esc(r.time || (r.day ? r.day.split(",")[0] : "TBD")) + '</b><span class="pass-code">' + esc(r.time ? r.day : r.day ? r.day.split(", ").slice(1).join(", ") : "") + "</span>"
            : '<b class="pass-time tbd">TBD</b><span class="pass-code"></span>') + "</div>";
       const places = [up && up.place, down && down.place].filter(Boolean);
-      const placeLine = places.length ? '<p class="car-place">' + esc(places[0]) + (places[1] && places[1] !== places[0] ? (up && down && up.raw !== up.place ? " → " : "<br>") + esc(places[1]) : "") + "</p>" : "";
+      const placeLine = bullets([up && up.place ? { html: "Pick up: " + esc(up.place) } : null, down && down.place ? { html: "Return: " + esc(down.place) } : null].filter(Boolean));
       // Seats: a seat per person (driver first), then empty seats.
       const seats = Math.max(c.seats || 0, c.people.length);
       const order = c.driver && c.people.includes(c.driver) ? [c.driver].concat(c.people.filter((p) => p !== c.driver)) : c.people.slice();
@@ -820,26 +943,28 @@ window.startTrip = function () {
       const costs = c.people.length
         ? '<div class="car-costs"><div class="car-total"><span>Car costs so far</span><b>' + fmt(total) + "</b>" + (total ? "<em>about " + fmt(Math.round(total / c.people.length)) + " each</em>" : "") + "</div>" +
           (bills.length ? "<ul>" + bills.map((e) => "<li>" + esc(e.title || e.category) + " · " + fmt(e.amountCents) + " · paid by " + esc(nameOf(e.paidBy)) + "</li>").join("") + "</ul>" : "") +
-          '<p class="meta">Split only between the people in this car, and added to <a href="#settle">who owes whom</a>.</p>' +
+          bullets([{ html: "Split only between the people in this car" }, { html: 'Added to <a href="#settle">who owes whom</a>' }]) +
           '<div class="car-actions"><button class="btn btn-small btn-solid" type="button" data-carbill="' + i + '">Upload rental or gas receipt</button>' +
           '<button class="btn btn-small" type="button" data-carmanual="' + i + '">Add by hand</button></div></div>'
         : "";
       const parts = (c.note || "").split(" · ");
       const model = parts.length > 1 ? parts[0] : "";
       const noteRest = parts.length > 1 ? parts.slice(1).join(" · ") : (c.note || "");
+      const fit = carFit(c);
+      const fitBadge = fit.status === "over" ? '<span class="fit-badge bad">Bags don\'t fit</span>' : fit.status === "tight" ? '<span class="fit-badge warn">Tight fit</span>' : "";
       const driverHtml = c.driver && c.people.includes(c.driver) ? av(c.driver) + "<span>" + esc(nameOf(c.driver)) + "</span>" : "<span>TBD</span>";
       const faces = stack(c.people);
       const rk = "car|" + i;
       return '<details class="ls-row car-card' + (c.people.includes(me) ? " ls-me" : "") + '" data-carcard="' + i + '" data-row="' + rk + '"' + (openRows.has(rk) ? " open" : "") + ">" +
         '<summary><span class="ls-pic">' + carPic(i) + "</span>" +
         '<span class="ls-main"><b>' + esc(c.name) + (model ? ' <em>' + esc(model) + "</em>" : "") + "</b>" +
-        '<span class="ls-sub"><span class="ls-k">Driver</span>' + driverHtml + "</span></span>" +
+        '<span class="ls-sub"><span class="ls-k">Driver</span>' + driverHtml + "</span>" + fitBadge + "</span>" +
         '<span class="ls-side"><span class="ls-faces">' + faces + "</span>" +
         '<span class="ls-stats">' + PERSON_SVG + c.people.length + "/" + seats + '<span class="car-status ' + statusCls + '">' + esc(status) + "</span></span></span></summary>" +
-        '<div class="ls-detail">' + (noteRest ? '<p class="car-vehicle">' + esc(noteRest) + "</p>" : "") +
+        '<div class="ls-detail">' + (noteRest ? '<div class="car-vehicle">' + bullets(noteRest.split(" · ").map((x) => ({ html: esc(x) }))) + "</div>" : "") +
         '<div class="pass"><div class="pass-body">' + end("Pick up", up, false) +
         '<div class="pass-mid">' + (span ? "<span>" + span + "</span>" : "") + '<div class="pass-line"><i></i>' + CAR_SVG + "</div></div>" +
-        end("Drop off", down, true) + "</div></div>" + placeLine +
+        end("Drop off", down, true) + "</div></div>" + placeLine + leaveBlock(c, i, down) + fitBlock(c, i) +
         '<div class="seats-head"><span>Seats' + (c.plan ? " · " + esc(c.plan) : "") + '</span><span>' + c.people.length + " of " + seats + " taken</span></div>" +
         '<div class="seats">' + seatHtml + "</div>" +
         (c.people.length ? '<label class="car-driver"><span>Driver</span><select data-driver="' + i + '"><option value="">Not decided yet</option>' +
@@ -944,6 +1069,10 @@ window.startTrip = function () {
     $("flight-timeline").addEventListener("click", (ev) => {
       const sa = ev.target.closest("[data-seeall]");
       if (sa) { seeAll.has(sa.dataset.seeall) ? seeAll.delete(sa.dataset.seeall) : seeAll.add(sa.dataset.seeall); renderFlights(); return; }
+      const tm = ev.target.closest("[data-timemode]");
+      if (tm) { timeMode = tm.dataset.timemode; renderFlights(); return; }
+      const pl = ev.target.closest("[data-plus]");
+      if (pl) { const st = pl.closest(".dl-stop"); st.classList.toggle("show-all"); pl.setAttribute("aria-expanded", st.classList.contains("show-all")); }
     });
     $("flight-timeline").addEventListener("click", (ev) => {
       const t = ev.target.closest("[data-day]");
@@ -954,6 +1083,61 @@ window.startTrip = function () {
     $("car-cards").addEventListener("change", (ev) => {
       const i = ev.target.getAttribute && ev.target.getAttribute("data-driver");
       if (i != null) pickDriver(Number(i), ev.target.value);
+      const t = ev.target.getAttribute && ev.target.getAttribute("data-cartype");
+      if (t != null) saveExtra(() => Store.setCarType(T.cars[Number(t)].name, ev.target.value).then((x) => { carTypes = x; }));
+    });
+    $("car-cards").addEventListener("click", (ev) => {
+      const b = ev.target.closest && ev.target.closest("[data-bag]");
+      if (b && me) {
+        const cur = bagsOf(me), k = b.getAttribute("data-bag");
+        const next = Object.assign({}, cur, { [k]: Math.max(0, Math.min(6, cur[k] + Number(b.getAttribute("data-d")))) });
+        bagsBy[me] = next; renderAll(); // show it right away, then save
+        saveExtra(() => Store.setBags(me, next.ski, next.suitcases).then((x) => { bagsBy = x; }));
+        return;
+      }
+      const a = ev.target.closest && ev.target.closest("[data-drive-auto]");
+      if (a) saveExtra(() => Store.setDrive(T.cars[Number(a.getAttribute("data-drive-auto"))].name, { minutes: null }).then((l) => (lodging && lodging.address ? Store.setLodging(lodging.address) : l)).then((l) => { lodging = l; }));
+    });
+    $("car-cards").addEventListener("submit", (ev) => {
+      const f = ev.target.closest && ev.target.closest("[data-drive]");
+      if (!f) return;
+      ev.preventDefault();
+      const v = f.querySelector('[name="min"]').value.trim(), rt = f.querySelector('[name="ret"]').value;
+      if (v !== "" && !(Number.isInteger(Number(v)) && Number(v) >= 0 && Number(v) <= 600)) { alert("Type the drive time in minutes, from 0 to 600."); return; }
+      const c = T.cars[Number(f.getAttribute("data-drive"))], d = lodging && lodging.drive && lodging.drive[c.name];
+      const patch = { returnAt: rt || "" };
+      // Only save the minutes as typed-in if they changed from what's shown.
+      if (String(d && d.minutes != null ? d.minutes : "") !== v) patch.minutes = v === "" ? null : Number(v);
+      saveExtra(() => Store.setDrive(c.name, patch).then((l) => { lodging = l; }));
+    });
+    $("rooms").addEventListener("submit", (ev) => {
+      const f = ev.target.closest && ev.target.closest("#lodging-form");
+      if (!f) return;
+      ev.preventDefault();
+      const v = $("lodging-address").value.trim();
+      lodgingNote = v ? "Finding the drive time…" : "";
+      saveExtra(() => Store.setLodging(v).then((l) => { lodging = l; lodgingNote = ""; lodgingEditing = false; }));
+    });
+    $("rooms").addEventListener("click", (ev) => {
+      if (ev.target.closest && ev.target.closest("[data-lodging-edit]")) { lodgingEditing = true; renderAll(); const i = $("lodging-address"); if (i) i.focus(); }
+    });
+    $("rooms").addEventListener("change", async (ev) => {
+      if (ev.target.id !== "lodging-photo") return;
+      const file = ev.target.files && ev.target.files[0];
+      ev.target.value = "";
+      if (!file) return;
+      lodgingNote = "Reading the photo…"; renderAll();
+      try {
+        const img = await shrinkImage(file);
+        const r = await Store.readLodging({ data: img.data, mediaType: img.mediaType });
+        if (!r.readable || !r.address) { lodgingNote = "Couldn't find an address in that photo. Type it in instead."; lodgingEditing = true; renderAll(); return; }
+        lodgingNote = "Found: " + r.address + ". Finding the drive time…"; renderAll();
+        lodging = await Store.setLodging(r.address);
+        lodgingNote = ""; lodgingEditing = false; renderAll();
+      } catch (e) { lodgingNote = "Couldn't read that photo: " + e.message; lodgingEditing = true; renderAll(); }
+    });
+    for (const box of ["cars"]) $(box).addEventListener("click", (ev) => {
+      if (ev.target.closest && ev.target.closest("[data-hide-tip]")) { localStorage.setItem(KEY + ".hideSkiTip", "1"); renderAll(); }
     });
     $("me-card").addEventListener("change", (ev) => {
       const x = ev.target.getAttribute && ev.target.getAttribute("data-pack");
