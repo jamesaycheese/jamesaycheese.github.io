@@ -7,19 +7,30 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="Rooms, cars and shared bills for our snowboard trip.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../css/style.css?v=6">
+<link rel="stylesheet" href="../../css/style.css?v=7">
 <link rel="stylesheet" href="../shared/trip.css?v=20">
+<!-- Analytics 1: GoatCounter counts page views, and clicks on any element with data-goatcounter-click="name". No cookies. -->
+<script data-goatcounter="https://jamesquantai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+  // count.js can run before the page is complete, so attach click tracking again once everything
+  // (including the banners from js/book.js) is in place. Elements already tracked are skipped.
+  window.addEventListener('load', function () {
+    if (window.goatcounter && window.goatcounter.bind_events) window.goatcounter.bind_events();
+  });
+</script>
+<!-- Microsoft Clarity is left out on purpose: it records what is on screen, and this page
+     shows friends' names, flights and bills behind a trip code. -->
 </head>
 <body>
 <header class="site-header">
   <div class="wrap">
-    <a class="brand" href="../../index.html">James Kwok</a>
+    <a class="brand" href="../../index.html" data-goatcounter-click="nav-home">James Kwok</a>
     <nav class="site-nav" aria-label="Main">
-      <a href="../../projects.html">Projects</a>
-      <a href="../../book.html">Books</a>
-      <a href="../" aria-current="page">Trips</a>
-      <a href="../../about.html">About</a>
-      <a href="../../contact.html">Contact</a>
+      <a href="../../projects.html" data-goatcounter-click="nav-projects">Projects</a>
+      <a href="../../book.html" data-goatcounter-click="nav-books">Books</a>
+      <a href="../" aria-current="page" data-goatcounter-click="nav-trips">Trips</a>
+      <a href="../../about.html" data-goatcounter-click="nav-about">About</a>
+      <a href="../../contact.html" data-goatcounter-click="nav-contact">Contact</a>
     </nav>
   </div>
 </header>

@@ -60,6 +60,8 @@ var KAI_BOOK = {
       a.className = 'tag tag-buy';
       a.href = url; a.target = '_blank'; a.rel = 'noopener';
       a.textContent = 'Out now: buy on Amazon';
+      // Click name for GoatCounter, e.g. book-buy-8
+      a.setAttribute('data-goatcounter-click', 'book-buy-' + li.getAttribute('data-book-n'));
       tag.replaceWith(a);
       li.classList.add('is-out');
     });
@@ -76,8 +78,8 @@ var KAI_BOOK = {
     bar.setAttribute('role', 'region');
     bar.setAttribute('aria-label', 'New book');
     var msg = live
-      ? (outCount > 1 ? 'My books <a href="' + bookPage + '"><b>Kai the AI Boy</b></a>, Books 1 to ' + outCount + ', are out now on Amazon.' : 'My book <a href="' + bookPage + '"><b>Kai the AI Boy</b></a> is out now on Amazon.') + ' <a class="book-bar-cta" href="' + KAI_BOOK.amazonUrl + '" target="_blank" rel="noopener">Get a copy</a>'
-      : 'New: I wrote a book that shows kids how AI learns. <a href="' + bookPage + '"><b>Kai the AI Boy</b></a> is coming soon on Amazon. <a class="book-bar-cta" href="' + bookPage + '">See the book</a>';
+      ? (outCount > 1 ? 'My books <a data-goatcounter-click="banner-book" data-goatcounter-title="Banner: books" href="' + bookPage + '"><b>Kai the AI Boy</b></a>, Books 1 to ' + outCount + ', are out now on Amazon.' : 'My book <a data-goatcounter-click="banner-book" data-goatcounter-title="Banner: books" href="' + bookPage + '"><b>Kai the AI Boy</b></a> is out now on Amazon.') + ' <a class="book-bar-cta" data-goatcounter-click="banner-book-buy" data-goatcounter-title="Banner: buy on Amazon" href="' + KAI_BOOK.amazonUrl + '" target="_blank" rel="noopener">Get a copy</a>'
+      : 'New: I wrote a book that shows kids how AI learns. <a data-goatcounter-click="banner-book" data-goatcounter-title="Banner: books" href="' + bookPage + '"><b>Kai the AI Boy</b></a> is coming soon on Amazon. <a class="book-bar-cta" data-goatcounter-click="banner-book" data-goatcounter-title="Banner: books" href="' + bookPage + '">See the book</a>';
     bar.innerHTML = '<div class="wrap"><span class="book-bar-dot" aria-hidden="true"></span><p>' + msg +
       '</p><button type="button" class="book-bar-close" aria-label="Close this banner">&times;</button></div>';
     bar.querySelector('.book-bar-close').addEventListener('click', function () {
@@ -98,8 +100,8 @@ var KAI_BOOK = {
     fc.setAttribute('role', 'region');
     fc.setAttribute('aria-label', 'New project');
     fc.innerHTML = '<div class="wrap"><span class="fc-bar-tag">New</span><p>' +
-      'Check your gym form with AI.<span class="fc-bar-more"> Upload a lift video and <a href="' + fcUrl + '"><b>Form Check</b></a> scores every rep, free in your browser.</span>' +
-      ' <a class="fc-bar-cta" href="' + fcUrl + '">Try it</a></p>' +
+      'Check your gym form with AI.<span class="fc-bar-more"> Upload a lift video and <a data-goatcounter-click="banner-form-check" data-goatcounter-title="Banner: Form Check" href="' + fcUrl + '"><b>Form Check</b></a> scores every rep, free in your browser.</span>' +
+      ' <a class="fc-bar-cta" data-goatcounter-click="banner-form-check" data-goatcounter-title="Banner: Form Check" href="' + fcUrl + '">Try it</a></p>' +
       '<button type="button" class="fc-bar-close" aria-label="Close this banner">&times;</button></div>';
     fc.querySelector('.fc-bar-close').addEventListener('click', function () {
       fc.remove();
