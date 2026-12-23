@@ -6,18 +6,35 @@
 <title>Projects | James Kwok</title>
 <meta name="description" content="Machine learning projects by James Kwok, from finance and Kaggle competitions to demos you can try in your browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=6">
+<link rel="stylesheet" href="css/style.css?v=7">
+<!-- Analytics 1: GoatCounter counts page views, and clicks on any element with data-goatcounter-click="name". No cookies. -->
+<script data-goatcounter="https://jamesquantai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+  // count.js can run before the page is complete, so attach click tracking again once everything
+  // (including the banners from js/book.js) is in place. Elements already tracked are skipped.
+  window.addEventListener('load', function () {
+    if (window.goatcounter && window.goatcounter.bind_events) window.goatcounter.bind_events();
+  });
+</script>
+<!-- Analytics 2: Microsoft Clarity records time on site, scroll depth, heatmaps and session replays. -->
+<script type="text/javascript">
+  (function(c,l,a,r,i,t,y){
+    c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+    t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+    y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+  })(window, document, "clarity", "script", "zxnqfbkstu");
+</script>
 </head>
 <body>
 <header class="site-header">
   <div class="wrap">
-    <a class="brand" href="index.html">James Kwok</a>
+    <a class="brand" href="index.html" data-goatcounter-click="nav-home">James Kwok</a>
     <nav class="site-nav" aria-label="Main">
-      <a href="projects.html" aria-current="page">Projects</a>
-      <a href="book.html">Books</a>
-      <a href="trips/">Trips</a>
-      <a href="about.html">About</a>
-      <a href="contact.html">Contact</a>
+      <a href="projects.html" aria-current="page" data-goatcounter-click="nav-projects">Projects</a>
+      <a href="book.html" data-goatcounter-click="nav-books">Books</a>
+      <a href="trips/" data-goatcounter-click="nav-trips">Trips</a>
+      <a href="about.html" data-goatcounter-click="nav-about">About</a>
+      <a href="contact.html" data-goatcounter-click="nav-contact">Contact</a>
     </nav>
   </div>
 </header>
@@ -37,34 +54,34 @@
   <div class="wrap">
     <ul class="project-list">
       <li class="project-row is-featured">
-        <h3><span class="kind">Try it · Computer vision</span><a href="form-check/">AI gym form check</a><span class="badge-new">New</span></h3>
+        <h3><span class="kind">Try it · Computer vision</span><a href="form-check/" data-goatcounter-click="project-form-check">AI gym form check</a><span class="badge-new">New</span></h3>
         <p>Pick one of 38 gym exercises, watch a correct-form demo, then upload a video. Pose estimation in your browser scores every rep and builds a PDF report. English, 中文, 粵語 and ไทย.</p>
-        <div class="result"><a href="form-check/">Check your form</a><small>newly launched</small></div>
+        <div class="result"><a href="form-check/" data-goatcounter-click="project-form-check">Check your form</a><small>newly launched</small></div>
       </li>
       <li class="project-row">
-        <h3><span class="kind">Finance</span><a href="projects/financial-backtesting.html">Financial ML backtesting</a></h3>
+        <h3><span class="kind">Finance</span><a href="projects/financial-backtesting.html" data-goatcounter-click="project-backtesting">Financial ML backtesting</a></h3>
         <p>A five-ETF strategy with XGBoost and LSTM risk overlays, backtested over 21 years with fund fees. Includes a Monte Carlo simulator built on the same data.</p>
-        <div class="result"><a href="projects/financial-backtesting.html">Explore the results</a></div>
+        <div class="result"><a href="projects/financial-backtesting.html" data-goatcounter-click="project-backtesting">Explore the results</a></div>
       </li>
       <li class="project-row">
-        <h3><span class="kind">Kaggle · Language models</span><a href="projects/name-that-llm.html">Name That LLM</a></h3>
+        <h3><span class="kind">Kaggle · Language models</span><a href="projects/name-that-llm.html" data-goatcounter-click="project-name-that-llm">Name That LLM</a></h3>
         <p>Kaggle competition: identify which of 18 language models wrote a short passage. Fine-tuned ModernBERT with 5-fold cross-validation.</p>
         <div class="result">0.522<small>mean balanced accuracy</small></div>
       </li>
       <li class="project-row">
-        <h3><span class="kind">Try it · Neural networks</span><a href="projects/digit-recognition.html">Handwritten digit recognition</a></h3>
+        <h3><span class="kind">Try it · Neural networks</span><a href="projects/digit-recognition.html" data-goatcounter-click="project-digit-recognition">Handwritten digit recognition</a></h3>
         <p>Ten neural network experiments on MNIST, reaching 98.1% test accuracy. Upload a photo of a digit or draw one, and the model reads it.</p>
         <div class="result">98.1%<small>test accuracy</small></div>
       </li>
       <li class="project-row">
-        <h3><span class="kind">Kaggle · Fraud detection</span><a href="projects/credit-card-fraud.html">Credit card fraud detection</a></h3>
+        <h3><span class="kind">Kaggle · Fraud detection</span><a href="projects/credit-card-fraud.html" data-goatcounter-click="project-credit-card-fraud">Credit card fraud detection</a></h3>
         <p>Kaggle competition: predict which card transactions are fraudulent, when only 1.67% are. A blend of seven gradient-boosting models with in-fold target encoding.</p>
         <div class="result">0.949<small>public leaderboard AUC</small></div>
       </li>
       <li class="project-row">
-        <h3><span class="kind">Try it · Game</span><a href="projects/sudoku-solver.html">Sudoku solver</a></h3>
+        <h3><span class="kind">Try it · Game</span><a href="projects/sudoku-solver.html" data-goatcounter-click="project-sudoku">Sudoku solver</a></h3>
         <p>A backtracking solver written in Python. Play a random puzzle, or enter your own and watch it being solved in the browser.</p>
-        <div class="result"><a href="projects/sudoku-solver.html">Play a puzzle</a></div>
+        <div class="result"><a href="projects/sudoku-solver.html" data-goatcounter-click="project-sudoku">Play a puzzle</a></div>
       </li>
     </ul>
   </div>
@@ -74,14 +91,15 @@
   <div class="wrap">
     <span>&copy; James Kwok, Chicago</span>
     <nav aria-label="Elsewhere">
-      <a href="https://github.com/jamesaycheese">GitHub</a>
-      <a href="https://www.kaggle.com/ir8one">Kaggle</a>
-      <a href="mailto:jamesquant001@gmail.com">Email</a>
+      <a href="https://github.com/jamesaycheese" data-goatcounter-click="github-profile" data-goatcounter-title="GitHub profile">GitHub</a>
+      <a href="https://www.kaggle.com/ir8one" data-goatcounter-click="kaggle-profile" data-goatcounter-title="Kaggle profile">Kaggle</a>
+      <a href="mailto:jamesquant001@gmail.com" data-goatcounter-click="contact-email">Email</a>
     </nav>
+    <p class="footer-note">Analytics: GoatCounter (no cookies) and Microsoft Clarity (cookies, heatmaps and session recordings). <a href="https://privacy.microsoft.com/privacystatement">Microsoft privacy statement</a></p>
   </div>
 </footer>
 <script src="js/main.js"></script>
-<script src="js/book.js?v=8"></script>
+<script src="js/book.js?v=9"></script>
 
 </body>
 </html>

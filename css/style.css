@@ -123,6 +123,7 @@ p { margin: 0; max-width: 62ch; }
 .site-footer { border-top: 1px solid var(--ink); margin-top: clamp(2rem, 5vw, 4rem); }
 .site-footer .wrap { display: flex; justify-content: space-between; gap: 1rem 2rem; flex-wrap: wrap; padding-block: 1.5rem 2.5rem; color: var(--muted); font-size: 0.95rem; }
 .site-footer nav { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+.site-footer .footer-note { flex-basis: 100%; max-width: none; margin: 0; font-size: 0.8rem; }
 
 @media (max-width: 860px) {
   .hero-grid { grid-template-columns: 1fr 1fr; }

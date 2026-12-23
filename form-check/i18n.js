@@ -121,6 +121,7 @@ const en = {
   legal5: 'You use Form Check and follow its feedback entirely at your own risk. To the fullest extent permitted by law, the creator of Form Check accepts no liability for any injury, loss or damage arising from its use.',
   legal6: 'By using Form Check you agree to this notice.',
   backHome: '← Back to main site',
+  analyticsNote: 'Analytics: GoatCounter (no cookies) and Microsoft Clarity (cookies, heatmaps and session recordings). Your videos, details and results are not included.',
   iosInstall: 'On iPhone: tap Share, then “Add to Home Screen” to install.',
 
   // Stats
@@ -294,6 +295,7 @@ const zh = {
   legal5: '你使用 Form Check 并按照其反馈训练，风险完全由你自行承担。在法律允许的最大范围内，Form Check 的制作者不对因使用本工具而引起的任何受伤、损失或损害承担责任。',
   legal6: '使用 Form Check 即表示你同意本声明。',
   backHome: '← 返回主页',
+  analyticsNote: '网站统计：GoatCounter（不使用 Cookie）和 Microsoft Clarity（使用 Cookie、热图和浏览录像）。不包括你的视频、个人资料和分析结果。',
   iosInstall: 'iPhone：点击“分享”，再选“添加到主屏幕”即可安装。',
   stAvgV: '平均上推速度',
   stPower: '平均功率',
@@ -453,6 +455,7 @@ const yue = {
   legal5: '你使用 Form Check 同跟住佢嘅反饋去練，風險完全由你自己承擔。喺法律容許嘅最大範圍內，Form Check 嘅製作者唔會為因使用本工具而引致嘅任何受傷、損失或者損害負責。',
   legal6: '使用 Form Check 即表示你同意本聲明。',
   backHome: '← 返去主頁',
+  analyticsNote: '網站統計：GoatCounter（唔用 Cookie）同 Microsoft Clarity（會用 Cookie、熱圖同瀏覽錄影）。唔包括你條片、個人資料同分析結果。',
   iosInstall: 'iPhone：撳「分享」，再揀「加至主畫面」就可以安裝。',
   stAvgV: '平均推上速度',
   stPower: '平均功率',
@@ -612,6 +615,7 @@ const th = {
   legal5: 'คุณใช้ Form Check และปฏิบัติตามคำแนะนำโดยยอมรับความเสี่ยงเองทั้งหมด ภายในขอบเขตสูงสุดที่กฎหมายอนุญาต ผู้สร้าง Form Check จะไม่รับผิดชอบต่อการบาดเจ็บ ความสูญเสีย หรือความเสียหายใดๆ ที่เกิดจากการใช้งาน',
   legal6: 'การใช้ Form Check ถือว่าคุณยอมรับข้อความนี้',
   backHome: '← กลับไปหน้าหลัก',
+  analyticsNote: 'สถิติเว็บไซต์: GoatCounter (ไม่ใช้คุกกี้) และ Microsoft Clarity (ใช้คุกกี้ ฮีตแมป และการบันทึกการเข้าชม) ไม่รวมวิดีโอ ข้อมูลส่วนตัว และผลวิเคราะห์ของคุณ',
   iosInstall: 'บน iPhone: แตะ “แชร์” แล้วเลือก “เพิ่มไปยังหน้าจอโฮม” เพื่อติดตั้ง',
   stAvgV: 'ความเร็วดันขึ้นเฉลี่ย',
   stPower: 'กำลังเฉลี่ย',

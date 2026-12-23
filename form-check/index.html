@@ -36,6 +36,23 @@
       }, 3000); });
     })();
   </script>
+  <!-- Analytics 1: GoatCounter counts page views, and clicks on any element with data-goatcounter-click="name". No cookies. -->
+  <script data-goatcounter="https://jamesquantai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+  <script>
+    // count.js can run before the page is complete, so attach click tracking again once everything
+    // (including the banners from js/book.js) is in place. Elements already tracked are skipped.
+    window.addEventListener('load', function () {
+      if (window.goatcounter && window.goatcounter.bind_events) window.goatcounter.bind_events();
+    });
+  </script>
+  <!-- Analytics 2: Microsoft Clarity records time on site, scroll depth, heatmaps and session replays. -->
+  <script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+      c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+      t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+      y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "zxnqfbkstu");
+  </script>
 </head>
 <body>
   <div class="app" id="app">
@@ -107,7 +124,8 @@
     </section>
 
     <!-- Step 3: details + video -->
-    <section class="card" id="stepVideos" hidden>
+    <!-- data-clarity-mask keeps names, body details and results out of Clarity recordings -->
+    <section class="card" id="stepVideos" data-clarity-mask="true" hidden>
       <h2><span class="num">3</span> <span data-i18n="stepVideos">Your videos</span></h2>
       <p class="ex-chip" id="uploadEx"></p>
       <div class="grid2">
@@ -170,7 +188,7 @@
     </section>
 
     <!-- Step 3 -->
-    <section class="card results" id="results" hidden>
+    <section class="card results" id="results" data-clarity-mask="true" hidden>
       <h2><span class="num">4</span> <span data-i18n="stepResults">Results</span></h2>
       <div class="view-tabs" id="viewTabs" role="tablist"></div>
       <div class="scoreline" id="scoreline"></div>
@@ -247,11 +265,12 @@
     <footer class="foot">
       <a href="../" data-i18n="backHome">← Back to main site</a>
       <span id="installHint" class="install-hint" hidden data-i18n="iosInstall">On iPhone: tap Share, then “Add to Home Screen” to install.</span>
+      <small class="foot-note"><span data-i18n="analyticsNote">Analytics: GoatCounter (no cookies) and Microsoft Clarity (cookies, heatmaps and session recordings). Your videos, details and results are not included.</span> <a href="https://privacy.microsoft.com/privacystatement">Microsoft</a></small>
     </footer>
   </div>
 
   <!-- Printable report (filled in by report.js) -->
-  <div id="report" class="report" aria-hidden="true"></div>
+  <div id="report" class="report" data-clarity-mask="true" aria-hidden="true"></div>
 
   <script type="module" src="app.js"></script>
 </body>

@@ -6,18 +6,35 @@
 <title>Contact | James Kwok</title>
 <meta name="description" content="How to reach James Kwok.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=6">
+<link rel="stylesheet" href="css/style.css?v=7">
+<!-- Analytics 1: GoatCounter counts page views, and clicks on any element with data-goatcounter-click="name". No cookies. -->
+<script data-goatcounter="https://jamesquantai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+  // count.js can run before the page is complete, so attach click tracking again once everything
+  // (including the banners from js/book.js) is in place. Elements already tracked are skipped.
+  window.addEventListener('load', function () {
+    if (window.goatcounter && window.goatcounter.bind_events) window.goatcounter.bind_events();
+  });
+</script>
+<!-- Analytics 2: Microsoft Clarity records time on site, scroll depth, heatmaps and session replays. -->
+<script type="text/javascript">
+  (function(c,l,a,r,i,t,y){
+    c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+    t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+    y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+  })(window, document, "clarity", "script", "zxnqfbkstu");
+</script>
 </head>
 <body>
 <header class="site-header">
   <div class="wrap">
-    <a class="brand" href="index.html">James Kwok</a>
+    <a class="brand" href="index.html" data-goatcounter-click="nav-home">James Kwok</a>
     <nav class="site-nav" aria-label="Main">
-      <a href="projects.html">Projects</a>
-      <a href="book.html">Books</a>
-      <a href="trips/">Trips</a>
-      <a href="about.html">About</a>
-      <a href="contact.html" aria-current="page">Contact</a>
+      <a href="projects.html" data-goatcounter-click="nav-projects">Projects</a>
+      <a href="book.html" data-goatcounter-click="nav-books">Books</a>
+      <a href="trips/" data-goatcounter-click="nav-trips">Trips</a>
+      <a href="about.html" data-goatcounter-click="nav-about">About</a>
+      <a href="contact.html" aria-current="page" data-goatcounter-click="nav-contact">Contact</a>
     </nav>
   </div>
 </header>
@@ -30,10 +47,10 @@
 </section>
 <section class="section">
   <div class="wrap">
-    <a class="contact-email" href="mailto:jamesquant001@gmail.com">jamesquant001@gmail.com</a>
+    <a class="contact-email" href="mailto:jamesquant001@gmail.com" data-goatcounter-click="contact-email">jamesquant001@gmail.com</a>
     <dl class="facts" style="margin-top:2.5rem; max-width:40rem">
-      <dt>GitHub</dt><dd><a href="https://github.com/jamesaycheese">github.com/jamesaycheese</a></dd>
-      <dt>Kaggle</dt><dd><a href="https://www.kaggle.com/ir8one">kaggle.com/ir8one</a></dd>
+      <dt>GitHub</dt><dd><a href="https://github.com/jamesaycheese" data-goatcounter-click="github-profile" data-goatcounter-title="GitHub profile">github.com/jamesaycheese</a></dd>
+      <dt>Kaggle</dt><dd><a href="https://www.kaggle.com/ir8one" data-goatcounter-click="kaggle-profile" data-goatcounter-title="Kaggle profile">kaggle.com/ir8one</a></dd>
       <dt>Location</dt><dd>Chicago, IL</dd>
     </dl>
   </div>
@@ -43,14 +60,15 @@
   <div class="wrap">
     <span>&copy; James Kwok, Chicago</span>
     <nav aria-label="Elsewhere">
-      <a href="https://github.com/jamesaycheese">GitHub</a>
-      <a href="https://www.kaggle.com/ir8one">Kaggle</a>
-      <a href="mailto:jamesquant001@gmail.com">Email</a>
+      <a href="https://github.com/jamesaycheese" data-goatcounter-click="github-profile" data-goatcounter-title="GitHub profile">GitHub</a>
+      <a href="https://www.kaggle.com/ir8one" data-goatcounter-click="kaggle-profile" data-goatcounter-title="Kaggle profile">Kaggle</a>
+      <a href="mailto:jamesquant001@gmail.com" data-goatcounter-click="contact-email">Email</a>
     </nav>
+    <p class="footer-note">Analytics: GoatCounter (no cookies) and Microsoft Clarity (cookies, heatmaps and session recordings). <a href="https://privacy.microsoft.com/privacystatement">Microsoft privacy statement</a></p>
   </div>
 </footer>
 <script src="js/main.js"></script>
-<script src="js/book.js?v=8"></script>
+<script src="js/book.js?v=9"></script>
 
 </body>
 </html>
