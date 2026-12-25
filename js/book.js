@@ -4,7 +4,7 @@
    row on the book page turns into a "Buy on Amazon" link. */
 var KAI_BOOK = {
   amazonUrl: 'https://www.amazon.com/dp/B0HV3SLSZM',
-  price: '$15.70',
+  price: '$8.40',
   series: {
     1: 'https://www.amazon.com/dp/B0HV3SLSZM',
     2: 'https://www.amazon.com/dp/B0HV5WWCRX',
